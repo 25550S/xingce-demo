@@ -139,6 +139,7 @@ function makeWorld(opts) {
     extractFn('normSucai'), extractFn('mergeSucai'), extractFn('sucaiHasExtra'), extractFn('sucaiItems'), extractFn('sucaiLiveCount'),
     extractFn('vocabNorm'), extractFn('normVocabItem'), extractFn('normVocab'), extractFn('vocabItems'), extractFn('vocabLiveCount'), extractFn('mergeVocab'), extractFn('vocabHasExtra'),
     extractFn('normCardItem'), extractFn('normCards'), extractFn('cardItems'), extractFn('cardsLiveCount'), extractFn('mergeCards'), extractFn('cardsHasExtra'),
+    extractFn('zzNormItem'), extractFn('zzNormEdits'), extractFn('normZz'), extractFn('mergeZz'), extractFn('zzHasExtra'), extractFn('zzItems'), extractFn('zzLiveCount'),
     extractFn('mergePack'),
     extractFn('fmtSyncTime'), extractFn('setSyncSt'), extractFn('syncStHtml'), extractFn('syncBarHtml'),
     extractFn('bindSyncBar'), extractFn('renderSync'),
