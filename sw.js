@@ -4,7 +4,7 @@ var VER = (function () {
   catch (e) { return '1'; }
 })();
 var CACHE = 'xingce-shell-' + VER;
-var PRE = ['./', './index.html', './app-ver.json', './tiku/qb.json'];
+var PRE = ['./', './index.html', './app-ver.json', './tiku/qb.json', './tiku/zhengzhi.json'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

@@ -543,7 +543,8 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
 .fc-acts{justify-content:flex-end;margin-top:16px;gap:8px}
 @media(max-width:720px){
   .ov-stats{grid-template-columns:1fr 1fr}
-  .ov-main,.vb-wrap,.fc-wrap,.vb-mixrow,.fc-pair{grid-template-columns:1fr}
+  .ov-main,.vb-wrap,.fc-wrap,.zz-wrap,.vb-mixrow,.fc-pair{grid-template-columns:1fr}
+  .zz-side{max-height:38vh;position:static;top:auto}
   .vb-mix .col + .col{border-left:none;border-top:1px solid var(--line)}
   header{flex-wrap:wrap;height:auto;padding:0 16px}
   nav{flex-wrap:wrap;height:auto}
@@ -571,6 +572,7 @@ html[data-theme="dark"] .qfig,html[data-theme="dark"] .qfig-zs img,html[data-the
 #figCheckBanner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;border-radius:0}
 .health-item{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
 .health-item .hi-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+
 
 
 .note-ta{width:100%;min-height:88px;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;line-height:1.6;background:var(--card);color:var(--txt);box-sizing:border-box}
@@ -608,10 +610,40 @@ body.prac-focus #petPop,
 }
 html[data-theme="dark"] .note-ta,html[data-theme="dark"] #rptSheet.preview{background:var(--card);color:var(--txt)}
 html[data-theme="dark"] .rpt-kpis div{background:var(--reveal-bg)}
+.zz-wrap{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}
+.zz-side{padding:16px 12px;max-height:calc(100vh - 140px);overflow:auto;position:sticky;top:72px}
+.zz-side button{display:flex;justify-content:space-between;width:100%;background:none;border:none;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--txt);text-align:left;gap:8px}
+.zz-side button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.zz-side button b{font-weight:600;color:var(--mut);font-size:12px}
+.zz-side button.on b{color:var(--acc)}
+.zz-part{font-size:12px;letter-spacing:1px;color:var(--mut);margin:14px 6px 6px}
+.zz-ch{font-size:13px;font-weight:600;margin:10px 6px 4px}
+.zz-item{padding:16px 0;border-bottom:1px solid var(--line2)}
+.zz-item:last-child{border-bottom:none}
+.zz-pt-hd{font-size:16px;font-weight:600;margin-bottom:8px}
+.zz-pt-body{font-size:14.5px;line-height:1.8}
+.zz-pt-body.zz-hidden{background:var(--line2);border-radius:8px;padding:18px;text-align:center}
+.zz-easy{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--acc2);border:1px solid var(--line)}
+.zz-easy p{margin:4px 0;font-size:13px;line-height:1.7}
+.zz-acts{gap:8px;margin-top:10px}
+.zz-player{border:1px solid var(--line);border-radius:12px;padding:24px 22px;background:var(--card);min-height:200px}
+.zz-blank{display:inline-block;min-width:4em;border-bottom:1px solid var(--txt);margin:0 2px;text-align:center}
+.zz-blank.on{border-bottom-color:var(--acc);color:var(--acc);font-weight:600}
+.zz-ex{margin-top:22px;border-top:1px solid var(--line2);padding-top:12px}
+.zz-ex summary{cursor:pointer;font-weight:600}
+.zz-q{margin:12px 0;padding:12px 0;border-bottom:1px solid var(--line2);line-height:1.75}
+.zz-month{padding:14px 0;border-bottom:1px solid var(--line2)}
+.zz-ml{margin:6px 0 0;font-size:13px}
+.zz-form label{display:block;margin:8px 0}
+.zz-form input,.zz-form textarea{width:100%;margin-top:4px}
+html[data-theme="dark"] .zz-easy,html[data-theme="dark"] .zz-player{background:var(--acc2);border-color:var(--line);color:var(--txt)}
+html[data-theme="dark"] .zz-side button{color:var(--txt)}
+html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(--mut)}
+@media(max-width:720px){.zz-wrap{grid-template-columns:1fr}.zz-side{max-height:34vh;position:static;top:auto}}
+
 </style><script data-theme-boot>(function(){try{var P="xingce_rpg_",raw=localStorage.getItem(P+"settings"),s=raw?JSON.parse(raw):{},mode=s&&s.theme||"auto";function hm(t){var p=String(t||"").split(":");return(+p[0]||0)*60+(+p[1]||0)}function night(){var a=hm(s.themeFrom||"19:00"),b=hm(s.themeTo||"07:00"),n=new Date(),c=n.getHours()*60+n.getMinutes();if(a===b)return false;return a<b?(c>=a&&c<b):(c>=a||c<b)}var dark=mode==="dark"||(mode==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)||(mode!=="light"&&mode!=="system"&&night());if(dark)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");var fs=(s&&s.fontSize)||"std";if(fs==="large"||fs==="xlarge")document.documentElement.setAttribute("data-font",fs);else document.documentElement.removeAttribute("data-font");if(s&&(s.contrast===true||s.contrast==="on"||s.contrast===1))document.documentElement.setAttribute("data-contrast","on");else document.documentElement.removeAttribute("data-contrast")}catch(e){}})();</script></head><body>
 
-<header>
-  <h1>行测<span>成长记</span></h1>
+<header>  <h1>行测<span>成长记</span></h1>
   <nav id="nav">
     <button data-t="home" class="on">总览</button>
     <button data-t="papers">套卷</button>
@@ -619,6 +651,7 @@ html[data-theme="dark"] .rpt-kpis div{background:var(--reveal-bg)}
     <button data-t="redo">错题重做</button>
     <button data-t="vocab">积累</button>
     <button data-t="cards">速记</button>
+    <button data-t="zz">政治理论</button>
     <button data-t="sucai">申论素材</button>
     <button data-t="settings">设置</button>
     <button data-t="help">使用说明</button>
@@ -787,6 +820,27 @@ html[data-theme="dark"] .rpt-kpis div{background:var(--reveal-bg)}
   <div class="fc-wrap">
     <div class="card fc-side" id="fc_side"></div>
     <div class="card" id="fc_box"></div>
+  </div>
+</section>
+
+<section class="tab" id="t-zz">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0;font-size:18px;font-weight:600">政治理论</h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <span class="mut" id="zz_dueN">今日待背 0</span>
+      <button type="button" class="btn sec" id="zz_impBtn">导入手册</button>
+      <input type="file" id="zz_impFile" accept="application/json,.json" style="display:none">
+    </div>
+  </div>
+  <p class="mut" style="margin:0 0 14px">按花生十三背诵手册的篇、章、节阅读和整段背诵。记住了或没记住会按 1、3、7 天安排复习；没记住的会进入今日待背。你改过的条目再次导入时不会被覆盖。挖空版手册到了以后，可以在同一条知识点上使用逐空模式。</p>
+  <div class="seg" id="zz_pane" style="margin-bottom:16px">
+    <button type="button" data-zzp="book" class="on">背诵</button>
+    <button type="button" data-zzp="shizheng">时政</button>
+    <button type="button" data-zzp="errs">错题本</button>
+  </div>
+  <div class="zz-wrap">
+    <div class="card zz-side" id="zz_side"></div>
+    <div class="card" id="zz_box"></div>
   </div>
 </section>
 
@@ -1015,6 +1069,7 @@ html[data-theme="dark"] .rpt-kpis div{background:var(--reveal-bg)}
 <h3>21. 图表在手机上</h3><ul><li>总分走势、进步曲线、用时走势、考点正确率、错因条形图等都可以在手机上左右滑动查看，日期和分类标签不会挤在一起。</li></ul>
 <h3>22. 考前冲刺模式</h3><ul><li>在「设置 → 考试目标」填写考试日期后，离考试 30 天以内，总览会自动切到冲刺清单：到期重做、高频错因和待复习速记卡。可以在设置里关掉。没有填写考试日期时不会自动开启。</li></ul>
 <h3>23. 每周复盘卡</h3><ul><li>总览可以随时点「生成本周复盘卡」。周日打开总览时也会直接显示。卡片汇总本周做了多少题、正确率比上周如何、最常出现的三个错因，以及下周重点。可以保存为图片，手机可长按存到相册。统计按本机日历的自然周（周一至周日），和「本周学习报告」「今日任务」用同一套日期。学习打卡日历则按美国山地时区（丹佛）计日。</li></ul>
+
 <h3>24. 申论素材联动时政</h3><ul><li>在「申论素材」页可以把会议、提法或时政要点一键收入素材本，并打上主题标签。政治理论模块里的要点旁也会有「收入申论素材」按钮。</li></ul>
 <h3>25. 夜间预览与数据体检</h3><ul><li>讲义预览、备份预览和弹窗会跟着夜间模式走；原题图仍用浅色底，线条看得清。真正打印时仍是白底，方便出纸。</li><li>打开套卷详情或开始重做时，会检查缺图和题号是否对得上，需要时可以一键去补导入题库或图包。</li><li>设置里的「数据体检」会找出重复题、空来源、未完成的同步和过期页面。能安全修复的可以一键处理，删除数据前会先确认。</li></ul>
 <h3>26. 重做队列</h3><ul><li>待重做按错题日期后第 3 天、第 7 天提醒。已掌握的题不再进入队列。蒙对不算已掌握，也不算完成这次提醒，会继续留在待重做里，直到再做对一次（不看答案、不蒙对）。同一道题只出现一次。总览和待重做会显示「今天还剩几道」。</li></ul>
@@ -1023,9 +1078,11 @@ html[data-theme="dark"] .rpt-kpis div{background:var(--reveal-bg)}
 <h3>29. 撤销、键盘和拖放导入</h3><ul><li>删除错题本、申论素材、积累词语、速记卡，或恢复备份之后，几秒内可以点提示里的「撤销」。恢复备份和清空全部数据仍会先确认。</li><li>电脑上重做或练习时，可用 A–D 或 1–4 选答案，用左右方向键换题。把 Excel、题库 txt、图包 json 或备份文件拖到页面上，就会走和按钮相同的导入流程。</li></ul>
 <h3>30. 打印和导出文件名</h3><ul><li>错题讲义、本周学习报告和每周复盘卡打印时会尽量避免题目或图片被从中间切断。用浏览器「打印 / 存 PDF」时，文件名会带上当天日期；导出备份和「发给助手」的文件名也带日期。</li></ul>
 <h3>31. 朗读题干</h3><ul><li>重做时题目旁边有「朗读题干」，点一下即可（用系统朗读，需浏览器支持）。没有做成长按，避免和手机选中文字冲突。</li></ul>
+
 <h3>32. 语音记笔记</h3><ul><li>在重做或练习里点「查看答案」，或打开申论素材的添加/编辑表，笔记框旁边有「语音输入」。点一下才会询问麦克风权限，听写结果追加到文本框里，之后仍可手动修改。</li><li>使用浏览器自带的语音识别（Web Speech API），音频不会上传到我们另外的服务器。Chrome、Edge 和部分 Safari 可用；iPhone/iPad 的 Safari 支持不稳定，请尽量短句说完，若不支持会提示改用手动输入。</li></ul>
 <h3>33. 学习数据报表</h3><ul><li>在「总览」的本周学习报告，或「设置 → 学习数据报表」，可按本周或本月导出 PDF、Excel 和 CSV。报表包含做题量、正确率、重做完成率（到期的第 3、7 天提醒完成了多少）和各错题本进度。文件名带统计起止日期，日期算法与「当日任务」相同。</li></ul>
 <h3>34. 专注模式</h3><ul><li>做题、重做或套卷练习时，点「专注」会藏起总览、统计和多余按钮，只留题目、选项和剩余用时。再点一次或「退出专注」回到完整界面。设置里可勾选「做题时默认进入专注模式」，默认是关闭的。</li></ul>
+<h3>35. 政治理论与整段背诵</h3><ul><li>打开「政治理论」。左侧是手册的篇、章、节，右侧是这一节的知识点和易错点。点「开始背诵」进入整段背诵：先看或先隐藏再复述，也可以在默写框里写一遍，然后揭晓，并点「记住了」或「没记住」。没记住会在 1 天后再次出现，记住了则按 3 天、7 天推进。</li><li>「时政」按月份查看第二篇的时政条目。「错题本」显示你导入的政治理论错题本（OneDrive 的 1/政治理论/政治理论错题本.xlsx）的正确率、错因和错题。</li><li>「转速记卡」会把当前条目加入「速记」页，已加过的不会覆盖你改过的卡片。知识点可以像补全题一样直接修改，改过的内容会同步，并且再次导入手册时不会被覆盖。</li><li>手册正文放在独立的 tiku/zhengzhi.json 里，第一次用网页版打开时会下载并缓存在本机，之后没网也能背。从 OneDrive 直接打开本地 html 时，请改用网页版以便缓存手册。也可以点「导入手册」导入同一格式的 JSON；以后的挖空版会在条目上带上 blanks，即可使用逐空模式。</li></ul>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -1148,7 +1205,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120118;
+var APP_VER=2026120119;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1165,7 +1222,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(k,d){try{var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}catch(e){return d}}
 var QUIET=false;
 function save(k,fast){localStorage.setItem(P+k,JSON.stringify(S[k]));if(!QUIET&&k!=='meta'&&typeof bumpSync==='function')bumpSync(!!fast)}
-function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'].forEach(save)}
+function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite'].forEach(save)}
 function normMarks(m){m=m&&typeof m==='object'?m:{};return{tags:ensureTags(m.tags),m:m.m&&typeof m.m==='object'?m.m:{}}}
 function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DEF_RULE);['recentN','threshold','perError','maxDeduct','zx','alias','rangeCheck','exclM'].forEach(function(k){if(o[k]!=null&&o[k]!=='')s[k]=o[k]});
  if(o.maxDeduct===15&&!o.v2)s.maxDeduct=10;
@@ -1174,7 +1231,7 @@ function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DE
 function normPapers(ps){if(!Array.isArray(ps))return[];return ps.filter(function(p){return p&&typeof p==='object'}).map(function(p){var av=num(p.avg);var q={id:p.id||uid(),name:String(p.name||'未命名'),date:p.date||'',note:p.note||'',file:p.file||'',avg:av,tm:p.tm!=null&&p.tm!==''&&isFinite(+p.tm)?+p.tm:null,mods:{}};
  MODS.forEach(function(m){var v=p.mods&&p.mods[m.k],tm;if(v){tm=v.tm!=null&&v.tm!==''&&isFinite(+v.tm)?+v.tm:null;q.mods[m.k]={t:+v.t||0,s:v.s!=null?+v.s:DEF_LAYOUT[m.k].s,man:v.man!=null?+v.man:(v.c!=null?+v.c:null),tm:tm}}else if(!p.mods||!Object.keys(p.mods).some(function(k){return p.mods[k]&&p.mods[k].c!=null})){q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}}else q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}});return q})}
 function normEb(e){var o={};EBM.forEach(function(m){o[m.k]=(e&&e[m.k]&&typeof e[m.k]==='object')?e[m.k]:{}});return o}
-function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
+function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));S.zzrecite=normZz(load('zzrecite',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
 function normObj(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
 function normQedit(m){var o={},k;m=m&&typeof m==='object'&&!Array.isArray(m)?m:{};for(k in m){if(!Object.prototype.hasOwnProperty.call(m,k))continue;var v=m[k];if(!v||typeof v!=='object')continue;var opts=Array.isArray(v.o)?v.o.slice(0,4):['','','',''];while(opts.length<4)opts.push('');o[k]={s:v.s!=null?String(v.s):'',o:opts.map(function(x){return x==null?'':String(x)}),at:v.at||''}}return o}
 function $(id){return document.getElementById(id)}
@@ -1205,9 +1262,9 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']}];
-function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}
-function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
+
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']}];
+function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
 function dismissWhatsNew(cur,st){var useDom=!st;try{if(!st)st=localStorage;st.setItem(P+'whatsNew',String(cur!=null?cur:APP_VER))}catch(e){}if(useDom&&typeof renderWhatsNew==='function')renderWhatsNew();return cur!=null?cur:APP_VER}
@@ -2211,11 +2268,11 @@ function renderFormulaHelp(){var s=S.settings;$('formulaHelp').innerHTML=
  '<li><b>六维基础分</b>（政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解）= 最近 '+s.recentN+' 套含该模块的套卷正确率加权平均 × 100。最新一套权重 '+s.recentN+'，往前依次减 1。</li>'+
  '<li><b>错题扣分</b>（六个维度都扣）：只看这几套卷里、来源属于套卷的错题。同一考点错 ≥'+s.threshold+' 道，扣 '+s.perError+' ×（错题数 − '+s.threshold+' + 1）分；所有考点合计最多扣 '+s.maxDeduct+' 分。'+(s.exclM!==false?'已掌握的错题（连续 2 次重做做对且没看答案，或手动标记）不计入扣分。':'已掌握的错题也照常计入扣分。')+'最终分 = 基础分 − 错题扣分，不低于 0。</li>'+
  '<li>专项练习（如片段刷题、600题）的错题只在错题统计里显示，不影响分数。没有数据时显示「暂无数据」。</li>'}
-function importBackupData(d,needConfirm){if(!isBackupPack(d))throw new Error('不是行测成长记的备份文件');if(needConfirm!==false&&!confirm('导入会覆盖当前所有数据，确定吗？'))return false;var snap=typeof syncPack==='function'?JSON.parse(JSON.stringify(syncPack())):null;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);saveAll();if(typeof applyTheme==='function')applyTheme();if(typeof bumpSync==='function')bumpSync(true);renderAll();if(snap)offerUndo('已恢复备份',function(){importBackupData(snap,false)});else toast('导入成功');return true}
-function doExport(){var data={app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards};
+
+function importBackupData(d,needConfirm){if(!isBackupPack(d))throw new Error('不是行测成长记的备份文件');if(needConfirm!==false&&!confirm('导入会覆盖当前所有数据，确定吗？'))return false;var snap=typeof syncPack==='function'?JSON.parse(JSON.stringify(syncPack())):null;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);saveAll();if(typeof applyTheme==='function')applyTheme();if(typeof bumpSync==='function')bumpSync(true);renderAll();if(snap)offerUndo('已恢复备份',function(){importBackupData(snap,false)});else toast('导入成功');return true}
+function doExport(){var data={app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite};
  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=exportFileName('行测成长记备份','json',today());document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
- S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「'+exportFileName('行测成长记备份','json',today())+'」，请拖进 OneDrive')}
-function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
+ S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「'+exportFileName('行测成长记备份','json',today())+'」，请拖进 OneDrive')}function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
   s.zx=$('s_zx').value.trim();s.alias=$('s_alias').value.trim();s.rangeCheck=$('s_range').checked;s.exclM=$('s_exclM').checked;if($('s_examDate'))s.examDate=/^\d{4}-\d{2}-\d{2}$/.test($('s_examDate').value||'')?$('s_examDate').value:'';if($('s_sprintOn'))s.sprintOff=!$('s_sprintOn').checked;if($('s_targetScore')){var tsv=num($('s_targetScore').value);s.targetScore=(tsv!=null&&tsv>=0)?Math.min(100,tsv):''}var tiers=[];[].forEach.call(document.querySelectorAll('[data-ti][data-f="0"]'),function(inp){var i=inp.dataset.ti;var nm=document.querySelector('[data-ti="'+i+'"][data-f="1"]').value.trim();var v=num(inp.value);if(nm&&v!=null)tiers.push([v,nm])});if(tiers.length)s.tiers=tiers;
   save('settings');renderAll();toast('设置已保存')};
  $('s_reset').onclick=function(){Object.assign(S.settings,clone(DEF_RULE));S.settings.tiers=clone(DEF_TIERS);save('settings');renderAll();toast('已恢复默认规则')};
@@ -2225,12 +2282,13 @@ function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recen
  $('s_layoutReset').onclick=function(){S.settings.layout=clone(DEF_LAYOUT);save('settings');renderAll();toast('已恢复国考地市级默认题量与分值')};
  $('s_export').onclick=function(){doExport()};
  $('s_import').onclick=function(){$('s_importFile').click()};
+
  $('s_importFile').onchange=function(){var f=$('s_importFile').files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(d.app!=='行测成长记')throw new Error('不是行测成长记的备份文件');openBackupPreview(d,function(pack){importBackupData(pack,false)})}).catch(function(e){alert('导入失败：'+(e&&e.message||e))});$('s_importFile').value=''};
+
  if($('s_health'))$('s_health').onclick=function(){renderHealth();toast('已检查')};
  $('s_clear').onclick=function(){if(!confirm('确定清空全部数据？建议先导出备份。'))return;if(prompt('请输入「清空」两个字确认')!=='清空')return;var tok=null,gid=null;try{tok=localStorage.getItem(P+'gh_token');gid=localStorage.getItem(P+'gh_gist_id')}catch(e){}Object.keys(localStorage).forEach(function(k){if(k.indexOf(P)===0)localStorage.removeItem(k)});try{if(tok)localStorage.setItem(P+'gh_token',tok);if(gid)localStorage.setItem(P+'gh_gist_id',gid)}catch(e){}SYNC_ST={msg:'',ok:null,at:''};qbClear();init();detailId=null;editing=null;renderPaperForm(null);renderAll();toast(tok?'已清空本机数据。云端备份还在，点「立即同步」可以拉回来。':'已清空')}
  if($('s_pracFocusDefault')&&!$('s_pracFocusDefault')._tb){$('s_pracFocusDefault')._tb=1;$('s_pracFocusDefault').onchange=function(){S.ui=typeof normUi==='function'?normUi(S.ui):(S.ui||{});S.ui.pracFocusDefault=!!$('s_pracFocusDefault').checked;S.ui.at=new Date().toISOString();save('ui');if(typeof bumpSync==='function')bumpSync(true);toast(S.ui.pracFocusDefault?'已设为做题时默认进入专注模式':'已关闭默认专注模式')}}
  if(typeof bindReportExports==='function')bindReportExports(document)}
-
 // ---------- 题库（IndexedDB）与答案 ----------
 var QB={};var IDB_OK=true;
 function idbOpen(){return new Promise(function(res,rej){try{var r=indexedDB.open('xingce_rpg_db',1);r.onupgradeneeded=function(){r.result.createObjectStore('qbank')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
@@ -2961,7 +3019,7 @@ function renderTips(){var el=$('s_tips');if(!el)return;var t=S.settings.tips||DE
 
 // ---------- 总控 ----------
 function go(t){if(t==='papers'&&!editing)renderPaperForm(null);[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderAll();window.scrollTo(0,0)}
-function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderCal()}catch(e){}try{renderWeak()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold();try{wireZhengzhiSucai()}catch(e){}try{bindRecapBox()}catch(e){}}
+function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderCal()}catch(e){}try{renderWeak()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof renderZhengzhi==='function')renderZhengzhi();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold();try{wireZhengzhiSucai()}catch(e){}try{bindRecapBox()}catch(e){}}
 
 function isHttp(){return location.protocol==='http:'||location.protocol==='https:'}
 var TIKU_REPO='25550S/xingce-demo';
@@ -3051,6 +3109,7 @@ function localHasExtra(local,cloud){if(!local||!hasUserData(local))return false;
  if(typeof sucaiHasExtra==='function'&&sucaiHasExtra(local,cloud))return true;
  if(typeof vocabHasExtra==='function'&&vocabHasExtra(local,cloud))return true;
  if(typeof cardsHasExtra==='function'&&cardsHasExtra(local,cloud))return true;
+ if(typeof zzHasExtra==='function'&&zzHasExtra(local,cloud))return true;
  return false}
 function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),cloudN=dataScore(pack),sameAt=!!(pack&&pack.updatedAt&&pack.updatedAt===((local&&local.updatedAt)||localUpdatedAt()));
  if(!localAny&&cloudN>0)return'down';
@@ -3062,13 +3121,13 @@ function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),c
  return canPush?'up':'merge'}
 function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast)}
 function scheduleSync(fast){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()){try{renderOfflineHint()}catch(e){}return}if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
-function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
-function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}return n}
-function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;return false}
-function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),vocab:rd('vocab',{}),cards:rd('cards',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
+function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
+function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}if(typeof zzLiveCount==='function')n+=zzLiveCount(o.zzrecite);else{var zi=((o.zzrecite||{}).items)||[];n+=zi.filter(function(x){return x&&!x.del}).length+Object.keys((o.zzrecite&&o.zzrecite.edits)||{}).length}return n}
+function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;if(p.zzrecite&&((((p.zzrecite.items||[]).some(function(x){return x&&!x.del})))||(p.zzrecite.edits&&Object.keys(p.zzrecite.edits).length)))return true;return false}
+function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),vocab:rd('vocab',{}),cards:rd('cards',{}),zzrecite:rd('zzrecite',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
 function combineLocal(a,b){if(!hasUserData(a))return b||a;if(!hasUserData(b))return a||b;return mergePack(a,b)}
 function captureLocal(startPack){return combineLocal(combineLocal(startPack,syncPack()),lsUserPack())}
-function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
+function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
 var SYNC_DEFER=false;
 function sessionBlocksPull(){return !!(SES&&!SES.done)}
 function loadSnaps(){try{var v=JSON.parse(lsGet(LS_SNAP)||'[]');return Array.isArray(v)?v.filter(function(x){return x&&x.pack&&typeof x.pack==='object'}):[]}catch(e){return []}}
@@ -3107,7 +3166,7 @@ function mergeQedit(a,b){a=normQedit(a);b=normQedit(b);var o={},keys={};Object.k
 function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if(cloudPack)migrateGkPack(cloudPack);var lt=localPack&&localPack.updatedAt||'',ct=cloudPack&&cloudPack.updatedAt||'';
  var newer,older;if(ct&&(!lt||ct>lt)){newer=cloudPack;older=localPack}else{newer=localPack;older=cloudPack}
  newer=newer||{};older=older||{};
- return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),vocab:mergeVocab(localPack&&localPack.vocab,cloudPack&&cloudPack.vocab),cards:mergeCards(localPack&&localPack.cards,cloudPack&&cloudPack.cards),meta:mergeMeta(newer.meta,older.meta)}}
+ return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),vocab:mergeVocab(localPack&&localPack.vocab,cloudPack&&cloudPack.vocab),cards:mergeCards(localPack&&localPack.cards,cloudPack&&cloudPack.cards),zzrecite:mergeZz(localPack&&localPack.zzrecite,cloudPack&&cloudPack.zzrecite),meta:mergeMeta(newer.meta,older.meta)}}
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
@@ -3579,9 +3638,181 @@ function bindPetCfg(){if(!$('pet_call'))return;var c=function(){return petC()};
  try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){renderPetCfg()}}catch(e){}
  ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,petUnlock,{capture:true,passive:true})})}
 var _rDue=renderDue,_rFoc=renderFocus,_rWk=renderWeak,_rTm=renderTimeTrend;renderDue=function(){_rDue();applyFold()};renderFocus=function(){_rFoc();applyFold()};renderWeak=function(){_rWk();applyFold()};renderTimeTrend=function(){_rTm();applyFold()};
-window.XG={go:go,_a11y:{normFont:normFontSize,normContrast:normContrast,scale:a11yScale,fsPx:fsPx,apply:applyA11y,setFont:setFontSize,setContrast:setContrast},_whatsNew:{log:CHANGELOG,entries:whatsNewEntries,notes:whatsNewNotes,should:shouldShowWhatsNew,seen:whatsNewSeen,dismiss:dismissWhatsNew,render:renderWhatsNew},_undo:{offer:offerUndo,run:doUndo,soft:undoSoftDel},_exportName:exportFileName,_practiceKey:practiceKeyMap,_drop:{classify:classifyDroppedFiles,isBackup:isBackupPack,handle:handleDroppedFiles},_speak:speakStem,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_timeSum:timeTrendSummary,_shortMD:shortMD,_redoItemFile:redoItemFile,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout,_okIt:okIt,_isGuess:isGuess,_guessBtn:guessBtn,_ymdInTz:ymdInTz,_studyToday:studyToday,_studyDayMap:studyDayMap,_studyStreak:studyStreak,_studyMonth:studyMonthCells,_kdAccAttempts:kdAccAttempts,_kdAccSeries:kdAccSeries,_kdAccList:kdAccList,_chartScroll:chartScroll,_chartMinW:chartMinW,_pickSimilar:pickSimilar,_similarFor:similarFor,_sprintWindow:sprintWindow,_buildSprintList:buildSprintList,_buildWeekRecap:buildWeekRecap,_drawWeekRecap:drawWeekRecap,_openWeekRecap:openWeekRecap,_scFromPoint:scFromPoint,_scPointHtml:scPointButtonHtml,_wireZhengzhi:wireZhengzhiSucai,_emptyHint:EMPTY_HINT,_emptyHtml:emptyHtml,_dueRemaining:dueRemaining,_queueStatus:queueStatus,_backupPreview:backupPreview,_openBackupPreview:openBackupPreview,_paperFigCheck:paperFigCheck,_health:healthFindings,_healthFix:applyHealthFix,_healthDedupe:healthDedupeExact,_goImport:goImportPaper,_todayRecap:todayRecap,_recapStudyDate:recapStudyDate,_recapDateOf:recapDateOf,_recapLine:recapLine,_recapIsEvening:recapIsEvening,_recapShouldAuto:recapShouldAuto,_dayRecapOpen:dayRecapOpen,_dayRecapClose:dayRecapClose};
-document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}try{renderOfflineHint()}catch(e){}try{bootSw()}catch(e){}try{renderWhatsNew()}catch(e){}try{bindDropImport()}catch(e){}
- [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
+
+// ---------- 政治理论模块 / 整段背诵 ----------
+var ZZ_VER=2026120112,ZZ_PACK=null,ZZ_READY=null,ZZ_VIEW='read',ZZ_SID='',ZZ_PID='',ZZ_HIDE=false,ZZ_MODE='read',ZZ_QUEUE=[],ZZ_QIX=0,ZZ_MEMO='',ZZ_EDIT=null,ZZ_PANE='book';
+function zzNormItem(x){if(!x||typeof x!=='object')return null;var ov=x.ov&&typeof x.ov==='object'?x.ov:{};var it={id:String(x.id||''),box:+x.box||0,due:x.due||'',last:x.last||'',result:x.result||'',mastered:!!x.mastered,note:String(x.note||''),at:x.at||'',upd:x.upd||x.at||'',ov:ov};if(x.del)it.del=true;return it.id?it:null}
+function zzNormEdits(o){var out={},k,e;o=o&&typeof o==='object'?o:{};for(k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;e=o[k];if(!e||typeof e!=='object')continue;out[k]={title:e.title,body:e.body,easies:Array.isArray(e.easies)?e.easies.slice():e.easies,upd:e.upd||'',ov:e.ov&&typeof e.ov==='object'?e.ov:{}}}return out}
+function normZz(o){o=o&&typeof o==='object'?o:{};var items=Array.isArray(o.items)?o.items:[],out=[],imps=Array.isArray(o.imports)?o.imports:[];items.forEach(function(x){var it=zzNormItem(x);if(it)out.push(it)});return{items:out,edits:zzNormEdits(o.edits),imports:imps.filter(function(x){return x&&x.id})}}
+function zzItems(all){var items=((all||(S&&S.zzrecite)||{}).items)||[];return items.filter(function(x){return x&&!x.del})}
+function zzLiveCount(o){return zzItems(o).length+Object.keys(((o||{}).edits)||{}).length}
+function mergeZz(a,b){a=normZz(a);b=normZz(b);var map={},order=[];b.items.concat(a.items).forEach(function(x){if(!x||!x.id)return;if(!map[x.id])order.push(x.id);var y=map[x.id];if(!y||parseWhen(x.upd||x.at)>=parseWhen(y.upd||y.at))map[x.id]=x});
+ var edits={},k,src=[b.edits,a.edits];src.forEach(function(ed){for(k in ed){if(!Object.prototype.hasOwnProperty.call(ed,k))continue;var cur=edits[k],nw=ed[k];if(!cur||parseWhen(nw.upd)>parseWhen(cur.upd))edits[k]=nw}});
+ var im={},imp=[];b.imports.concat(a.imports).forEach(function(x){if(!x||!x.id||im[x.id])return;im[x.id]=1;imp.push(x)});
+ return{items:order.map(function(id){return map[id]}),edits:edits,imports:imp}}
+function zzHasExtra(local,cloud){var a=(((local||{}).zzrecite)||{}).items||[],b=(((cloud||{}).zzrecite)||{}).items||[],bm={};b.forEach(function(x){if(x&&x.id)bm[x.id]=x});
+ if(a.some(function(x){if(!x||!x.id)return false;if(!bm[x.id])return!x.del;return parseWhen(x.upd||x.at)>parseWhen(bm[x.id].upd||bm[x.id].at)}))return true;
+ var ae=(((local||{}).zzrecite)||{}).edits||{},be=(((cloud||{}).zzrecite)||{}).edits||{},k;for(k in ae){if(!Object.prototype.hasOwnProperty.call(ae,k))continue;if(!be[k])return true;if(parseWhen(ae[k].upd)>parseWhen(be[k].upd))return true}return false}
+function zzProgOf(id){S.zzrecite=normZz(S.zzrecite);var i,it,items=S.zzrecite.items;for(i=0;i<items.length;i++)if(items[i].id===id)return items[i];it={id:id,box:0,due:'',last:'',result:'',mastered:false,note:'',at:'',upd:'',ov:{}};return it}
+function zzSaveProg(it){S.zzrecite=normZz(S.zzrecite);it=zzNormItem(it);if(!it)return;it.upd=new Date().toISOString();if(!it.at)it.at=it.upd;var list=S.zzrecite.items,i,found=false;for(i=0;i<list.length;i++)if(list[i].id===it.id){list[i]=it;found=true;break}if(!found)list.push(it);save('zzrecite')}
+function zzSchedule(it,ok,day){day=day||today();it=it&&typeof it==='object'?it:{};var box=+it.box||0;
+ if(ok){if(box<=0){it.box=1;it.due=addDays(day,1);it.mastered=false}else if(box===1){it.box=2;it.due=addDays(day,3);it.mastered=false}else{it.box=3;it.due=addDays(day,7);it.mastered=true}it.result='ok'}
+ else{it.box=0;it.due=addDays(day,1);it.mastered=false;it.result='bad'}
+ it.last=day;return it}
+function zzIsDue(it,day){day=day||today();if(!it||it.del||it.mastered)return false;return!!(it.due&&it.due<=day)}
+function zzApplyEdit(edits,id,fields,now){edits=zzNormEdits(edits);fields=fields||{};now=now||new Date().toISOString();var cur=edits[id]||{ov:{}};cur.ov=cur.ov||{};if(fields.title!=null){cur.title=fields.title;cur.ov.title=1}if(fields.body!=null){cur.body=fields.body;cur.ov.body=1}if(fields.easies!=null){cur.easies=fields.easies;cur.ov.easies=1}cur.upd=now;edits[id]=cur;return edits}
+function zzMergeIncomingPoint(existingEdit,incoming){var ed=existingEdit&&typeof existingEdit==='object'?existingEdit:null,inc=incoming&&typeof incoming==='object'?incoming:{};if(!ed||!ed.ov)return inc;var out={id:inc.id||ed.id,title:inc.title,body:inc.body,easies:inc.easies,blanks:inc.blanks||[]};if(ed.ov.title&&ed.title!=null)out.title=ed.title;if(ed.ov.body&&ed.body!=null)out.body=ed.body;if(ed.ov.easies&&ed.easies!=null)out.easies=ed.easies;return out}
+function zzValidatePack(d){if(!d||typeof d!=='object'||!Array.isArray(d.books))return null;var books=d.books.filter(function(b){return b&&b.id&&Array.isArray(b.parts)});if(!books.length)return null;return{v:+d.v||0,src:d.src||'',pages:+d.pages||0,books:books}}
+function zzIdbOpen(){return new Promise(function(res,rej){try{var r=indexedDB.open('xingce_zz_db',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('pack')}catch(e){}};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+function zzIdbGet(key){return zzIdbOpen().then(function(db){return new Promise(function(res){try{var rq=db.transaction('pack','readonly').objectStore('pack').get(key);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){res(null)}}catch(e){res(null)}})}).catch(function(){return null})}
+function zzIdbPut(key,val){return zzIdbOpen().then(function(db){try{db.transaction('pack','readwrite').objectStore('pack').put(val,key)}catch(e){}}).catch(function(){})}
+function zzPackUrls(){return typeof tikuCandidates==='function'?tikuCandidates('tiku/zhengzhi.json?v='+ZZ_VER):['tiku/zhengzhi.json?v='+ZZ_VER]}
+function zzFetchUrl(u){return fetch(u,{cache:'reload'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()})}
+function loadZzPack(){if(ZZ_READY)return ZZ_READY;ZZ_READY=zzIdbGet('builtin').then(function(cached){if(cached&&cached.v===ZZ_VER&&cached.books){ZZ_PACK=cached;return cached}
+  var urls=zzPackUrls(),i=0;
+  function next(){if(i>=urls.length)return Promise.reject(new Error('no pack'));var u=urls[i++];return zzFetchUrl(u).then(function(d){var p=zzValidatePack(d);if(!p)throw new Error('shape');ZZ_PACK=p;zzIdbPut('builtin',p);return p}).catch(function(){return next()})}
+  return next()}).catch(function(){return ZZ_PACK}).then(function(p){return p});return ZZ_READY}
+function zzBooks(){var list=[],seen={};if(ZZ_PACK&&Array.isArray(ZZ_PACK.books))ZZ_PACK.books.forEach(function(b){if(b&&b.id&&!seen[b.id]){seen[b.id]=1;list.push(b)}});return list}
+function zzWalkPoints(fn){zzBooks().forEach(function(book){ (book.parts||[]).forEach(function(part){ (part.chapters||[]).forEach(function(ch){ (ch.points||[]).forEach(function(pt){fn(pt,book,part,ch,null)}); (ch.sections||[]).forEach(function(sec){ (sec.points||[]).forEach(function(pt){fn(pt,book,part,ch,sec)})})})})})}
+function zzAllPoints(){var out=[];zzWalkPoints(function(pt,book,part,ch,sec){out.push({pt:pt,book:book,part:part,ch:ch,sec:sec,id:zzPointId(book,pt)})});return out}
+function zzPointId(book,pt){return(book&&book.id||'book')+':'+(pt&&pt.id||'')}
+function zzFindSection(sid){var hit=null;zzBooks().forEach(function(book){(book.parts||[]).forEach(function(part){(part.chapters||[]).forEach(function(ch){(ch.sections||[]).forEach(function(sec){if(sec.id===sid)hit={book:book,part:part,ch:ch,sec:sec}})})})});return hit}
+function zzDisplayPoint(book,pt){var id=zzPointId(book,pt),ed=((S.zzrecite||{}).edits||{})[id],base={id:id,srcId:pt.id,title:pt.title||'',body:pt.body||'',easies:Array.isArray(pt.easies)?pt.easies.slice():[],blanks:Array.isArray(pt.blanks)?pt.blanks.slice():[]};return zzMergeIncomingPoint(ed,base)}
+function zzCountSec(book,sec){var pts=sec.points||[],n=pts.length,due=0,mast=0,day=today();pts.forEach(function(pt){var it=zzProgOf(zzPointId(book,pt));if(it.mastered)mast++;else if(zzIsDue(it,day))due++});return{n:n,due:due,mast:mast}}
+function zzTodayDue(){var day=today(),out=[];zzAllPoints().forEach(function(x){var it=zzProgOf(x.id);if(zzIsDue(it,day))out.push(x)});return out}
+function zzTodayDueCount(){return zzTodayDue().length}
+function zzRenderBlanks(text,blanks,revealed){text=String(text||'');if(!blanks||!blanks.length)return esc(text).replace(/\n/g,'<br>');
+ var spans=blanks.slice().sort(function(a,b){return(a.start||0)-(b.start||0)}),html='',i=0,s,cut;
+ spans.forEach(function(sp){var a=Math.max(0,sp.start||0),b=Math.min(text.length,sp.end||a+(sp.answer||'').length);if(b<=a||a<i)return;html+=esc(text.slice(i,a)).replace(/\n/g,'<br>');
+  var ans=sp.answer!=null?String(sp.answer):text.slice(a,b);html+='<span class="zz-blank'+(revealed?' on':'')+'">'+(revealed?esc(ans):'________')+'</span>';i=b});
+ html+=esc(text.slice(i)).replace(/\n/g,'<br>');return html}
+function zzPointHtml(dp,revealed){var h='<div class="zz-pt-hd">'+esc(dp.title||'（无标题）')+'</div>';
+ if(ZZ_MODE==='cloze'&&dp.blanks&&dp.blanks.length)h+='<div class="zz-pt-body">'+zzRenderBlanks(dp.body,dp.blanks,revealed)+'</div>';
+ else if(!revealed&&ZZ_HIDE)h+='<div class="zz-pt-body zz-hidden"><span class="mut">已隐藏，先在心里复述或写在下面，再点揭晓。</span></div>';
+ else h+='<div class="zz-pt-body">'+(dp.body?esc(dp.body).replace(/\n/g,'<br>'):'<span class="mut">（无正文）</span>')+'</div>';
+ if(dp.easies&&dp.easies.length&&(revealed||!ZZ_HIDE))h+='<div class="zz-easy"><div class="sec-t">易错点</div>'+dp.easies.map(function(s){return'<p>'+esc(s)+'</p>'}).join('')+'</div>';
+ return h}
+function zzToCard(book,pt){var dp=zzDisplayPoint(book,pt),id='zzrecite:'+dp.id,back=[dp.body].concat(dp.easies||[]).filter(Boolean).join('\n');
+ var existing=null;if(typeof cardItems==='function')cardItems().forEach(function(c){if(c.srcKey===id||c.id===id)existing=c});
+ if(existing){toast('已经在速记卡里了');return}
+ if(typeof cardSaveItem==='function'){cardSaveItem({id:id,front:dp.title||(dp.body||'').slice(0,30),back:back,deck:'zz',src:'政治理论背诵',srcKey:id,origin:'zzrecite',due:today(),box:0,mastered:false,at:new Date().toISOString(),upd:new Date().toISOString(),ov:{front:1,back:1,deck:1}});toast('已加入速记卡')}
+ else toast('速记卡还不能用')}
+function zzStartQueue(list,mode){ZZ_QUEUE=list||[];ZZ_QIX=0;ZZ_MODE=mode||'read';ZZ_HIDE=false;ZZ_MEMO='';ZZ_VIEW='recite';if(!ZZ_QUEUE.length){toast('这一节暂时没有可背的条目');ZZ_VIEW='read';return}renderZhengzhi()}
+function zzMark(ok){var x=ZZ_QUEUE[ZZ_QIX];if(!x)return;var it=zzSchedule(zzProgOf(x.id),ok,today());zzSaveProg(it);ZZ_QIX++;ZZ_HIDE=false;ZZ_MEMO='';if(ZZ_QIX>=ZZ_QUEUE.length){toast(ok?'本轮已完成':'已记下，明天会再出现');ZZ_VIEW='read';renderZhengzhi();return}renderZhengzhi()}
+function zzImportJson(obj){var pack=zzValidatePack(obj);if(!pack){toast('手册格式不对，需要包含 books / parts / chapters / sections / points');return false}
+ S.zzrecite=normZz(S.zzrecite);pack.books.forEach(function(b){var hit=null;(S.zzrecite.imports||[]).forEach(function(x){if(x.id===b.id)hit=x});
+  if(!hit)S.zzrecite.imports.push({id:b.id,title:b.title||b.id,v:pack.v,at:new Date().toISOString()});
+  else{hit.title=b.title||hit.title;hit.v=pack.v;hit.at=new Date().toISOString()}});
+ if(!ZZ_PACK)ZZ_PACK={v:pack.v,src:pack.src,pages:pack.pages,books:[]};
+ pack.books.forEach(function(b){var i,found=-1;for(i=0;i<(ZZ_PACK.books||[]).length;i++)if(ZZ_PACK.books[i].id===b.id)found=i;if(found>=0)ZZ_PACK.books[found]=b;else ZZ_PACK.books.push(b)});
+ zzIdbPut('builtin',ZZ_PACK);save('zzrecite');toast('手册已导入，你改过的条目不会被覆盖');renderZhengzhi();return true}
+function zzErrStats(){var rows=typeof errRows==='function'?errRows('zz','all'):[],n=rows.length,causes={},i,r,acc=null;
+ rows.forEach(function(x){var k=x.cause||'（未填错因）';causes[k]=(causes[k]||0)+1});
+ if(typeof modBase==='function'){var b=modBase('zz');if(b&&b.base!=null)acc=b.base}
+ var list=Object.keys(causes).map(function(k){return[k,causes[k]]}).sort(function(a,b){return b[1]-a[1]});
+ return{n:n,acc:acc,causes:list,rows:rows}}
+function renderZhengzhi(){if(!$('t-zz'))return;loadZzPack().then(function(){zzRenderInner()}).catch(function(){if($('zz_box'))$('zz_box').innerHTML='<div class="empty">手册还在加载。联网打开一次网页版后，可以离线使用。</div>'})}
+function zzRenderInner(){var dueN=zzTodayDueCount();
+ if($('zz_dueN'))$('zz_dueN').textContent=dueN?('今日待背 '+dueN):'今日待背 0';
+ [].forEach.call(document.querySelectorAll('#zz_pane [data-zzp]'),function(b){b.classList.toggle('on',b.dataset.zzp===ZZ_PANE)});
+ zzRenderTree();
+ var box=$('zz_box');if(!box)return;
+ if(ZZ_PANE==='errs'){box.innerHTML=zzErrHtml();return}
+ if(ZZ_PANE==='shizheng'){box.innerHTML=zzShizhengHtml();zzBindBox(box);return}
+ if(ZZ_VIEW==='recite'){box.innerHTML=zzPlayerHtml();zzBindPlayer(box);return}
+ box.innerHTML=zzSectionHtml();zzBindBox(box)}
+function zzRenderTree(){var side=$('zz_side');if(!side)return;var books=zzBooks(),h='',dueN=zzTodayDueCount();
+ h+='<button type="button" class="'+(ZZ_PANE==='book'&&ZZ_VIEW==='due'?'on':'')+'" data-zz="due"><span>今日待背</span><b>'+dueN+'</b></button>';
+ if(!books.length){side.innerHTML=h+'<p class="mut" style="margin-top:12px;font-size:12px">手册加载后会在这里列出章节</p>';zzBindTree(side);return}
+ books.forEach(function(book){(book.parts||[]).forEach(function(part){h+='<div class="zz-part">'+esc(part.title||'')+'</div>';
+  (part.chapters||[]).forEach(function(ch){var isSz=ch.kind==='shizheng'||/时政/.test(ch.title||'');
+   h+='<div class="zz-ch">'+esc(ch.title||'')+'</div>';
+   (ch.sections||[]).forEach(function(sec){var st=zzCountSec(book,sec),on=ZZ_SID===sec.id&&ZZ_PANE!=='errs'&&ZZ_PANE!=='shizheng';
+    h+='<button type="button" class="'+(on?'on':'')+'" data-zzs="'+esc(sec.id)+'"><span>'+esc(sec.title||'')+(sec.month?' <i class="mut">'+esc(sec.month)+'</i>':'')+'</span><b>'+st.mast+'/'+st.n+(st.due?' ·'+st.due:'')+'</b></button>'})})})});
+ side.innerHTML=h;zzBindTree(side)}
+function zzBindTree(side){if(side.querySelector('[data-zz="due"]'))side.querySelector('[data-zz="due"]').onclick=function(){var list=zzTodayDue();ZZ_PANE='book';ZZ_VIEW='due';if(list.length)zzStartQueue(list,'read');else{ZZ_VIEW='read';toast('今天没有到期要背的条目');renderZhengzhi()}};
+ [].forEach.call(side.querySelectorAll('[data-zzs]'),function(b){b.onclick=function(){ZZ_PANE='book';ZZ_SID=b.dataset.zzs;ZZ_VIEW='read';ZZ_PID='';renderZhengzhi()}})}
+function zzSectionHtml(){var hit=zzFindSection(ZZ_SID);if(!hit){var first=null;zzBooks().forEach(function(book){(book.parts||[]).forEach(function(p){(p.chapters||[]).forEach(function(ch){if(!first&&ch.sections&&ch.sections[0])first={book:book,part:p,ch:ch,sec:ch.sections[0]}})})});
+  if(!first)return'<div class="empty">手册还没有加载出来。可以点右上角「导入手册」。'+(!isHttp()?'从 OneDrive 打开本地文件时，请改用网页版以便缓存手册。':'')+'</div>';
+  ZZ_SID=first.sec.id;hit=first}
+ var book=hit.book,sec=hit.sec,st=zzCountSec(book,sec),pts=(sec.points||[]).map(function(pt){return{pt:pt,dp:zzDisplayPoint(book,pt)}});
+ var h='<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><h3 style="margin:0 0 4px;font-size:16px">'+esc(sec.title)+'</h3><p class="mut" style="margin:0">'+esc((hit.part&&hit.part.title)||'')+' · '+esc((hit.ch&&hit.ch.title)||'')+' · 已掌握 '+st.mast+' / '+st.n+(st.due?' · 到期 '+st.due:'')+'</p></div><div class="row" style="gap:8px">';
+ h+='<button type="button" class="btn" id="zz_startSec">开始背诵</button>';
+ if((sec.examples||[]).length)h+='<button type="button" class="btn sec" id="zz_ex">例题 '+(sec.examples.length)+'</button>';
+ h+='</div></div>';
+ if(!pts.length)h+='<div class="empty">这一节还没有知识点。</div>';
+ pts.forEach(function(x){var it=zzProgOf(x.dp.id),due=zzIsDue(it),ed=ZZ_EDIT===x.dp.id;
+  h+='<div class="zz-item" data-pid="'+esc(x.dp.id)+'">';
+  if(ed){h+='<div class="zz-form"><label>标题<input data-zf="title" value="'+esc(x.dp.title)+'"></label><label>正文<textarea data-zf="body" rows="6">'+esc(x.dp.body)+'</textarea></label><label>易错点（一行一条）<textarea data-zf="easies" rows="3">'+esc((x.dp.easies||[]).join('\n'))+'</textarea></label><div class="row" style="gap:8px"><button type="button" class="btn" data-zsave="'+esc(x.dp.id)+'">保存</button><button type="button" class="btn sec" data-zcancel="1">取消</button></div></div>'}
+  else{h+='<div class="zz-pt-hd">'+esc(x.dp.title||'（无标题）')+(it.mastered?' <span class="chip-due">已掌握</span>':(due?' <span class="chip-due">到期</span>':''))+'</div>';
+   h+='<div class="zz-pt-body">'+(x.dp.body?esc(x.dp.body).replace(/\n/g,'<br>'):'<span class="mut">（无正文）</span>')+'</div>';
+   if(x.dp.easies&&x.dp.easies.length)h+='<div class="zz-easy"><div class="sec-t">易错点</div>'+x.dp.easies.map(function(s){return'<p>'+esc(s)+'</p>'}).join('')+'</div>';
+   h+='<div class="row zz-acts"><button type="button" class="btn sec sm" data-zrec="'+esc(x.dp.id)+'">背这条</button><button type="button" class="btn sec sm" data-zcard="'+esc(x.dp.id)+'">转速记卡</button>'+(typeof scPointButtonHtml==='function'?scPointButtonHtml({title:x.dp.title,body:x.dp.body,theme:'政治理论',kind:'sent',src:'政治理论背诵',srcKey:x.dp.id}):'')+'<button type="button" class="btn sec sm" data-zed="'+esc(x.dp.id)+'">修改</button></div>'}
+  h+='</div>'});
+ if(sec.examples&&sec.examples.length){h+='<details class="zz-ex" id="zz_exbox"><summary>例题 '+sec.examples.length+' 道（手册未附答案）</summary>';
+  sec.examples.forEach(function(q,i){h+='<div class="zz-q"><div class="mut">例题 '+(q.id||(i+1))+'</div><div>'+esc(q.text||'').replace(/\n/g,'<br>')+'</div></div>'});
+  h+='</details>'}
+ return h}
+function zzPlayerHtml(){var x=ZZ_QUEUE[ZZ_QIX];if(!x)return'<div class="empty">没有待背条目</div>';
+ var dp=zzDisplayPoint(x.book,x.pt),hasCloze=dp.blanks&&dp.blanks.length;
+ var h='<div class="mut" style="margin-bottom:10px">第 '+(ZZ_QIX+1)+' / '+ZZ_QUEUE.length+' 条'+(x.sec?' · '+esc(x.sec.title):'')+'</div>';
+ h+='<div class="zz-player">'+zzPointHtml(dp,!ZZ_HIDE)+'</div>';
+ if(ZZ_MODE!=='cloze'){h+='<label class="mut" style="display:block;margin-top:14px">默写（可选）<textarea id="zz_memo" rows="4" placeholder="可以先写在这里，再揭晓对照">'+esc(ZZ_MEMO)+'</textarea></label>'}
+ h+='<div class="row zz-acts" style="margin-top:16px;flex-wrap:wrap">';
+ h+='<button type="button" class="btn sec" id="zz_toggle">'+(ZZ_HIDE?'揭晓':'隐藏')+'</button>';
+ if(hasCloze)h+='<button type="button" class="btn sec" id="zz_cloze">'+(ZZ_MODE==='cloze'?'整段':'逐空')+'</button>';
+ h+='<button type="button" class="btn" id="zz_ok">记住了</button>';
+ h+='<button type="button" class="btn sec" id="zz_bad">没记住</button>';
+ h+='<button type="button" class="btn sec" id="zz_card">转速记卡</button>';
+ h+='<button type="button" class="btn sec" id="zz_back">返回目录</button>';
+ h+='</div>';
+ return h}
+function zzShizhengHtml(){var months=[],by={};zzBooks().forEach(function(book){(book.parts||[]).forEach(function(part){(part.chapters||[]).forEach(function(ch){if(!(ch.kind==='shizheng'||/时政/.test(ch.title||'')))return;
+  (ch.sections||[]).forEach(function(sec){var mo=sec.month||'';if(!by[mo]){by[mo]=[];months.push({mo:mo,sec:sec,book:book,ch:ch})}by[mo].push({sec:sec,book:book,ch:ch})})})})});
+ if(!months.length)return'<div class="empty">手册里还没有按月整理的时政。</div>';
+ var h='<h3 style="margin:0 0 14px;font-size:16px">月份时政</h3>';
+ months.forEach(function(m){var sec=m.sec,st=zzCountSec(m.book,sec);
+  h+='<div class="zz-month"><div class="row" style="justify-content:space-between"><div><b>'+esc(sec.title)+'</b><div class="mut">已掌握 '+st.mast+' / '+st.n+'</div></div><button type="button" class="btn sec sm" data-zzs="'+esc(sec.id)+'">打开这一节</button></div>';
+  (sec.points||[]).slice(0,3).forEach(function(pt){var dp=zzDisplayPoint(m.book,pt);h+='<p class="zz-ml">'+esc(dp.title||'')+'</p>'});
+  if((sec.points||[]).length>3)h+='<p class="mut">还有 '+(sec.points.length-3)+' 条</p>';
+  h+='</div>'});
+ return h}
+function zzErrHtml(){var st=zzErrStats(),h='<h3 style="margin:0 0 8px;font-size:16px">政治理论错题本</h3>';
+ h+='<p class="mut" style="margin:0 0 16px">对应 OneDrive 里的 1/政治理论/政治理论错题本.xlsx。在「错题统计」里导入后，正确率、错因和错题会显示在这里。</p>';
+ h+='<div class="grid g2" style="margin-bottom:16px"><div class="card" style="padding:16px 18px"><p class="sec-t">正确率</p><div class="kpi" style="font-size:32px">'+(st.acc==null?'—':(Math.round(st.acc*10)/10)+'<small>%</small>')+'</div><p class="mut" style="margin:8px 0 0">按最近套卷政治理论模块加权</p></div>';
+ h+='<div class="card" style="padding:16px 18px"><p class="sec-t">已导入错题</p><div class="kpi" style="font-size:32px">'+st.n+'</div><p class="mut" style="margin:8px 0 0">空表导入后这里仍是 0</p></div></div>';
+ if(!st.causes.length)h+='<div class="empty">还没有错因数据</div>';
+ else{var mx=st.causes[0][1]||1;h+='<h3>错因</h3>';st.causes.forEach(function(c){h+='<div class="hbar"><span class="t">'+esc(c[0])+'</span><span class="bg"><i class="b" style="width:'+Math.max(4,c[1]/mx*100)+'%"></i></span><b>'+c[1]+'</b></div>'})}
+ if(st.rows.length){h+='<h3 style="margin-top:20px">错题</h3><table><thead><tr><th>来源</th><th>题号</th><th>考点</th><th>错因</th></tr></thead><tbody>';
+  st.rows.slice(0,40).forEach(function(r){h+='<tr><td>'+esc(r.src||'')+'</td><td>'+(r.q!=null?r.q:'')+'</td><td>'+esc(r.kd||'')+'</td><td>'+esc(r.cause||'')+'</td></tr>'});
+  h+='</tbody></table>';if(st.rows.length>40)h+='<p class="mut">只显示前 40 道，完整列表在「错题统计」。</p>'}
+ return h}
+function zzBindBox(box){try{if(typeof wireZhengzhiSucai==='function')wireZhengzhiSucai(box)}catch(e){}if($('zz_startSec'))$('zz_startSec').onclick=function(){var hit=zzFindSection(ZZ_SID);if(!hit)return;var list=(hit.sec.points||[]).map(function(pt){return{pt:pt,book:hit.book,part:hit.part,ch:hit.ch,sec:hit.sec,id:zzPointId(hit.book,pt)}});zzStartQueue(list,'read')};
+ if($('zz_ex')&&$('zz_exbox'))$('zz_ex').onclick=function(){$('zz_exbox').open=true;$('zz_exbox').scrollIntoView({block:'nearest'})};
+ [].forEach.call(box.querySelectorAll('[data-zrec]'),function(b){b.onclick=function(){var hit=zzFindSection(ZZ_SID),id=b.dataset.zrec;if(!hit)return;var list=[];(hit.sec.points||[]).forEach(function(pt){var x={pt:pt,book:hit.book,part:hit.part,ch:hit.ch,sec:hit.sec,id:zzPointId(hit.book,pt)};if(x.id===id)list.unshift(x);else list.push(x)});zzStartQueue(list,'read')}});
+ [].forEach.call(box.querySelectorAll('[data-zcard]'),function(b){b.onclick=function(){var hit=zzFindSection(ZZ_SID);if(!hit)return;(hit.sec.points||[]).forEach(function(pt){if(zzPointId(hit.book,pt)===b.dataset.zcard)zzToCard(hit.book,pt)})}});
+ [].forEach.call(box.querySelectorAll('[data-zed]'),function(b){b.onclick=function(){ZZ_EDIT=b.dataset.zed;renderZhengzhi()}});
+ [].forEach.call(box.querySelectorAll('[data-zcancel]'),function(b){b.onclick=function(){ZZ_EDIT=null;renderZhengzhi()}});
+ [].forEach.call(box.querySelectorAll('[data-zsave]'),function(b){b.onclick=function(){var wrap=b.closest('.zz-item'),title=(wrap.querySelector('[data-zf="title"]')||{}).value,body=(wrap.querySelector('[data-zf="body"]')||{}).value,ez=(wrap.querySelector('[data-zf="easies"]')||{}).value,easies=String(ez||'').split(/\n/).map(function(s){return s.trim()}).filter(Boolean);
+  S.zzrecite=normZz(S.zzrecite);S.zzrecite.edits=zzApplyEdit(S.zzrecite.edits,b.dataset.zsave,{title:title,body:body,easies:easies});save('zzrecite');ZZ_EDIT=null;toast('已保存，再次导入手册时不会覆盖');renderZhengzhi()}});
+ [].forEach.call(box.querySelectorAll('[data-zzs]'),function(b){b.onclick=function(){ZZ_PANE='book';ZZ_SID=b.dataset.zzs;ZZ_VIEW='read';renderZhengzhi()}})}
+function zzBindPlayer(box){if($('zz_memo'))$('zz_memo').oninput=function(){ZZ_MEMO=$('zz_memo').value};
+ if($('zz_toggle'))$('zz_toggle').onclick=function(){if($('zz_memo'))ZZ_MEMO=$('zz_memo').value;ZZ_HIDE=!ZZ_HIDE;renderZhengzhi()};
+ if($('zz_cloze'))$('zz_cloze').onclick=function(){ZZ_MODE=ZZ_MODE==='cloze'?'read':'cloze';ZZ_HIDE=true;renderZhengzhi()};
+ if($('zz_ok'))$('zz_ok').onclick=function(){zzMark(true)};
+ if($('zz_bad'))$('zz_bad').onclick=function(){zzMark(false)};
+ if($('zz_card'))$('zz_card').onclick=function(){var x=ZZ_QUEUE[ZZ_QIX];if(x)zzToCard(x.book,x.pt)};
+ if($('zz_back'))$('zz_back').onclick=function(){ZZ_VIEW='read';renderZhengzhi()}}
+function bindZhengzhi(){if(!$('t-zz')||$('t-zz')._zb)return;$('t-zz')._zb=1;
+ if($('zz_pane'))$('zz_pane').addEventListener('click',function(e){var b=e.target.closest('[data-zzp]');if(!b)return;ZZ_PANE=b.dataset.zzp;if(ZZ_PANE==='book')ZZ_VIEW='read';renderZhengzhi()});
+ if($('zz_impBtn')&&$('zz_impFile')){$('zz_impBtn').onclick=function(){$('zz_impFile').click()};
+  $('zz_impFile').onchange=function(){var f=$('zz_impFile').files&&$('zz_impFile').files[0];$('zz_impFile').value='';if(!f)return;var rd=new FileReader();rd.onload=function(){try{zzImportJson(JSON.parse(rd.result))}catch(e){toast('无法读取这个 JSON 文件')}};rd.readAsText(f)}}
+ loadZzPack().then(function(){renderZhengzhi()}).catch(function(){})}
+
+
+if(typeof bindZhengzhi==='function')bindZhengzhi();
+window.XG={go:go,_zz:{norm:normZz,merge:mergeZz,hasExtra:zzHasExtra,schedule:zzSchedule,applyEdit:zzApplyEdit,protect:zzMergeIncomingPoint,validate:zzValidatePack,due:zzTodayDue,live:zzLiveCount},_a11y:{normFont:normFontSize,normContrast:normContrast,scale:a11yScale,fsPx:fsPx,apply:applyA11y,setFont:setFontSize,setContrast:setContrast},_whatsNew:{log:CHANGELOG,entries:whatsNewEntries,notes:whatsNewNotes,should:shouldShowWhatsNew,seen:whatsNewSeen,dismiss:dismissWhatsNew,render:renderWhatsNew},_undo:{offer:offerUndo,run:doUndo,soft:undoSoftDel},_exportName:exportFileName,_practiceKey:practiceKeyMap,_drop:{classify:classifyDroppedFiles,isBackup:isBackupPack,handle:handleDroppedFiles},_speak:speakStem,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_timeSum:timeTrendSummary,_shortMD:shortMD,_redoItemFile:redoItemFile,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout,_okIt:okIt,_isGuess:isGuess,_guessBtn:guessBtn,_ymdInTz:ymdInTz,_studyToday:studyToday,_studyDayMap:studyDayMap,_studyStreak:studyStreak,_studyMonth:studyMonthCells,_kdAccAttempts:kdAccAttempts,_kdAccSeries:kdAccSeries,_kdAccList:kdAccList,_chartScroll:chartScroll,_chartMinW:chartMinW,_pickSimilar:pickSimilar,_similarFor:similarFor,_sprintWindow:sprintWindow,_buildSprintList:buildSprintList,_buildWeekRecap:buildWeekRecap,_drawWeekRecap:drawWeekRecap,_openWeekRecap:openWeekRecap,_scFromPoint:scFromPoint,_scPointHtml:scPointButtonHtml,_wireZhengzhi:wireZhengzhiSucai,_emptyHint:EMPTY_HINT,_emptyHtml:emptyHtml,_dueRemaining:dueRemaining,_queueStatus:queueStatus,_backupPreview:backupPreview,_openBackupPreview:openBackupPreview,_paperFigCheck:paperFigCheck,_health:healthFindings,_healthFix:applyHealthFix,_healthDedupe:healthDedupeExact,_goImport:goImportPaper,_todayRecap:todayRecap,_recapStudyDate:recapStudyDate,_recapDateOf:recapDateOf,_recapLine:recapLine,_recapIsEvening:recapIsEvening,_recapShouldAuto:recapShouldAuto,_dayRecapOpen:dayRecapOpen,_dayRecapClose:dayRecapClose};
+document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}try{renderOfflineHint()}catch(e){}try{bootSw()}catch(e){}try{renderWhatsNew()}catch(e){}try{bindDropImport()}catch(e){} [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
  renderPaperForm(null);$('p_save').onclick=savePaper;$('p_cancel').onclick=function(){editing=null;renderPaperForm(null)};
  $('p_filepick').onchange=function(){var f=$('p_filepick').files[0];if(f)$('p_file').value=f.name};
  $('e_pickFiles').onclick=function(){$('e_files').click()};$('e_pickDir').onclick=function(){$('e_dir').click()};
