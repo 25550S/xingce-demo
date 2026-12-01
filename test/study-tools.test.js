@@ -179,7 +179,7 @@ test('pickSimilar prefers same 考点, falls back to 题型, and skips the seed'
   const recs = api.pickSimilar(rows[0], rows, {limit: 5, bankKeys: {'套题1#2': 1}, masteredKeys: {}});
   assert.equal(recs.some(function (x) { return x.r.key === 'p#1#yy'; }), false);
   assert.equal(recs[0].r.key, 'p#2#yy');
-  assert.equal(recs[0].why, '同考点');
+  assert.equal(recs[0].why, '同考点同题型');
   assert.equal(recs[0].inBank, true);
   assert.equal(recs[1].r.key, 'p#3#yy');
   assert.equal(recs[1].why, '同题型');
