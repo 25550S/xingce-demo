@@ -26,8 +26,10 @@ function extractVar(name) {
 const BANNER = '当前页面不是最新版，请刷新后再保存，以免旧数据覆盖新数据。';
 
 test('app-ver.json matches APP_VER in the page', function () {
-  assert.match(html, /var APP_VER=2026120102;/);
-  assert.equal(verFile.appVer, 2026120102);
+  const m = html.match(/var APP_VER=(\d+);/);
+  assert.ok(m, 'APP_VER is declared');
+  assert.equal(verFile.appVer, +m[1]);
+  assert.ok(verFile.appVer >= 2026120102);
   assert.ok(html.indexOf('id="verBanner"') > 0);
   assert.ok(html.indexOf(BANNER) > 0);
 });
