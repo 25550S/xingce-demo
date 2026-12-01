@@ -503,7 +503,7 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   <div class="card">
     <h2>错题本导入</h2>
     <div class="seg" id="errModBtns"></div>
-    <p class="mut" style="margin-top:12px">先选模块，再选择 Excel 文件（可多选）或整个文件夹（如 OneDrive 的 1/言语）。程序读取「错题记录」工作表，识别 日期、来源、考点、错因、复盘笔记 列。同名文件再次导入会覆盖旧数据。</p>
+    <p class="mut" style="margin-top:12px">先选模块，再选择 Excel 文件（可多选）或整个文件夹（如 OneDrive 的 1/言语）。程序读取「错题记录」工作表，识别 日期、来源、考点、错因、复盘笔记 列，以及选词填空的「词语」「成语」「释义」「易混词」（没有这些列也不影响导入）。同名文件再次导入会覆盖旧数据。</p>
     <div class="row">
       <input type="file" id="e_files" accept=".xlsx,.xls,.xlsm" multiple style="display:none">
       <input type="file" id="e_dir" webkitdirectory multiple style="display:none">
@@ -690,7 +690,7 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
 <h3>2. 导入错题本</h3><ul>
 <li>打开「错题统计」，先选模块（言语理解 / 数量关系 / 逻辑判断 / 资料分析），再选 Excel 文件或整个文件夹。</li>
 <li>错题本的「来源」写成 <b>名称（题号）</b>，如「套题3（52）」。名称里有「片段刷题」「600题」「专项」的算专项练习，只在错题统计里看，不影响六维分数；其余算套卷。</li>
-<li>错题本更新后重新导入即可，同名文件会覆盖。同一份错题本不要用两个文件名重复导入，否则会重复计数。</li>
+<li>错题本更新后重新导入即可，同名文件会覆盖。同一份错题本不要用两个文件名重复导入，否则会重复计数。</li><li>选词填空错题本可填写「词语」「成语」「释义」「易混词」列。导入后会显示在套卷详情的错题列表和重做里，并可供以后收入言语积累本。没有这些列的旧文件仍可照常导入。</li>
 <li>统计的考点不合适时，在文件列表里的「考点列」下拉框换一列。</li></ul>
 <h3>3. 登记套卷</h3><ul>
 <li>打开「套卷」。「错题本中尚未登记的套卷」会列出错题本里出现过、但还没登记的套卷，点「登记这套卷」即可。</li>
@@ -848,7 +848,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120107;
+var APP_VER=2026120108;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -905,7 +905,7 @@ function migrateGkKeyed(map,merge){map=map||{};var o={},ch=false,n;Object.keys(m
 function migrateGkPack(o){if(!o||typeof o!=='object')return false;var ch=false,fn,f,n,by,keep;
  if(Array.isArray(o.papers)){by={};keep=[];o.papers.forEach(function(p){if(!p||typeof p!=='object')return;var old=p.name,neu=gkName(old);if(neu!==old){p.name=neu;ch=true}if(!by[neu]){by[neu]=p;keep.push(p)}else if(old===neu){var ix=keep.indexOf(by[neu]);if(ix>=0)keep[ix]=p;by[neu]=p;ch=true}});if(keep.length!==o.papers.length){o.papers.length=0;keep.forEach(function(p){o.papers.push(p)});ch=true}}
  if(o.ans){var a=migrateGkKeyed(o.ans,function(x,y){return unionMap(x,y)});o.ans=a.o;if(a.ch)ch=true}
- var eb=o.errbooks||o.errBooks;if(eb){Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){f=files[fn];if(!f||!Array.isArray(f.rows))return;var seen={},out=[],fill=function(pr,r){if(!pr||!r)return;if(!pr.ans&&r.ans)pr.ans=r.ans;if(!pr.mine&&r.mine)pr.mine=r.mine;if(!pr.note&&r.note)pr.note=r.note};
+ var eb=o.errbooks||o.errBooks;if(eb){Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){f=files[fn];if(!f||!Array.isArray(f.rows))return;var seen={},out=[],fill=function(pr,r){if(!pr||!r)return;if(!pr.ans&&r.ans)pr.ans=r.ans;if(!pr.mine&&r.mine)pr.mine=r.mine;if(!pr.note&&r.note)pr.note=r.note;if(!pr.word&&r.word)pr.word=r.word;if(!pr.idiom&&r.idiom)pr.idiom=r.idiom;if(!pr.mean&&r.mean)pr.mean=r.mean;if(!pr.mix&&r.mix)pr.mix=r.mix};
   f.rows.forEach(function(r){if(!r||gkName(r.src)!==r.src)return;var k=(r.src||'')+'#'+(r.q!=null?r.q:'');if(r.q!=null&&seen[k]!=null){fill(out[seen[k]],r);ch=true}else{if(r.q!=null)seen[k]=out.length;out.push(r)}});
   f.rows.forEach(function(r){if(!r||gkName(r.src)===r.src)return;r.src=gkName(r.src);ch=true;var k=(r.src||'')+'#'+(r.q!=null?r.q:'');if(r.q!=null&&seen[k]!=null)fill(out[seen[k]],r);else{if(r.q!=null)seen[k]=out.length;out.push(r)}});
   if(out.length!==f.rows.length)f.rows=out})})}
@@ -915,7 +915,7 @@ function migrateGkPack(o){if(!o||typeof o!=='object')return false;var ch=false,f
  if(Array.isArray(o.redo))o.redo.forEach(function(a){if(!a)return;var lb=gkText(a.label);if(lb!==a.label){a.label=lb;ch=true}(a.items||[]).forEach(function(it){if(!it)return;var p=gkName(it.paper),k=gkKey(it.key);if(p!==it.paper){it.paper=p;ch=true}if(k!==it.key){it.key=k;ch=true}})});
  return ch}
 function migrateGkQb(){var jobs=[];Object.keys(GK_RENAME).forEach(function(old){var neu=GK_RENAME[old];if(!QB[old])return;if(!QB[neu]){var pp=QB[old];pp.name=neu;jobs.push(qbPut(neu,pp))}jobs.push(qbDel(old))});return jobs.length?Promise.all(jobs):Promise.resolve()}
-function autoGrp(mk,fn){if(mk==='yy'){if(fn.indexOf('非中心')>=0)return'非中心理解';if(fn.indexOf('中心')>=0)return'中心理解';return'其他'}return subName(fn)}
+function autoGrp(mk,fn){if(mk==='yy'){if(fn.indexOf('非中心')>=0)return'非中心理解';if(fn.indexOf('中心')>=0)return'中心理解';if(/选词|逻辑填空/.test(fn))return'选词填空';return'其他'}return subName(fn)}
 function grpOf(mk,fn){var f=S.errbooks[mk][fn];return(f&&f.grp)||autoGrp(mk,fn)}
 function subName(fn){var s=fn.replace(/\.[^.]+$/,'').replace(/^out\d*_/,'');var i=s.indexOf('错题本');return i>0?s.slice(0,i):s}
 
@@ -924,7 +924,9 @@ function errRows(mk,filter){var out=[];var files=S.errbooks[mk]||{};Object.keys(
  var kdIdx=(f.kd||[]).map(function(h){return f.cols.indexOf(h)}).filter(function(i){return i>=0});var cIdx=f.cols.indexOf(f.causeCol);var tIdx=f.cols.indexOf(f.typeCol);
  f.rows.forEach(function(r,ri){var src=normName(r.src);var cls=classifyRow(src,r.q,mk);if(filter&&filter!=='all'&&cls!==filter)return;
   var kd=kdIdx.map(function(i){return r.v[i]}).filter(Boolean).join(' · ');
-  var g=grpOf(mk,fn);out.push({key:(src&&r.q!=null&&cls!=='none')?src+'#'+r.q+'#'+mk:mk+'|'+fn+'|'+ri,oor:cls==='zx'&&classify(src)==='paper',mod:mk,file:fn,sub:g,grp:g,qt:r.qt||'',ans:r.ans||'',mine:r.mine||'',d:r.d,src:src||'',q:r.q,note:r.note||'',cls:cls,kd:kd||'（未填考点）',cause:cIdx>=0?(r.v[cIdx]||'（未填错因）'):'（无错因列）',type:tIdx>=0?r.v[tIdx]:''})})});return out}
+  var g=grpOf(mk,fn);out.push({key:(src&&r.q!=null&&cls!=='none')?src+'#'+r.q+'#'+mk:mk+'|'+fn+'|'+ri,oor:cls==='zx'&&classify(src)==='paper',mod:mk,file:fn,sub:g,grp:g,qt:r.qt||'',ans:r.ans||'',mine:r.mine||'',d:r.d,src:src||'',q:r.q,note:r.note||'',word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',cls:cls,kd:kd||'（未填考点）',cause:cIdx>=0?(r.v[cIdx]||'（未填错因）'):'（无错因列）',type:tIdx>=0?r.v[tIdx]:''})})});return out}
+function vocabHtml(it){if(!it)return'';var parts=[];if(it.word)parts.push('<span class="tag">词语</span> '+esc(it.word));if(it.idiom)parts.push('<span class="tag">成语</span> '+esc(it.idiom));if(it.mean)parts.push('释义：'+esc(it.mean));if(it.mix)parts.push('易混词：'+esc(it.mix));return parts.length?'<div class="mut vocab" style="margin-top:4px">'+parts.join(' · ')+'</div>':''}
+function vocabList(mk){mk=mk||'yy';var out=[],seen={};errRows(mk,'all').forEach(function(r){function push(w,kind){String(w||'').split(/[、，,;；]+/).forEach(function(s){s=s.trim();if(!s)return;var k=kind+'\u0001'+s;if(seen[k])return;seen[k]=1;out.push({word:s,kind:kind,mean:r.mean||'',mix:r.mix||'',src:r.src,q:r.q,d:r.d,kd:r.kd,cause:r.cause,note:r.note,file:r.file,key:r.key})}) }if(r.idiom)push(r.idiom,'成语');if(r.word)push(r.word,'词语')});return out}
 function allPaperRows(){var o=[];EBM.forEach(function(m){o=o.concat(errRows(m.k,'paper'))});return o}
 function countBy(rows,key){var m={};rows.forEach(function(r){var v=r[key];m[v]=(m[v]||0)+1});return Object.keys(m).map(function(k){return[k,m[k]]}).sort(function(a,b){return b[1]-a[1]||nat(a[0],b[0])})}
 function hasEb(mk){return Object.keys(S.errbooks[mk]||{}).length>0}
@@ -1219,7 +1221,7 @@ function renderDetail(){var p=S.papers.filter(function(x){return x.id===detailId
  h+='<div><h3 style="margin-top:0">错得最多的考点</h3>'+hbars(countBy(rows,'kd').slice(0,5))+'</div><div><h3 style="margin-top:0">错得最多的错因</h3>'+hbars(countBy(rows,'cause').slice(0,5))+'</div></div>';
  var mods=EBM.filter(function(m){return errRows(m.k,'paper').length});
  h+='<div class="redobar"><b>重做</b><button class="btn" data-redo-paper="'+p.id+'"'+(rows.length?'':' disabled')+'>重做本卷全部错题（'+rows.length+'）</button><span class="mut">或</span><select id="rd_mod">'+mods.map(function(m){return'<option value="'+m.k+'"'+(m.k==='yy'?' selected':'')+'>'+m.n+'（全部套卷 '+errRows(m.k,'paper').length+' 道）</option>'}).join('')+'</select><button class="btn sec" data-redo-mod="1"'+(mods.length?'':' disabled')+'>重做该模块全部套卷错题</button><span class="mut">重做结果不影响六维分数和套卷总分</span></div>';
- h+='<h3>错题列表</h3>'+(rows.length?'<p class="mut">国考真题等没有内置答案的套卷，请在「正确选项」和「我的选项（错误选项）」里填写，会随云端同步保存；也可写在错题本对应列后重新导入。</p><table><thead><tr><th>题号</th><th>模块</th><th>错题本</th><th>正确选项</th><th>我的选项（错误选项）</th><th>考点</th><th>错因</th><th>复盘笔记</th><th>标记</th></tr></thead><tbody>'+rows.map(function(r,i){return'<tr><td class="nw">'+(r.q!=null?r.q:'—')+'</td><td class="nw">'+modName(r.mod)+'</td><td class="mut nw">'+esc(r.sub)+'</td><td>'+letterSel(r.ans,'data-ea="ans" data-i="'+i+'"')+'</td><td>'+letterSel(r.mine,'data-ea="mine" data-i="'+i+'"')+'</td><td>'+esc(r.kd)+'</td><td>'+esc(r.cause)+'</td><td class="mut">'+esc(r.note)+'</td><td>'+markHtml(r.key)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">错题本里没有来源为「'+esc(p.name)+'」的错题</div>');
+ h+='<h3>错题列表</h3>'+(rows.length?'<p class="mut">国考真题等没有内置答案的套卷，请在「正确选项」和「我的选项（错误选项）」里填写，会随云端同步保存；也可写在错题本对应列后重新导入。</p><table><thead><tr><th>题号</th><th>模块</th><th>错题本</th><th>正确选项</th><th>我的选项（错误选项）</th><th>考点</th><th>错因</th><th>复盘笔记</th><th>标记</th></tr></thead><tbody>'+rows.map(function(r,i){return'<tr><td class="nw">'+(r.q!=null?r.q:'—')+'</td><td class="nw">'+modName(r.mod)+'</td><td class="mut nw">'+esc(r.sub)+'</td><td>'+letterSel(r.ans,'data-ea="ans" data-i="'+i+'"')+'</td><td>'+letterSel(r.mine,'data-ea="mine" data-i="'+i+'"')+'</td><td>'+esc(r.kd)+'</td><td>'+esc(r.cause)+'</td><td class="mut">'+esc(r.note)+vocabHtml(r)+'</td><td>'+markHtml(r.key)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">错题本里没有来源为「'+esc(p.name)+'」的错题</div>');
  c.innerHTML=h;
  var ia=$('pd_avg');if(ia)ia.onchange=function(){p.avg=num(ia.value);save('papers',true);renderAll()};
  [].forEach.call(c.querySelectorAll('[data-ea]'),function(s){s.onchange=function(){setErrLetter(rows[+s.dataset.i],s.dataset.ea,s.value);toast(s.dataset.ea==='ans'?'已保存正确选项':'已保存我的选项')}});
@@ -1227,7 +1229,7 @@ function renderDetail(){var p=S.papers.filter(function(x){return x.id===detailId
  var b2=c.querySelector('[data-redo-mod]');if(b2)b2.onclick=function(){var mk=$('rd_mod').value;startSession(sortRows(errRows(mk,'paper')),modName(mk)+' · 全部套卷错题')}}
 
 // ---------- 错题导入 ----------
-var CAT_EXCL=/笔记|备注|重做|提醒|用时|来源|题号|链接|图片|解析|序号|题目|学习|别名|^_|选项|答案/;
+var CAT_EXCL=/笔记|备注|重做|提醒|用时|来源|题号|链接|图片|解析|序号|题目|学习|别名|^_|选项|答案|词语|成语|释义|易混/;
 function cellStr(v,max){if(v==null)return'';if(typeof v==='number')return String(r1(v));return String(v).trim().slice(0,max||60)}
 function parseDate(v){if(v==null||v==='')return null;if(v instanceof Date&&!isNaN(v))return ymd(v);
  if(typeof v==='number'){if(v>20000&&v<80000){var d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}return null}
@@ -1241,12 +1243,12 @@ function parseWorkbook(wb,fileName){var sh=null,hi=-1,aoa=null;var names=wb.Shee
   if(h>=0){var hd=a[h].map(function(c){return cellStr(c)});if(pref.indexOf(order[i])>=0||(hd.some(function(c){return/日期|来源/.test(c)})&&hd.some(function(c){return/考点|题型|行文结构/.test(c)}))){sh=order[i];hi=h;aoa=a;break}}}
  if(!sh)return{error:'没找到「错题记录」工作表或表头（需要 日期 / 来源 / 考点 / 错因 等列）'};
  var hdr=aoa[hi].map(function(c){return cellStr(c)});
- var dateJ=hdr.findIndex(function(h){return/日期|时间/.test(h)&&!/用时/.test(h)});var srcJ=hdr.findIndex(function(h){return/来源/.test(h)});var noteJ=hdr.findIndex(function(h){return/笔记/.test(h)});if(noteJ<0)noteJ=hdr.findIndex(function(h){return/复盘|备注/.test(h)&&!/提醒|总览/.test(h)});var qtJ=hdr.findIndex(function(h){return/错题题目|题目/.test(h)});var ansJ=hdr.findIndex(function(h){return/正确选项|正确答案|^答案$/.test(h)});var mineJ=hdr.findIndex(function(h){return/我的选项|你的选项|错误选项/.test(h)});var lrnJ=hdr.findIndex(function(h){return/^学习$/.test(h)});
+ var dateJ=hdr.findIndex(function(h){return/日期|时间/.test(h)&&!/用时/.test(h)});var srcJ=hdr.findIndex(function(h){return/来源/.test(h)});var noteJ=hdr.findIndex(function(h){return/笔记/.test(h)});if(noteJ<0)noteJ=hdr.findIndex(function(h){return/复盘|备注/.test(h)&&!/提醒|总览/.test(h)});var qtJ=hdr.findIndex(function(h){return/错题题目|题目/.test(h)});var ansJ=hdr.findIndex(function(h){return/正确选项|正确答案|^答案$/.test(h)});var mineJ=hdr.findIndex(function(h){return/我的选项|你的选项|错误选项/.test(h)});var lrnJ=hdr.findIndex(function(h){return/^学习$/.test(h)});var wordJ=hdr.findIndex(function(h){return/^(词语|词汇)(\/成语)?$/.test(h)||h==='词语或成语'});var idiomJ=hdr.findIndex(function(h){return/^成语$/.test(h)});var meanJ=hdr.findIndex(function(h){return/^释义$/.test(h)});var mixJ=hdr.findIndex(function(h){return/易混/.test(h)});
  var keep=[];hdr.forEach(function(h,j){if(h&&j!==dateJ&&!CAT_EXCL.test(h))keep.push(j)});var cols=keep.map(function(j){return hdr[j]});
  var rows=[],lastD=null,filled=0,nsrc=0;for(var r=hi+1;r<aoa.length;r++){var row=aoa[r]||[];var v=keep.map(function(j){return cellStr(row[j])});var sp=srcJ>=0?parseSrc(row[srcJ]):{n:'',q:null};
   if(!v.some(Boolean)&&!sp.n)continue;var dd=dateJ>=0?parseDate(row[dateJ]):null;if(dd)lastD=dd;else if(lastD){dd=lastD;filled++}if(sp.n)nsrc++;
   var an=ansJ>=0?cellStr(row[ansJ]).toUpperCase():'';if(!/^[A-D]$/.test(an)&&lrnJ>=0){var lm=cellStr(row[lrnJ]).match(/正确(?:答案|选项)\s*[：:]\s*([A-Da-d])/);if(lm)an=lm[1].toUpperCase()}
-  var mine=mineJ>=0?cellStr(row[mineJ]).toUpperCase():'';rows.push({d:dd,src:sp.n,q:sp.q,note:noteJ>=0?cellStr(row[noteJ],300):'',qt:qtJ>=0?cellStr(row[qtJ],3000):'',ans:/^[A-D]$/.test(an)?an:'',mine:/^[A-D]$/.test(mine)?mine:'',v:v})}
+  var mine=mineJ>=0?cellStr(row[mineJ]).toUpperCase():'';rows.push({d:dd,src:sp.n,q:sp.q,note:noteJ>=0?cellStr(row[noteJ],300):'',qt:qtJ>=0?cellStr(row[qtJ],3000):'',ans:/^[A-D]$/.test(an)?an:'',mine:/^[A-D]$/.test(mine)?mine:'',word:wordJ>=0?cellStr(row[wordJ],80):'',idiom:idiomJ>=0?cellStr(row[idiomJ],80):'',mean:meanJ>=0?cellStr(row[meanJ],300):'',mix:mixJ>=0?cellStr(row[mixJ],200):'',v:v})}
  var causeCol=cols.filter(function(h){return/错因/.test(h)})[0]||'';var typeCol=cols.filter(function(h){return/文段类型/.test(h)})[0]||'';
  var find=function(re){return cols.filter(function(h){return re.test(h)&&h!==causeCol})[0]};var kd,jg=find(/行文结构/);
  if(typeCol&&jg)kd=[typeCol,jg];else if(find(/具体题型/))kd=[find(/具体题型/)];else if(find(/具体考点|考点/))kd=[find(/具体考点/)||find(/考点/)];else if(find(/小题型|知识点|具体规律/))kd=[find(/小题型|知识点|具体规律/)];else if(find(/题型/))kd=[find(/题型/)];else if(jg)kd=[jg];else{var o=cols.filter(function(h){return h!==causeCol})[0];kd=o?[o]:[]}
@@ -1258,7 +1260,7 @@ function importFiles(fileList){var files=[].slice.call(fileList).filter(function
  return Promise.all(files.map(function(f){return f.arrayBuffer().then(function(buf){try{var res=parseWorkbook(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);
    if(res.error){msgs.push('✕ '+f.name+'：'+res.error);return}var old=S.errbooks[curErrMod][f.name];if(old&&old.kd&&old.kd.every(function(h){return res.cols.indexOf(h)>=0}))res.kd=old.kd;if(old&&old.grp)res.grp=old.grp;
    S.errbooks[curErrMod][f.name]=res;msgs.push('✓ '+f.name+'：'+res.rows.length+' 道错题'+(old?'（已覆盖旧数据）':'')+(res.hasSrc?'':'；没有「来源」列，无法关联套卷'))}catch(e){msgs.push('✕ '+f.name+'：读取失败 '+e.message)}})})).then(function(){save('errbooks',true);$('e_msg').innerHTML=msgs.map(esc).join('<br>');if(!editing)renderPaperForm(null);renderAll()})}
-function grpSel(fn){var cur=grpOf(curErrMod,fn);var f=S.errbooks[curErrMod][fn];var opts=curErrMod==='yy'?['中心理解','非中心理解','其他']:[];if(opts.indexOf(cur)<0)opts.unshift(cur);
+function grpSel(fn){var cur=grpOf(curErrMod,fn);var f=S.errbooks[curErrMod][fn];var opts=curErrMod==='yy'?['中心理解','非中心理解','选词填空','其他']:[];if(opts.indexOf(cur)<0)opts.unshift(cur);
  return'<select class="grpSel" data-fn="'+esc(fn)+'"><option value="__auto">自动（'+esc(autoGrp(curErrMod,fn))+'）</option>'+opts.map(function(o){return'<option value="'+esc(o)+'"'+(f.grp===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'<option value="__custom">自定义…</option></select>'}
 var curGrp='__all';
 function renderErrs(){$('errModBtns').innerHTML=EBM.map(function(m){return'<button class="'+(m.k===curErrMod?'on':'')+'" data-em="'+m.k+'">'+m.n+' · '+Object.keys(S.errbooks[m.k]).length+'</button>'}).join('');
@@ -1489,7 +1491,7 @@ function bindInk(){if(!SES||SES.done)return;var wrap=$('pr_inkWrap'),cvs=$('pr_i
 
 function sortRows(rows){return rows.slice().sort(function(a,b){return nat(a.src,b.src)||(a.q||999)-(b.q||999)})}
 function fmt(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);s=s%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
-function startSession(rows,label){var seen={},items=[];rows.forEach(function(r){if(seen[r.key])return;seen[r.key]=1;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''})});
+function startSession(rows,label){var seen={},items=[];rows.forEach(function(r){if(seen[r.key])return;seen[r.key]=1;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''})});
  if(!items.length){toast('没有可重做的错题');return}
  SES={id:uid(),label:label,items:items,ch:{},t:{},rev:{},show:{},cur:0,qStart:Date.now(),done:false,ink:inkInit()};if(typeof figPrefetch==='function')figPrefetch(items);$('practice').style.display='block';document.body.style.overflow='hidden';
  clearInterval(TIMER);TIMER=setInterval(tick,1000);renderQ()}
@@ -1526,7 +1528,7 @@ function renderQ(){var i=SES.cur,it=SES.items[i],q=questionOf(it),n=SES.items.le
  h+='<div class="prwrap"><div class="prmain"><div class="row" style="justify-content:space-between"><div class="mut">第 <b class="acc">'+(i+1)+'</b> / '+n+' 题 · '+esc(it.paper||'')+qLabel(it)+' · '+modName(it.mod)+(it.grp&&it.grp!==modName(it.mod)?' · '+esc(it.grp):'')+'</div><div class="mut">本题用时 <b id="pr_qt">'+fmt(curTime(i))+'</b></div></div>';
  h+='<div style="margin:8px 0">'+markHtml(it.key)+'</div><div class="prink-wrap" id="pr_inkWrap"><div class="prink-body" id="pr_inkBody">'+qBody(it,q)+optHtml(q,it,i,'q')+'</div><canvas class="prink-canvas" id="pr_ink" aria-hidden="true"></canvas></div>';
  h+='<div class="row practs"><button class="btn sec" id="pr_prev"'+(i?'':' disabled')+'>上一题</button><button class="btn sec" id="pr_reveal" title="'+(SES.show[i]?'再点一次隐藏答案':'显示正确答案和复盘笔记')+'">'+(SES.show[i]?'已显示答案':'查看答案')+'</button><button type="button" class="btn sec" id="pr_inkBtn" aria-pressed="false">笔记</button><button class="btn" id="pr_next">'+(i<n-1?'下一题':'交卷')+'</button></div>';
- if(SES.show[i])h+='<div class="reveal"><div>正确答案：<b class="good">'+(it.ans||'暂无答案')+'</b>'+(it.ans?'':' <span class="mut">这套卷没有内置答案，请填写：</span> 正确选项 '+letterSel(it.ans,'data-ea="ans"')+' 我的选项（错误选项） '+letterSel(it.mine||'','data-ea="mine"'))+'</div><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+(it.mine?' · 我当时选 '+esc(it.mine):'')+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'')+'</div>'+similarHtml(it,{append:true});
+ if(SES.show[i])h+='<div class="reveal"><div>正确答案：<b class="good">'+(it.ans||'暂无答案')+'</b>'+(it.ans?'':' <span class="mut">这套卷没有内置答案，请填写：</span> 正确选项 '+letterSel(it.ans,'data-ea="ans"')+' 我的选项（错误选项） '+letterSel(it.mine||'','data-ea="mine"'))+'</div><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+(it.mine?' · 我当时选 '+esc(it.mine):'')+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'')+vocabHtml(it)+'</div>'+similarHtml(it,{append:true});
  h+='<p class="mut" style="margin-top:14px;font-size:12px">快捷键：A–D 或 1–4 选择，← → 切换题目</p></div></div>'+cardSheetHtml(i,n);
  $('practice').innerHTML=h+inkBarHtml();
  [].forEach.call(document.querySelectorAll('#practice [data-opt]'),function(b){b.onclick=function(){SES.ch[i]=b.dataset.opt;renderQ()}});
@@ -1538,7 +1540,7 @@ function renderQ(){var i=SES.cur,it=SES.items[i],q=questionOf(it),n=SES.items.le
  bindSimilar();bindInk()}
 function submit(){var un=SES.items.length-Object.keys(SES.ch).length;if(un&&!confirm('还有 '+un+' 题没作答，确定交卷？'))return;
  SES.t[SES.cur]=(SES.t[SES.cur]||0)+Date.now()-SES.qStart;SES.done=true;clearInterval(TIMER);inkDiscard();
- var items=SES.items.map(function(it,i){return{key:it.key,paper:it.paper,q:it.q,aq:it.aq,mod:it.mod,grp:it.grp,kd:it.kd,cause:it.cause,note:it.note,qt:it.qt,np:!!it.np,ans:it.ans,ch:SES.ch[i]||'',t:SES.t[i]||0,rev:!!SES.rev[i]}});
+ var items=SES.items.map(function(it,i){return{key:it.key,paper:it.paper,q:it.q,aq:it.aq,mod:it.mod,grp:it.grp,kd:it.kd,cause:it.cause,note:it.note,word:it.word||'',idiom:it.idiom||'',mean:it.mean||'',mix:it.mix||'',qt:it.qt,np:!!it.np,ans:it.ans,ch:SES.ch[i]||'',t:SES.t[i]||0,rev:!!SES.rev[i]}});
  var graded=items.filter(function(x){return x.ans}),cor=graded.filter(function(x){return x.ch===x.ans}).length;
  var att={id:SES.id,at:new Date().toISOString(),label:SES.label,n:items.length,graded:graded.length,cor:cor,time:items.reduce(function(a,x){return a+x.t},0),items:items};
  S.redo.push(att);if(S.redo.length>300)S.redo=S.redo.slice(-300);save('redo',true);SES.att=att;try{dtOnSubmit(att)}catch(e){}try{if(/^组卷/.test(att.label||''))petOnSubmit(att)}catch(e){}renderResult();if(typeof flushDeferredSync==='function')flushDeferredSync()}
@@ -1549,7 +1551,7 @@ function renderResult(){var a=SES.att;var un=a.items.filter(function(x){return!x
  h+=a.items.map(function(it,i){var q=questionOf(it);var st=!it.ch?'<span class="tag man">未作答</span>':!it.ans?'<span class="tag">无答案</span>':it.ch===it.ans?'<span class="tag okt">正确</span>':'<span class="tag badt">错误</span>';
   var fill=!it.ans?'<div class="reveal" style="margin-top:8px">这套卷没有内置答案，请填写：正确选项 '+letterSel(it.ans||'','data-ea="ans" data-i="'+i+'"')+'　我的选项（错误选项） '+letterSel(it.mine||it.ch||'','data-ea="mine" data-i="'+i+'"')+'</div>':'';
   return'<div class="card rq"><div class="row" style="justify-content:space-between"><div><b>'+(i+1)+'.</b> '+esc(it.paper||'')+qLabel(it)+' · '+modName(it.mod)+(it.grp&&it.grp!==modName(it.mod)?' · '+esc(it.grp):'')+' '+st+(it.rev?' <span class="tag">看过答案</span>':'')+(it.mine?' <span class="mut">我当时选 '+esc(it.mine)+'</span>':'')+'</div><div class="mut">本题用时 '+fmt(it.t)+'</div></div><div style="margin:6px 0">'+markHtml(it.key)+'</div>'+qBody(it,q)+optHtml(q,it,i,'res')+fill+
-  '<div class="reveal"><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'<div class="mut">没有复盘笔记</div>')+'</div></div>'}).join('')+'</div>';
+  '<div class="reveal"><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'<div class="mut">没有复盘笔记</div>')+vocabHtml(it)+'</div></div>'}).join('')+'</div>';
  h+=similarResultHtml(a.items);$('practice').innerHTML=h;$('practice').scrollTop=0;$('rs_close').onclick=closePractice;bindSimilar();
  [].forEach.call(document.querySelectorAll('#practice [data-ea]'),function(s){s.onchange=function(){var it=a.items[+s.dataset.i];setErrLetter(Object.assign({src:it.paper},it),s.dataset.ea,s.value);it[s.dataset.ea]=s.value;if(s.dataset.ea==='ans'){it.ans=s.value;SES.att=a}renderResult()}});
  $('rs_wrong').onclick=function(){var w=a.items.filter(function(x){return x.ans?x.ch!==x.ans:!x.ch});if(!w.length){toast('本次没有需要重做的题');return}startSession(w.map(function(x){return Object.assign({src:x.paper},x)}),'再练：'+a.label)}}
@@ -1749,7 +1751,7 @@ function similarRowsFromBox(){var recs=[];if(typeof SES!=='undefined'&&SES&&SES.
 function bindSimilar(){var go=document.querySelector('#practice [data-sim=go]'),add=document.querySelector('#practice [data-sim=add]');
  if(go)go.onclick=function(){var rows=similarRowsFromBox();if(!rows.length){toast('暂时没有同类题');return}var stay=typeof SES!=='undefined'&&SES&&!SES.done;if(stay&&!confirm('开始同类题会退出本次练习且不作保存，确定吗？也可以先点「加到后面再做」。'))return;startSession(rows,'同类题 · '+rows.length+' 题')};
  if(add)add.onclick=function(){if(typeof SES==='undefined'||!SES||SES.done){toast('当前没有进行中的练习');return}var rows=similarFor(SES.items[SES.cur],5).map(function(x){return x.r}),n=0;
-  rows.forEach(function(r){if(SES.items.some(function(x){return x.key===r.key}))return;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');SES.items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''});n++});
+  rows.forEach(function(r){if(SES.items.some(function(x){return x.key===r.key}))return;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');SES.items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''});n++});
   if(!n){toast('这些题已经在本卷里了');return}toast('已加入 '+n+' 道同类题');renderQ()}}
 function unmasteredCount(){var seen={},n=0;if(typeof EBM==='undefined')return 0;EBM.forEach(function(m){errRows(m.k,'all').forEach(function(r){if(seen[r.key])return;seen[r.key]=1;if(!mastered(r.key))n++})});return n}
 function paperQuestionCount(p){if(!p||!p.mods)return 0;var n=0;if(typeof MODS!=='undefined')MODS.forEach(function(m){var v=p.mods[m.k];n+=v&&+v.t||0});else Object.keys(p.mods).forEach(function(k){n+=+p.mods[k].t||0});return n}
