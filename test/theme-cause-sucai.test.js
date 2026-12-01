@@ -201,7 +201,7 @@ test('sucai norm, merge by id (newer wins), soft delete, filter', function () {
 });
 
 test('backup and gist sync payload include sucai; merge keys updated', function () {
-  assert.match(html, /function doExport\(\)\{var data=\{app:'行测成长记',version:3,exportedAt:new Date\(\)\.toISOString\(\),settings:S\.settings,papers:S\.papers,errbooks:S\.errbooks,ans:S\.ans,redo:S\.redo,marks:S\.marks,mast:S\.mast,qedit:S\.qedit,day:S\.day,ui:S\.ui,pet:S\.pet,mood:S\.mood,sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards\}/);
+  assert.match(html, /function doExport\(\)\{var data=\{app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date\(\)\.toISOString\(\),settings:S\.settings,papers:S\.papers,errbooks:S\.errbooks,ans:S\.ans,redo:S\.redo,marks:S\.marks,mast:S\.mast,qedit:S\.qedit,day:S\.day,ui:S\.ui,pet:S\.pet,mood:S\.mood,sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards\}/);
   assert.match(html, /sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards,meta:\{lastBackup:/);
   assert.match(html, /sucai:rd\('sucai',\{\}\),vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}/);
   assert.match(html, /sucai:mergeSucai\(localPack&&localPack\.sucai,cloudPack&&cloudPack\.sucai\),vocab:mergeVocab\(localPack&&localPack\.vocab,cloudPack&&cloudPack\.vocab\),cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)/);
