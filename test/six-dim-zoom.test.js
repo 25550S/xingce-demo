@@ -25,6 +25,7 @@ function extractVar(name) {
 const api = new Function(
   extractVar('MODS') + extractVar('RADAR') + extractVar('ACC') + extractVar('PAL') +
   'function r1(x){return Math.round(x*10)/10}function esc(s){return String(s)}' +
+  extractFn('th') +
   extractFn('modName') + extractFn('radarSVG') + extractFn('lineSVG') + extractFn('lineMulti') +
   extractFn('zClamp') + extractFn('zZoom') + extractFn('zPan') +
   'return {MODS:MODS,RADAR:RADAR,PAL:PAL,radarSVG:radarSVG,lineSVG:lineSVG,lineMulti:lineMulti,zClamp:zClamp,zZoom:zZoom,zPan:zPan};'
