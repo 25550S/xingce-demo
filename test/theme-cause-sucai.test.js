@@ -59,51 +59,97 @@ test('night window: default 19:00-07:00 wraps midnight', function () {
   assert.equal(theme.normHm('bad', '19:00'), '19:00');
 });
 
-// causeStats depends on EBM, errRows, countBy, S
+// causeStats depends on EBM, errRows, countBy, S, and the per-book helpers
 function causeWorld() {
   const MODS = [{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true},{k:'zl',n:'资料分析',eb:true}];
   const code = [
     'var MODS=' + JSON.stringify(MODS) + ';',
     'var EBM=MODS.filter(function(m){return m.eb});',
-    'var S={errbooks:{yy:{},sl:{}}};',
-    'function classify(){return "paper"}',
-    'function classifyRow(){return "paper"}',
+    'var S={errbooks:{yy:{},sl:{},lj:{}}};',
+    'function classify(name){if(!name)return "none";return String(name).indexOf("专项")>=0?"zx":"paper"}',
+    'function classifyRow(name){return classify(name)}',
     'function normName(s){return s}',
-    'function grpOf(){return "g"}',
     'function nat(a,b){return a<b?-1:a>b?1:0}',
+    extractFn('subName'),
+    extractFn('autoGrp'),
+    extractFn('grpOf'),
     extractFn('errRows'),
     extractFn('allErrRows'),
     extractFn('countBy'),
+    extractFn('causeBookId'),
+    extractFn('parseCauseBookId'),
+    extractFn('causeBookLabel'),
+    extractFn('listCauseBooks'),
+    extractFn('causeBookRows'),
     extractFn('causeStats'),
-    'return {S:S,causeStats:causeStats,errRows:errRows};'
+    'return {S:S,causeStats:causeStats,listCauseBooks:listCauseBooks,causeBookRows:causeBookRows,errRows:errRows};'
   ].join('\n');
   return new Function(code)();
 }
 
-test('causeStats counts 错因归类 by module and overall', function () {
+function packBook(rows) {
+  return {cols: ['错因归类'], causeCol: '错因归类', typeCol: '', kd: [], rows: rows.map(function (r) {
+    return {src: r.src, q: r.q, v: [r.cause], qt: '', ans: '', mine: '', d: '', note: ''};
+  })};
+}
+
+test('causeStats chips and counts follow each 错题本, not the six modules', function () {
   const w = causeWorld();
-  function book(rows) {
-    return {file: {cols: ['错因归类'], causeCol: '错因归类', typeCol: '', kd: [], rows: rows.map(function (r) {
-      return {src: r.src, q: r.q, v: [r.cause], qt: '', ans: '', mine: '', d: '', note: ''};
-    })}};
-  }
-  w.S.errbooks.yy = book([
-    {src: '套题1', q: 1, cause: '粗心'},
-    {src: '套题1', q: 2, cause: '粗心'},
-    {src: '套题1', q: 3, cause: '知识点'}
+  w.S.errbooks.yy['中心理解错题本_来源补全.xlsx'] = packBook([
+    {src: '套题1', q: 36, cause: '粗心'},
+    {src: '套题1', q: 37, cause: '粗心'},
+    {src: '套题1', q: 38, cause: '知识点'}
   ]);
-  w.S.errbooks.sl = book([
+  w.S.errbooks.yy['非中心理解错题本_来源补全.xlsx'] = packBook([
+    {src: '套题1', q: 50, cause: '细节'},
+    {src: '套题1', q: 51, cause: '粗心'}
+  ]);
+  w.S.errbooks.yy['选词填空错题本.xlsx'] = packBook([
+    {src: '套题1', q: 40, cause: '词汇'},
+    {src: '专项训练', q: 1, cause: '词汇'}
+  ]);
+    w.S.errbooks.zz = w.S.errbooks.zz || {};
+  w.S.errbooks.zz['政治理论错题本.xlsx'] = packBook([]);
+  w.S.errbooks.sl['数量关系错题本.xlsx'] = packBook([
     {src: '套题1', q: 70, cause: '知识点'},
     {src: '套题1', q: 71, cause: '时间不够'}
   ]);
+  const books = w.listCauseBooks();
+  const labels = books.map(function (b) { return b.label; });
+  assert.deepEqual(labels, ['政治理论', '中心理解', '选词填空', '非中心理解', '数量关系']);
+  assert.equal(w.causeBookRows('zz::政治理论错题本.xlsx', 'all').length, 0);
+  assert.equal(books.filter(function (b) { return b.mod === 'yy'; }).length, 3);
+  assert.ok(labels.indexOf('言语理解') < 0);
+
+  const zx = w.causeStats('yy::中心理解错题本_来源补全.xlsx', 'all');
+  assert.deepEqual(zx, [['粗心', 2], ['知识点', 1]]);
+  const xc = w.causeStats('yy::选词填空错题本.xlsx', 'all');
+  assert.deepEqual(xc, [['词汇', 2]]);
+  const xcPaper = w.causeStats('yy::选词填空错题本.xlsx', 'paper');
+  assert.deepEqual(xcPaper, [['词汇', 1]]);
+  const xcZx = w.causeStats('yy::选词填空错题本.xlsx', 'zx');
+  assert.deepEqual(xcZx, [['词汇', 1]]);
+
   const all = w.causeStats('all', 'all');
   const map = {};
   all.forEach(function (x) { map[x[0]] = x[1]; });
-  assert.equal(map['粗心'], 2);
+  assert.equal(map['粗心'], 3);
   assert.equal(map['知识点'], 2);
+  assert.equal(map['细节'], 1);
+  assert.equal(map['词汇'], 2);
   assert.equal(map['时间不够'], 1);
-  const yy = w.causeStats('yy', 'all');
-  assert.deepEqual(yy, [['粗心', 2], ['知识点', 1]]);
+  assert.equal(all.reduce(function (a, x) { return a + x[1]; }, 0), 9);
+  assert.equal(w.causeBookRows('all', 'all').length, 9);
+  assert.equal(w.causeBookRows('yy::非中心理解错题本_来源补全.xlsx', 'all').length, 2);
+});
+
+test('cause card copy talks about 错题本 chips, not six-module chips', function () {
+  const render = extractFn('renderCause');
+  assert.match(render, /点错题本可分开看/);
+  assert.match(render, />全部<\/button>/);
+  assert.doesNotMatch(render, /全部模块/);
+  assert.doesNotMatch(render, /EBM\.map/);
+  assert.match(html, /可按错题本和套卷/);
 });
 
 const sucai = new Function(
