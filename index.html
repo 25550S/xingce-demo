@@ -51,7 +51,7 @@ button.btn:hover{filter:brightness(1.08)}
 .badc{color:var(--bad)}.good{color:var(--ok)}.acc{color:var(--acc)}
 .bd{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}
 .bd .tot{border-top:1px solid var(--line2);padding-top:6px;margin-top:2px;font-weight:600}
-.hbar{display:grid;grid-template-columns:200px 1fr 32px;gap:10px;align-items:center;margin:5px 0;font-size:12.5px}
+.hbar{display:grid;grid-template-columns:minmax(80px,200px) 1fr 32px;gap:10px;align-items:center;margin:5px 0;font-size:12.5px}
 .hbar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbar .b{display:block;height:8px;border-radius:4px;background:var(--acc);opacity:.85}
 .hbar .bg{background:var(--line2);border-radius:4px}
@@ -122,6 +122,7 @@ details.kdd summary{list-style:none;cursor:pointer}details.kdd summary::-webkit-
 .okc{color:#3f7d58}
 .mm{min-width:30px;text-align:right;font-size:12px}
 .mkt.mst.on{background:#e8f3ec;border-color:#9cc8ab;color:#3f7d58}
+.mkt.guess.on{background:#fbf6ec;border-color:#e7d9bf;color:#8a6320}
 th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:#2f3a8f}th.sortable.on{color:#2f3a8f}
 table.perf td,table.perf th{white-space:nowrap}table.perf td:first-child{white-space:normal}
 
@@ -151,6 +152,8 @@ button,a,.opt,nav button{touch-action:manipulation}
   input[type=number]{width:88px}
   table{font-size:12px}
   td,th{padding:8px 6px;word-break:break-word}
+  .hbar{grid-template-columns:minmax(72px,120px) 1fr 28px;min-width:320px}
+  .cal-d{min-height:40px}
 }
 
 
@@ -233,10 +236,27 @@ button,a,.opt,nav button{touch-action:manipulation}
   .qedit-pop{top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:min(86vh,680px);border-radius:14px 14px 0 0;padding:14px 16px max(16px,env(safe-area-inset-bottom))}
 }
 /* 当日任务 + 折叠 */
-#trend,#progress{touch-action:pan-y}#trend.zoomed svg,#progress.zoomed svg{cursor:grab}#trend.zdrag svg,#progress.zdrag svg{cursor:grabbing}.zbar{position:absolute;top:16px;right:92px;display:flex;gap:6px;z-index:2}.zbar .btn.sm{padding:2px 9px;line-height:1.4;min-width:30px}
+#trend,#progress,#tmPaper,#tmRedo,#kdAccChart{touch-action:pan-y}#trend.zoomed svg,#progress.zoomed svg,.ch-box.zoomed svg{cursor:grab}#trend.zdrag svg,#progress.zdrag svg,.ch-box.zdrag svg{cursor:grabbing}.zbar{position:absolute;top:16px;right:92px;display:flex;gap:6px;z-index:2}.zbar .btn.sm{padding:2px 9px;line-height:1.4;min-width:30px}
+.ch-box{position:relative}
+.ch-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;margin:0 -2px}
+.ch-in{min-width:100%}
+.ch-in svg{display:block;width:100%;height:auto}
+.ch-y{position:absolute;left:0;top:0;bottom:0;width:40px;pointer-events:none;z-index:1;background:linear-gradient(to right,var(--card,#fff) 72%,transparent)}
+.ch-y-svg{display:block;width:40px;height:100%}
+.hbar-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.cal-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 12px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{font-size:11px;color:var(--mut);text-align:center;padding:2px 0}
+.cal-d{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);font-family:inherit;padding:2px 0;cursor:default}
+.cal-d.empty{visibility:hidden}
+.cal-d b{font-size:13px;font-weight:600;line-height:1.2}
+.cal-d em{font-size:10px;font-style:normal;color:var(--mut);line-height:1.2;min-height:12px}
+.cal-d.on{background:var(--acc2);border-color:#c9cfee}
+.cal-d.on em{color:var(--acc);font-weight:600}
+.cal-d.today{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cal-d.out{color:var(--mut);opacity:.45}
 @media(max-width:720px){.zbar{position:static;justify-content:flex-end;margin:-4px 0 6px}.zbar button.btn.sec.sm{min-height:32px;padding:4px 12px}}
-#tmRedo{min-width:0}.tm-sub{margin:4px 0 0;font-size:13px}.tm-filt.seg{margin:12px 0 0;flex-wrap:wrap;max-width:100%;overflow:visible}.tm-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 8px}.tm-sum div{background:#fafaf8;border:1px solid var(--line2);border-radius:8px;padding:8px 10px}.tm-sum b{display:block;font-size:16px;color:var(--txt);margin-top:1px;font-variant-numeric:tabular-nums}.tm-sum span{font-size:11px;color:var(--mut)}.tm-sum .arrow{font-weight:600;margin-right:4px}#timeCard.fcard>:first-child{padding-right:200px}
-@media(max-width:720px){.tm-sum{grid-template-columns:repeat(2,1fr)}#timeCard.fcard>:first-child{padding-right:70px}}
 .fcard{position:relative}.foldb{position:absolute;top:18px;right:20px;font-size:12px;color:#6b6f80;border:1px solid #e3e3de;border-radius:14px;padding:3px 10px;cursor:pointer;background:#fff;white-space:nowrap;font-family:inherit;line-height:1.4;z-index:2}.foldb:hover{border-color:var(--acc);color:var(--acc)}
 .fcard>:first-child{padding-right:78px}.fwrap>.foldb{top:-4px;right:0}
 .fcard.folded>*:not(:first-child):not(.foldb){display:none!important}.card.fcard.folded{padding-top:16px;padding-bottom:16px;align-self:start}.fcard.folded>:first-child{margin-bottom:0!important}.card.fcard.folded .foldb{top:13px}
@@ -365,12 +385,13 @@ html[data-theme="dark"] .banner{background:var(--banner-bg);border-color:var(--b
 html[data-theme="dark"] .banner.strong{background:var(--banner-strong-bg);border-color:var(--banner-strong-bd);color:var(--banner-strong-txt)}
 html[data-theme="dark"] .hint{color:var(--hint)}
 html[data-theme="dark"] .fig{background:var(--banner-bg);border-color:var(--banner-bd);color:var(--banner-txt)}
-html[data-theme="dark"] .reveal,html[data-theme="dark"] .noteb,html[data-theme="dark"] .mat,html[data-theme="dark"] .dt-sum div,html[data-theme="dark"] .tm-sum div,html[data-theme="dark"] .dt-col,html[data-theme="dark"] .pp-prog div,html[data-theme="dark"] .redobar{background:var(--reveal-bg);border-color:var(--line);color:var(--txt)}
+html[data-theme="dark"] .reveal,html[data-theme="dark"] .noteb,html[data-theme="dark"] .mat,html[data-theme="dark"] .dt-sum div,html[data-theme="dark"] .dt-col,html[data-theme="dark"] .pp-prog div,html[data-theme="dark"] .redobar{background:var(--reveal-bg);border-color:var(--line);color:var(--txt)}
 html[data-theme="dark"] .tag.man,html[data-theme="dark"] .mkb.on{background:var(--warm-bg);border-color:var(--warm-bd);color:var(--warm-txt)}
 html[data-theme="dark"] .tag.zx{border-color:var(--warm-bd);color:var(--warm-txt)}
 html[data-theme="dark"] .opt.ok{background:#1b3a2c;border-color:#3f7d58}
 html[data-theme="dark"] .opt.bad{background:#3a1e1c;border-color:#b4433b}
 html[data-theme="dark"] .mkt.mst.on{background:#1b3a2c;border-color:#3f7d58;color:#9cc8ab}
+html[data-theme="dark"] .mkt.guess.on{background:var(--warm-bg);border-color:var(--warm-bd);color:var(--warm-txt)}
 html[data-theme="dark"] .tblk.run{background:#2a2418;border-color:#6a5428}
 html[data-theme="dark"] .tblk.pause{background:#22242a;border-color:#3a3e48}
 html[data-theme="dark"] .qfig,html[data-theme="dark"] .qfig-zs img{background:var(--fig-bg);border-color:var(--line)}
@@ -525,10 +546,12 @@ html[data-theme="dark"] .vb-side button,html[data-theme="dark"] .fc-side button{
       <div class="grid g2" style="align-items:center;gap:28px"><div id="radar"></div><div id="dimList"></div></div>
     </div>
   </div>
+  <div class="card fcard" data-fk="cal" style="margin-top:20px" id="calCard"></div>
   <div class="card fcard" data-fk="cause" style="margin-top:20px" id="causeCard"></div>
   <div class="card fcard" data-fk="due" style="margin-top:20px" id="dueCard"></div>
   <div class="card fcard" data-fk="focus" style="margin-top:20px" id="focusCard"></div>
   <div class="card fcard" data-fk="weak" style="margin-top:20px" id="weakCard"></div>
+  <div class="card fcard" data-fk="kdacc" style="margin-top:20px" id="kdAccCard"></div>
   <div class="card fcard" data-fk="week" style="margin-top:20px" id="weekCard"></div>
   <div class="card fcard" data-fk="tm" style="margin-top:20px" id="timeCard"></div>
   <div class="card fcard" data-fk="trend" style="margin-top:20px"><h2>总分走势</h2><div id="trend"></div></div>
@@ -686,7 +709,7 @@ html[data-theme="dark"] .vb-side button,html[data-theme="dark"] .fc-side button{
         <label>每多错一道扣几分<input type="number" step="0.1" id="s_perError" min="0" max="20"></label>
         <label>错题扣分上限<input type="number" id="s_maxDeduct" min="0" max="100"></label>
       </div>
-      <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="s_exclM">已掌握的错题不计入错题扣分（已掌握 = 连续 2 次重做做对且没看答案，或手动标记）</label>
+      <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="s_exclM">已掌握的错题不计入错题扣分（已掌握 = 连续 2 次重做做对且没看答案、没有标蒙对，或手动标记）</label>
       <h3>水平分档（按最近 N 套卷校正后水平）</h3>
       <div id="s_tiers"></div>
       <h3>本周重点统计范围</h3><div class="form"><label>最近几天的套卷错题<input type="number" id="s_tipDays" min="1" max="365"></label></div>
@@ -792,9 +815,9 @@ html[data-theme="dark"] .vb-side button,html[data-theme="dark"] .fc-side button{
 <li>在套卷详情里点「重做本卷全部错题」，或选一个模块「重做该模块全部套卷错题」。也可以在「错题重做」页按套卷、模块开始。</li>
 <li>做题时一屏一题，点选项作答，点顶部「答题卡」可以跳题。每题和总用时自动计时，回到同一题会接着计时。「查看答案」会显示正确选项和你的复盘笔记。</li><li>做题时点「笔记」，可用手写笔在题目和选项上做记号（笔、荧光笔、红/蓝/黑、橡皮、撤销、清空）。记号只留在这一次练习里，交卷或退出后就会清除，不会写入备份或云端同步。用手写笔时，手指仍可滚动和点选项。</li>
 <li>做完点「交卷」，结果页里你选对的选项是绿色；选错的是红色，正确答案标绿色；没作答的会标出来。每次重做都会保存在「重做记录」里。</li>
-<li>重做成绩不影响套卷总分和对题数。同一道题<b>连续 2 次重做都做对、并且没有看答案</b>，自动算「已掌握」；也可以点题目旁的「标为已掌握」手动标记（再点一次取消）。手动标为掌握后如果重做又做错，会自动取消。</li><li>设置里「已掌握的错题不计入错题扣分」默认打开：已掌握的错题不再参与六维的薄弱考点扣分（基础正确率分不变）。关掉后六维完全不受重做影响。</li>
+<li>重做成绩不影响套卷总分和对题数。同一道题<b>连续 2 次重做都做对、并且没有看答案、也没有标「蒙对」</b>，自动算「已掌握」；也可以点题目旁的「标为已掌握」手动标记（再点一次取消）。手动标为掌握后如果重做又做错，会自动取消。做对但其实是猜的，可点「蒙对」：蒙对不算已掌握，也不算完成第 3、第 7 天的重做提醒，需要再做一次（做对且不看答案、不蒙对）才算完成。</li><li>设置里「已掌握的错题不计入错题扣分」默认打开：已掌握的错题不再参与六维的薄弱考点扣分（基础正确率分不变）。关掉后六维完全不受重做影响。</li>
 <li>含图的题会提示去看原 PDF 的第几页。没有导入题目的题会显示「题目未导入」，仍可以按 A–D 作答。</li></ul>
-<h3>今日待重做</h3><ul><li>总览的「今日待重做」按错题本里的日期，在第 3 天、第 7 天各提醒一次；过了日期还没做的显示为逾期。点「开始重做」一次做完，作答过的题提醒就算完成。</li><li>错题统计下方的「重做表现」按考点列出重做次数、做对次数、正确率和平均用时，点表头可以排序。</li></ul>
+<h3>今日待重做</h3><ul><li>总览的「今日待重做」按错题本里的日期，在第 3 天、第 7 天各提醒一次；过了日期还没做的显示为逾期。点「开始重做」一次做完，作答过的题（不是蒙对）提醒就算完成。标了蒙对的题会继续留在待重做里。</li><li>错题统计下方的「重做表现」按考点列出重做次数、做对次数、正确率和平均用时，点表头可以排序。</li></ul>
 <h3>5. 标记与一键组卷</h3><ul>
 <li>在重做页面、结果页或套卷详情里，点 ☆ 收藏，点「易混」「秒杀技巧」「必背」「再看」等标签标记，点「+」可以加自定义标签。标签和收藏会随其他数据一起同步。</li>
 <li>「一键组卷」可以按模块、考点、错因、标记筛选，随机抽 N 道错题开始重做，默认排除已掌握的题。在「已标记的错题」里也可以按标签筛选，再点「按当前筛选组卷」。</li></ul>
@@ -817,7 +840,11 @@ html[data-theme="dark"] .vb-side button,html[data-theme="dark"] .fc-side button{
 <li>「断开同步」只是忘掉这台设备上保存的钥匙，不会删除本机数据，也不会删除云端备份。重新粘贴同一把钥匙即可继续同步。</li>
 <li>请同时保留「导出备份」。同步需要联网；用文件打开（file://）也可以，只要设备能访问 GitHub。</li>
 <li>如果同步后发现本机刚做的记录不见了，到「设置 → 云端自动同步」点「恢复同步前的数据」。这里会列出同步覆盖本机前自动保存的副本（最多 3 份），恢复后再和云端合并，两边的重做记录都会保留。</li><li>如果页面提示「当前页面不是最新版」，请先刷新再保存，以免旧页面里的数据覆盖新数据。</li></ul>
-<h3>11. 导出错题讲义</h3><ul><li>打开「错题统计」最下方的「导出错题讲义」，选模块或考点，点「预览并打印」。讲义包含题目、原题图、正确选项和复盘笔记，可用浏览器的打印功能存成 PDF 或直接打印。</li></ul><h3>12. 薄弱考点</h3><ul><li>总览的「薄弱考点」按错题次数加权，越近的错题权重越高（大约 21 天减半），已掌握的题不计入。点「开始练习」立即组卷，点「加入今日任务」会放到当日任务的待放置区。错题组卷任务会优先抽这些考点。</li></ul><h3>13. 做题用时</h3><ul><li>重做时每题和整场用时会自动记下，可在「错题重做」的记录和「重做表现」里查看。登记套卷时可填整套或各模块用时（分钟），记在套卷详情里。总览的「用时走势」只看重做平均每题用时，可按错题本筛选，并显示最近一次、近7次平均、最快和变快或变慢的趋势。</li></ul><h3>14. 离线使用</h3><ul><li>用网页版（https）打开过一次后，题库和图包会留在这台设备上，没网时也可以重做和看图。同步会在联网后自动补上。从文件打开（file://）不使用离线缓存。</li></ul><h3>15. 总览一屏</h3><ul><li>打开总览先看到距考试、当前水平、今日待办和到期重做四个数字，以及今天该做什么、到期重做和薄弱考点。当日任务时间轴、六维图、走势和考前倒计时在下方，可以点「收起下方图表」先藏起来。</li></ul><h3>16. 言语积累本</h3><ul><li>打开「积累」。导入选词填空错题本时，填写了「词语」「成语」「释义」「易混词」的会自动收入。也可以点「新增词语」。释义、例句、易混词和掌握状态都可以直接改，和补全题一样，改完就保存在 app 里并同步。你改过的字段，再次导入同一份错题本不会覆盖。</li></ul><h3>17. 常识速记卡</h3><ul><li>打开「速记」。政治理论和常识判断错题里的考点会自动做成卡片，正面是问题，背面是复盘笔记或正确选项。点卡片翻转，再选不熟（明天再看）、有印象（3 天后再看）或已掌握。也可以自己新增或编辑卡片，编辑过的正面和背面不会被再次导入覆盖。</li></ul>
+<h3>11. 导出错题讲义</h3><ul><li>打开「错题统计」最下方的「导出错题讲义」，选模块或考点，点「预览并打印」。讲义包含题目、原题图、正确选项和复盘笔记，可用浏览器的打印功能存成 PDF 或直接打印。</li></ul><h3>12. 薄弱考点</h3><ul><li>总览的「薄弱考点」按错题次数加权，越近的错题权重越高（大约 21 天减半），已掌握的题不计入。点「开始练习」立即组卷，点「加入今日任务」会放到当日任务的待放置区。错题组卷任务会优先抽这些考点。</li></ul><h3>13. 做题用时</h3><ul><li>重做时每题和整场用时会自动记下，可在「错题重做」的记录和「重做表现」里查看。登记套卷时可填整套或各模块用时（分钟）。总览的「用时走势」可以看出是变快了还是还慢。</li></ul><h3>14. 离线使用</h3><ul><li>用网页版（https）打开过一次后，题库和图包会留在这台设备上，没网时也可以重做和看图。同步会在联网后自动补上。从文件打开（file://）不使用离线缓存。</li></ul><h3>15. 总览一屏</h3><ul><li>打开总览先看到距考试、当前水平、今日待办和到期重做四个数字，以及今天该做什么、到期重做和薄弱考点。当日任务时间轴、六维图、走势和考前倒计时在下方，可以点「收起下方图表」先藏起来。</li></ul><h3>16. 言语积累本</h3><ul><li>打开「积累」。导入选词填空错题本时，填写了「词语」「成语」「释义」「易混词」的会自动收入。也可以点「新增词语」。释义、例句、易混词和掌握状态都可以直接改，和补全题一样，改完就保存在 app 里并同步。你改过的字段，再次导入同一份错题本不会覆盖。</li></ul><h3>17. 常识速记卡</h3><ul><li>打开「速记」。政治理论和常识判断错题里的考点会自动做成卡片，正面是问题，背面是复盘笔记或正确选项。点卡片翻转，再选不熟（明天再看）、有印象（3 天后再看）或已掌握。也可以自己新增或编辑卡片，编辑过的正面和背面不会被再次导入覆盖。</li></ul>
+<h3>18. 蒙对</h3><ul><li>重做时选对了，或在交卷结果、查看记录里，可以点「蒙对」。蒙对的题不算已掌握，也不算完成第 3、第 7 天的重做提醒，会继续留在待重做里，直到再做对一次（不看答案、不蒙对）。这个标记会写入重做记录，并随备份和云端同步。以前没有标过蒙对的记录保持原样。</li></ul>
+<h3>19. 考点正确率走势</h3><ul><li>总览在「薄弱考点」下方显示各考点最近几次重做的正确率曲线，可按模块筛选。默认看最近 8 次，每一点是近 3 次的正确率，用来判断这个考点是不是真的在变好。</li></ul>
+<h3>20. 学习打卡</h3><ul><li>总览的「学习打卡」显示连续学习天数和当月日历。登记套卷、重做或练习都算学习日，格子里的数字是当天做的题量。按美国山地时区（丹佛）计日。</li></ul>
+<h3>21. 图表在手机上</h3><ul><li>总分走势、进步曲线、用时走势、考点正确率、错因条形图等都可以在手机上左右滑动查看，日期和分类标签不会挤在一起。</li></ul>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -973,6 +1000,10 @@ function pad(n){return(n<10?'0':'')+n}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function today(){return ymd(new Date())}
 function addDays(s,n){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return ymd(d)}
+var STUDY_TZ='America/Denver';
+function ymdInTz(d,tz){tz=tz||STUDY_TZ;d=d instanceof Date?d:new Date(d);if(isNaN(d.getTime()))return'';
+ try{var f=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});return f.format(d)}catch(e){return ymd(d)}}
+function studyToday(tz){return ymdInTz(new Date(),tz||STUDY_TZ)}
 function num(v){if(v===''||v==null)return null;var n=Number(v);return isFinite(n)?n:null}
 function r1(x){return Math.round(x*10)/10}
 function r2(x){return Math.round(x*100)/100}
@@ -1084,46 +1115,48 @@ function radarSVG(keys,vals){var n=keys.length,W=420,H=n%2?330:350,cx=210,cy=170
   s+='<text x="'+l[0]+'" y="'+l[1]+'" fill="'+th('--mut','#6b7078')+'" font-size="12.5" text-anchor="'+anc+'">'+modName(keys[i])+'</text>';
   s+='<text x="'+l[0]+'" y="'+(l[1]+17)+'" fill="'+(vals[i]==null?th('--chart-muted','#a0a4aa'):th('--txt','#1f2328'))+'" font-size="'+(vals[i]==null?11.5:15)+'" font-weight="600" text-anchor="'+anc+'">'+(vals[i]==null?'暂无数据':vals[i])+'</text>'}
  return s+'</svg>'}
-function lineSVG(vals,labels,opt){opt=opt||{};var W=1080,H=240,L=40,Rr=opt.angle?36:20,T=20,B=opt.padB!=null?opt.padB:(opt.dense?58:opt.angle?56:40);var all=vals.filter(function(v){return v!=null});
+function setChartAxis(H,ticks){CH_AXIS={H:H,ticks:ticks||[]}}
+function yAxisOverlay(H,ticks){var s='<svg class="ch-y-svg" viewBox="0 0 40 '+H+'" width="40" preserveAspectRatio="xMinYMin meet"><rect x="0" y="0" width="36" height="'+H+'" fill="'+th('--card','#fff')+'"/>';
+ (ticks||[]).forEach(function(t){s+='<text x="32" y="'+t.y+'" fill="'+th('--chart-muted','#9a9ea5')+'" font-size="11" text-anchor="end">'+esc(t.lab)+'</text>'});return s+'</svg>'}
+function isPhoneChart(){try{return !!(typeof window!=='undefined'&&window.matchMedia&&matchMedia('(max-width:720px)').matches)}catch(e){return false}}
+function chartMinW(n,slot){slot=slot||64;return 40+Math.max(1,n||0)*slot}
+function chartScroll(html,n,opts){opts=opts||{};if(!html||html.indexOf('<svg')<0)return html;var phone=opts.enable!=null?!!opts.enable:isPhoneChart();var min=phone?Math.max(280,chartMinW(n,opts.slot||64)):0;
+ var axis='';if(opts.axis&&opts.axis.ticks&&opts.axis.ticks.length)axis='<div class="ch-y">'+yAxisOverlay(opts.axis.H||240,opts.axis.ticks)+'</div>';
+ return'<div class="ch-box">'+axis+'<div class="ch-scroll"><div class="ch-in"'+(min?' style="min-width:'+min+'px"':'')+'>'+html+'</div></div></div>'}
+function lineSVG(vals,labels,opt){opt=opt||{};var W=1080,H=240,L=40,Rr=20,T=20,B=opt.dense?58:40;var all=vals.filter(function(v){return v!=null});
  if(!labels.length||!all.length)return'<div class="empty">'+(opt.empty||'暂无数据')+'</div>';
  var mn=opt.min!=null?opt.min:Math.floor(Math.min.apply(null,all)/10)*10,mx=opt.max!=null?opt.max:Math.ceil(Math.max.apply(null,all)/10)*10;if(mx<=mn)mx=mn+10;
  var n=labels.length,zw=opt.win,za=zw?zw.a:0,zb=zw?zw.b:n-1;function X(i){return n===1?(L+W-Rr)/2:L+(W-L-Rr)*(i-za)/(zb-za)}function Y(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))}function vis(i){return i>=za-1e-6&&i<=zb+1e-6}
  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
- for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+th('--grid2','#eeeee9')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="'+th('--chart-muted','#9a9ea5')+'" font-size="11" text-anchor="end">'+r1(v)+'</text>'}
- var visN=0,firstVis=-1,lastVis=-1;for(var i=0;i<n;i++)if(vis(i)){visN++;if(firstVis<0)firstVis=i;lastVis=i}
- var cap=opt.maxLabs||14,step=(opt.angle||opt.sparse)?Math.max(1,Math.ceil(Math.max(1,visN)/cap)):(zw?1:Math.max(1,Math.ceil(n/14)));
- labels.forEach(function(lb,i){if(!vis(i)||!(i===firstVis||i===lastVis||i===n-1||((i-firstVis)%step===0)))return;
-  var x=X(i),ang=opt.angle?(opt.angle===true?-32:opt.angle):0;
-  if(ang)s+='<text x="'+x+'" y="'+(H-B+14)+'" fill="'+th('--mut','#6b7078')+'" font-size="11" text-anchor="end" transform="rotate('+ang+' '+x+' '+(H-B+14)+')">'+esc(lb)+'</text>';
-  else s+='<text x="'+x+'" y="'+(H-B+20)+'" fill="'+th('--mut','#6b7078')+'" font-size="11" text-anchor="middle">'+esc(lb)+'</text>'});
- var cid='zc'+(opt.cid||'x');if(zw)s+='<defs><clipPath id="'+cid+'"><rect x="'+(L-8)+'" y="0" width="'+(W-L-Rr+16)+'" height="'+(H-B+6)+'"/></clipPath></defs><g clip-path="url(#'+cid+')">';var d='';vals.forEach(function(v,i){if(v!=null)d+=(d?'L':'M')+X(i)+','+Y(v)});
- if(opt.fill&&d)s+='<path d="'+d+'L'+X(lastVis>=0?lastVis:n-1)+','+Y(mn)+'L'+X(firstVis>=0?firstVis:0)+','+Y(mn)+'Z" fill="'+th('--acc',ACC)+'" fill-opacity="0.08" stroke="none"/>';
- s+='<path d="'+d+'" fill="none" stroke="'+th('--acc',ACC)+'" stroke-width="1.8" stroke-linejoin="round"/>';
- var markSet=null,minI=-1,maxI=-1,lastI=-1;
- if(opt.mark==='extrema'){markSet={};vals.forEach(function(v,i){if(v==null||!vis(i))return;lastI=i;if(minI<0||v<vals[minI])minI=i;if(maxI<0||v>vals[maxI])maxI=i});if(lastI>=0)markSet[lastI]=1;if(minI>=0)markSet[minI]=1;if(maxI>=0)markSet[maxI]=1}
- else if(Array.isArray(opt.mark)){markSet={};opt.mark.forEach(function(i){markSet[i]=1})}
- vals.forEach(function(v,i){if(v==null)return;s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(markSet&&i===lastI?4.4:3.2)+'" fill="'+th('--chart-dot','#fff')+'" stroke="'+th('--acc',ACC)+'" stroke-width="'+(markSet&&i===lastI?2:1.6)+'"><title>'+esc(labels[i])+'：'+v+'</title></circle>';
-  if(markSet&&!markSet[i])return;var ly=Y(v)-9;if(ly<12)ly=Y(v)+16;s+='<text x="'+X(i)+'" y="'+ly+'" fill="'+th('--txt','#1f2328')+'" font-size="11" text-anchor="middle">'+v+'</text>'});
+ var ticks=[];for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;ticks.push({y:Y(v)+4,lab:r1(v)});s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+th('--grid2','#eeeee9')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="'+th('--chart-muted','#9a9ea5')+'" font-size="11" text-anchor="end">'+r1(v)+'</text>'}
+ if(typeof setChartAxis==='function')setChartAxis(H,ticks);
+ var step=(zw||opt.dense)?1:Math.max(1,Math.ceil(n/14));labels.forEach(function(lb,i){if(vis(i)&&(i%step===0||i===n-1)){var x=X(i),y=H-B+(opt.dense?16:20);s+=opt.dense?'<text x="'+x+'" y="'+y+'" fill="'+th('--mut','#6b7078')+'" font-size="10" text-anchor="end" transform="rotate(-40 '+x+' '+y+')">'+esc(lb)+'</text>':'<text x="'+x+'" y="'+y+'" fill="'+th('--mut','#6b7078')+'" font-size="11" text-anchor="middle">'+esc(lb)+'</text>'}});
+ var cid='zc'+(opt.cid||'x');if(zw)s+='<defs><clipPath id="'+cid+'"><rect x="'+(L-8)+'" y="0" width="'+(W-L-Rr+16)+'" height="'+(H-B+6)+'"/></clipPath></defs><g clip-path="url(#'+cid+')">';var d='';vals.forEach(function(v,i){if(v!=null)d+=(d?'L':'M')+X(i)+','+Y(v)});s+='<path d="'+d+'" fill="none" stroke="'+th('--acc',ACC)+'" stroke-width="1.8" stroke-linejoin="round"/>';
+ vals.forEach(function(v,i){if(v!=null)s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="'+th('--chart-dot','#fff')+'" stroke="'+th('--acc',ACC)+'" stroke-width="1.6"><title>'+esc(labels[i])+'：'+v+'</title></circle><text x="'+X(i)+'" y="'+(Y(v)-9)+'" fill="'+th('--txt','#1f2328')+'" font-size="11" text-anchor="middle">'+v+'</text>'});
  if(zw)s+='</g>';return s+'</svg>'}
 var PAL=['#2f3e8f','#7c5cb0','#2a9d8f','#c08a2e','#b4527a','#6b7078'];
-function lineMulti(series,labels,opt){opt=opt||{};var W=1080,H=260,L=40,Rr=20,T=20,B=56;var any=series.some(function(se){return se.data.some(function(v){return v!=null})});
+function lineMulti(series,labels,opt){opt=opt||{};var W=1080,H=260,L=40,Rr=20,T=20,B=opt.dense?62:56;var any=series.some(function(se){return se.data.some(function(v){return v!=null})});
  if(!labels.length||!any)return'<div class="empty">'+(opt.empty||'暂无数据')+'</div>';var mn=opt.min||0,mx=opt.max||100;var n=labels.length,zw=opt.win,za=zw?zw.a:0,zb=zw?zw.b:n-1;
  function X(i){return n===1?(L+W-Rr)/2:L+(W-L-Rr)*(i-za)/(zb-za)}function Y(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))}function vis(i){return i>=za-1e-6&&i<=zb+1e-6}
- var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+th('--grid2','#eeeee9')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="'+th('--chart-muted','#9a9ea5')+'" font-size="11" text-anchor="end">'+v+'</text>'}
- var step=zw?1:Math.max(1,Math.ceil(n/14));labels.forEach(function(lb,i){if(vis(i)&&(i%step===0||i===n-1))s+='<text x="'+X(i)+'" y="'+(H-B+20)+'" fill="'+th('--mut','#6b7078')+'" font-size="11" text-anchor="middle">'+esc(lb)+'</text>'});
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';var ticks=[];for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;ticks.push({y:Y(v)+4,lab:v});s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+th('--grid2','#eeeee9')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="'+th('--chart-muted','#9a9ea5')+'" font-size="11" text-anchor="end">'+v+'</text>'}
+ if(typeof setChartAxis==='function')setChartAxis(H,ticks);
+ var step=(zw||opt.dense)?1:Math.max(1,Math.ceil(n/14));labels.forEach(function(lb,i){if(vis(i)&&(i%step===0||i===n-1)){var x=X(i),y=H-B+(opt.dense?16:20);s+=opt.dense?'<text x="'+x+'" y="'+y+'" fill="'+th('--mut','#6b7078')+'" font-size="10" text-anchor="end" transform="rotate(-40 '+x+' '+y+')">'+esc(lb)+'</text>':'<text x="'+x+'" y="'+y+'" fill="'+th('--mut','#6b7078')+'" font-size="11" text-anchor="middle">'+esc(lb)+'</text>'}});
  var cid='zc'+(opt.cid||'x');if(zw)s+='<defs><clipPath id="'+cid+'"><rect x="'+(L-8)+'" y="0" width="'+(W-L-Rr+16)+'" height="'+(H-B+6)+'"/></clipPath></defs><g clip-path="url(#'+cid+')">';series.forEach(function(se){var d='';se.data.forEach(function(v,i){if(v!=null)d+=(d?'L':'M')+X(i)+','+Y(v)});if(d)s+='<path d="'+d+'" fill="none" stroke="'+se.c+'" stroke-width="1.7" stroke-linejoin="round"/>';
   se.data.forEach(function(v,i){if(v!=null)s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="2.8" fill="'+th('--chart-dot','#fff')+'" stroke="'+se.c+'" stroke-width="1.5"><title>'+esc(se.n)+' '+esc(labels[i])+'：'+v+'</title></circle>'})});
  if(zw)s+='</g>';var x=L;series.forEach(function(se){s+='<rect x="'+x+'" y="'+(H-14)+'" width="14" height="3" fill="'+se.c+'"/><text x="'+(x+20)+'" y="'+(H-9)+'" fill="'+th('--txt','#1f2328')+'" font-size="12">'+esc(se.n)+'</text>';x+=100});
  return s+'</svg>'}
 // ---------- 图表缩放（只在内存里，刷新后回到全部） ----------
-var ZW={trend:null,prog:null},ZC={},ZG={W:1080,L:40,R:20};
+var ZW={trend:null,prog:null},ZC={},ZG={W:1080,L:40,R:20},CH_AXIS=null;
 function zClamp(n,a,len){var mx=n-1;if(!(mx>2)||!(len<mx-1e-6))return null;len=Math.max(2,len);a=Math.max(0,Math.min(mx-len,a));return{a:a,b:a+len}}
 function zZoom(n,w,f,frac){w=w||{a:0,b:n-1};var len=w.b-w.a,c=w.a+frac*len,nl=len*f;if(f<1&&nl<2)nl=2;return zClamp(n,c-frac*nl,nl)}
 function zPan(n,w,d){if(!w)return null;return zClamp(n,w.a+d,w.b-w.a)}
 function zBar(key){var c=ZC[key],w=ZW[key];if(!c||c.n<=3)return'';
  return'<div class="zbar"><button type="button" class="btn sec sm" data-z="in" title="放大"'+(w&&w.b-w.a<=2+1e-6?' disabled':'')+'>＋</button><button type="button" class="btn sec sm" data-z="out" title="缩小"'+(w?'':' disabled')+'>－</button><button type="button" class="btn sec sm" data-z="reset"'+(w?'':' disabled')+'>还原</button></div>'}
 function zDraw(key){var c=ZC[key];if(!c)return;var el=$(c.el);if(!el)return;var w=ZW[key];ZW[key]=w=w?zClamp(c.n,w.a,w.b-w.a):null;
- el.innerHTML=zBar(key)+c.draw(w)+(c.foot||'');el.classList.toggle('zoomed',!!w);zBind(key,el)}
+ var phone=isPhoneChart(),nVis=w?Math.round(w.b-w.a)+1:c.n;CH_AXIS=null;var body=c.draw(w,{dense:!!phone});
+ el.innerHTML=zBar(key)+chartScroll(body,nVis,{enable:phone,axis:CH_AXIS})+(c.foot||'');el.classList.toggle('zoomed',!!w);zBind(key,el)}
+function chRsz(){if(chRsz._t)clearTimeout(chRsz._t);chRsz._t=setTimeout(function(){try{['trend','prog','tmP','tmR','kdAcc'].forEach(function(k){if(ZC[k])zDraw(k)});if(typeof renderDay==='function'&&$('dtChart'))renderDay()}catch(e){}},140)}
+if(typeof window!=='undefined'&&!window._chRsz){window._chRsz=1;window.addEventListener('resize',chRsz)}
 var zRaf={};function zSched(key){if(zRaf[key])return;zRaf[key]=(window.requestAnimationFrame||setTimeout)(function(){zRaf[key]=0;zDraw(key)})}
 function zGeo(el){var sv=el.querySelector('svg');if(!sv)return null;var r=sv.getBoundingClientRect();if(!r.width)return null;var k=r.width/ZG.W;return{left:r.left+ZG.L*k,w:(ZG.W-ZG.L-ZG.R)*k}}
 function zFrac(g,x){return Math.max(0,Math.min(1,(x-g.left)/g.w))}
@@ -1151,7 +1184,7 @@ function zBind(key,el){if(el._zb)return;el._zb=1;var drag=null,tg=null;
  el.addEventListener('gesturestart',function(e){e.preventDefault()})}
 function backupDays(){var lb=S.meta.lastBackup;if(!lb)return null;var a=lb.split('-'),b=today().split('-');return Math.round((new Date(+b[0],+b[1]-1,+b[2])-new Date(+a[0],+a[1]-1,+a[2]))/864e5)}
 function hbars(list){if(!list.length)return'<div class="empty">暂无数据</div>';var m=list[0][1]||1;
- return list.map(function(x){return'<div class="hbar"><span class="t" title="'+esc(x[0])+'">'+esc(x[0])+'</span><span class="bg"><i class="b" style="width:'+Math.max(2,x[1]/m*100)+'%"></i></span><b>'+x[1]+'</b></div>'}).join('')}
+ return'<div class="hbar-wrap">'+list.map(function(x){return'<div class="hbar"><span class="t" title="'+esc(x[0])+'">'+esc(x[0])+'</span><span class="bg"><i class="b" style="width:'+Math.max(2,x[1]/m*100)+'%"></i></span><b>'+x[1]+'</b></div>'}).join('')+'</div>'}
 
 // ---------- 夜间护眼 ----------
 var THEME_TMR=null;
@@ -1160,7 +1193,7 @@ function inNightWindow(from,to,d){from=normHm(from,'19:00');to=normHm(to,'07:00'
 function themeMode(){var s=(S&&S.settings)||{};return (s.theme==='light'||s.theme==='dark'||s.theme==='system'||s.theme==='auto')?s.theme:'auto'}
 function prefersDark(){try{return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){return false}}
 function isDarkTheme(s,d){s=s||((S&&S.settings)||{});var mode=s.theme||'auto';if(mode==='dark')return true;if(mode==='light')return false;if(mode==='system')return prefersDark();return inNightWindow(s.themeFrom,s.themeTo,d)}
-function applyTheme(){var dark=isDarkTheme();try{if(dark)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme')}catch(e){}var b=$('themeBtn');if(b){b.textContent=dark?'日间':'夜间';b.title=dark?'切换到浅色模式':'切换到夜间护眼';b.setAttribute('aria-pressed',dark?'true':'false')}var r=$('s_theme');if(r){[].forEach.call(document.querySelectorAll('#s_themeMode [data-thm]'),function(x){x.classList.toggle('on',x.dataset.thm===themeMode())})}if($('s_themeFrom')&&S.settings){$('s_themeFrom').value=S.settings.themeFrom||'19:00';if($('s_themeTo'))$('s_themeTo').value=S.settings.themeTo||'07:00'}if($('s_themeAutoRow'))$('s_themeAutoRow').style.display=themeMode()==='auto'?'':'none';if(typeof zDraw==='function'){try{zDraw('trend');zDraw('prog')}catch(e){}}if(typeof renderDay==='function'&&$('dtChart'))try{renderDay()}catch(e){}}
+function applyTheme(){var dark=isDarkTheme();try{if(dark)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme')}catch(e){}var b=$('themeBtn');if(b){b.textContent=dark?'日间':'夜间';b.title=dark?'切换到浅色模式':'切换到夜间护眼';b.setAttribute('aria-pressed',dark?'true':'false')}var r=$('s_theme');if(r){[].forEach.call(document.querySelectorAll('#s_themeMode [data-thm]'),function(x){x.classList.toggle('on',x.dataset.thm===themeMode())})}if($('s_themeFrom')&&S.settings){$('s_themeFrom').value=S.settings.themeFrom||'19:00';if($('s_themeTo'))$('s_themeTo').value=S.settings.themeTo||'07:00'}if($('s_themeAutoRow'))$('s_themeAutoRow').style.display=themeMode()==='auto'?'':'none';if(typeof zDraw==='function'){try{['trend','prog','tmP','tmR','kdAcc'].forEach(function(k){zDraw(k)})}catch(e){}}if(typeof renderDay==='function'&&$('dtChart'))try{renderDay()}catch(e){}}
 function setThemeMode(mode,opts){opts=opts||{};S.settings=S.settings||{};S.settings.theme=mode;if(opts.from)S.settings.themeFrom=normHm(opts.from,'19:00');if(opts.to)S.settings.themeTo=normHm(opts.to,'07:00');save('settings');applyTheme();if(typeof renderHome==='function')try{if($('radar'))renderHome()}catch(e){}}
 function toggleTheme(){setThemeMode(isDarkTheme()?'light':'dark')}
 function bindTheme(){var b=$('themeBtn');if(b&&!b._tb){b._tb=1;b.onclick=function(){toggleTheme()}}
@@ -1411,9 +1444,9 @@ function renderHome(){if(typeof renderOverview==='function')renderOverview();if(
  $('dimList').innerHTML=RADAR.map(function(k,i){var x=sc[i];return'<div class="dimrow"><span>'+modName(k)+'</span><span class="track"><i style="width:'+(x?x.score:0)+'%"></i></span><span class="v">'+(x?x.score:'<span class="mut" style="font-weight:400;font-size:12px">暂无</span>')+'</span></div>'}).join('')+'<p class="mut" style="margin-top:14px">每维满分 100。基础分为最近 '+S.settings.recentN+' 套卷的加权正确率，再扣除套卷错题中的薄弱考点。</p>';
  var ps=sortedPapers(false);var full=ps.filter(function(p){return paperScore(p).complete});
  var pser=RADAR.map(function(k,i){return{n:modName(k),c:PAL[i],data:ps.map(function(p){var x=dimScore(k,p);return x?x.score:null})}}),plab=ps.map(function(p){return p.name});
- ZC.prog={el:'progress',n:plab.length,draw:function(w){return lineMulti(pser,plab,{min:0,max:100,empty:'登记套卷后显示各维度的进步曲线',win:w,cid:'prog'})}};zDraw('prog');
+ ZC.prog={el:'progress',n:plab.length,draw:function(w,o){o=o||{};return lineMulti(pser,plab,{min:0,max:100,empty:'登记套卷后显示各维度的进步曲线',win:w,cid:'prog',dense:o.dense})}};zDraw('prog');
  var tv=full.map(function(p){return paperScore(p).total}),tl=full.map(function(p){return p.name});
- ZC.trend={el:'trend',n:tl.length,draw:function(w){return lineSVG(tv,tl,{empty:'登记并补全套卷后显示总分走势',win:w,cid:'trend'})},foot:(ps.length>full.length?'<p class="mut">有 '+(ps.length-full.length)+' 套卷缺少部分模块的对题数，未画入走势。</p>':'')};zDraw('trend');
+ ZC.trend={el:'trend',n:tl.length,draw:function(w,o){o=o||{};return lineSVG(tv,tl,{empty:'登记并补全套卷后显示总分走势',win:w,cid:'trend',dense:o.dense})},foot:(ps.length>full.length?'<p class="mut">有 '+(ps.length-full.length)+' 套卷缺少部分模块的对题数，未画入走势。</p>':'')};zDraw('trend');
  $('breakdown').innerHTML=RADAR.map(function(k,i){var x=sc[i];var m=MODS.filter(function(y){return y.k===k})[0];var h='<div class="card"><h2>'+m.n+(m.note?' <span class="tag">'+m.note+'</span>':'')+'</h2>';
   if(!x)return h+'<div class="empty">暂无数据<br><span class="mut">需要有该模块对题数的套卷</span></div></div>';
   h+='<div class="bd"><span class="mut">基础正确率分（'+x.n+' 套加权）</span><b>'+x.base+'</b>';
@@ -1626,7 +1659,7 @@ function importTxt(fileList){var files=[].slice.call(fileList).filter(function(f
 // ---------- 标记 ----------
 function mk(key){return S.marks.m[key]||{}}
 function markHtml(key){var m=mk(key),t=m.t||[];return'<span class="marks"><button class="mkb'+(m.s?' on':'')+'" data-mk="star" data-key="'+esc(key)+'" title="收藏">'+(m.s?'★':'☆')+'</button>'+S.marks.tags.map(function(g){return'<button class="mkt'+(t.indexOf(g)>=0?' on':'')+'" data-mk="tag" data-key="'+esc(key)+'" data-tg="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'<button class="mkt" data-mk="new" data-key="'+esc(key)+'" title="新标签">+</button>'+mastBtn(key)+'</span>'}
-function mastBtn(key){var i=mastInfo(key);return'<button class="mkt mst'+(i.v?' on':'')+'" data-mk="mast" data-key="'+esc(key)+'" title="'+(i.v?'点一下取消已掌握':'连续 2 次重做做对（不看答案）会自动标为已掌握；也可以手动标记')+'">'+(i.v?'✓ 已掌握':'标为已掌握')+(i.man?'·手动':'')+'</button>'}
+function mastBtn(key){var i=mastInfo(key);return'<button class="mkt mst'+(i.v?' on':'')+'" data-mk="mast" data-key="'+esc(key)+'" title="'+(i.v?'点一下取消已掌握':'连续 2 次重做做对（不看答案、不蒙对）会自动标为已掌握；也可以手动标记')+'">'+(i.v?'✓ 已掌握':'标为已掌握')+(i.man?'·手动':'')+'</button>'}
 function onMark(e){var b=e.target.closest('[data-mk]');if(!b)return;var key=b.dataset.key;if(b.dataset.mk==='mast'){setMastered(key,!mastered(key));if(SES&&$('practice').style.display==='block'){SES.done?renderResult():renderQ()}else renderAll();return}var m=S.marks.m[key]||(S.marks.m[key]={});m.t=m.t||[];
  if(b.dataset.mk==='star')m.s=!m.s;else if(b.dataset.mk==='tag'){var i=m.t.indexOf(b.dataset.tg);if(i>=0)m.t.splice(i,1);else m.t.push(b.dataset.tg)}
  else{var g=(prompt('新标签名称（如：易错、技巧题）','')||'').trim();if(!g)return;if(S.marks.tags.indexOf(g)<0)S.marks.tags.push(g);if(m.t.indexOf(g)<0)m.t.push(g)}
@@ -1636,8 +1669,9 @@ function onMark(e){var b=e.target.closest('[data-mk]');if(!b)return;var key=b.da
 var RIDX=null,RSIG='';
 function ridx(){var L=S.redo.length,sig=L+'|'+(L?S.redo[L-1].id+S.redo[0].id:'');if(RIDX&&sig===RSIG)return RIDX;RIDX={};S.redo.forEach(function(a){var d=ymd(new Date(a.at));a.items.forEach(function(it){(RIDX[it.key]=RIDX[it.key]||[]).push({it:it,at:a.at,d:d})})});RSIG=sig;return RIDX}
 function histOf(key,until){var h=ridx()[key]||[];return until?h.filter(function(x){return x.d<=until}):h}
-function okIt(it){return!!(it.ans&&it.ch===it.ans&&!it.rev)}
-// 已掌握：连续 2 次重做都做对且没看答案；手动标记优先（手动标为掌握后再做错一次会取消；手动取消后需重新连续做对 2 次）
+function isGuess(it){return!!(it&&it.guess)}
+function okIt(it){return!!(it&&it.ans&&it.ch===it.ans&&!it.rev&&!it.guess)}
+// 已掌握：连续 2 次重做都做对且没看答案、没有标蒙对；手动标记优先（手动标为掌握后再做错一次会取消；手动取消后需重新连续做对 2 次）
 function mastInfo(key,until){var h=histOf(key,until),m=S.mast[key],man=false;
  if(m&&(!until||ymd(new Date(m.at))<=until)){var after=h.filter(function(x){return x.at>m.at});if(m.v){var bad=after.some(function(x){return x.it.ans&&!okIt(x.it)});if(!bad)return{v:true,man:true}}else{man=true}h=after}
  var n=h.length;return{v:n>=2&&okIt(h[n-1].it)&&okIt(h[n-2].it),man:man&&!(n>=2&&okIt(h[n-1].it)&&okIt(h[n-2].it))}}
@@ -1760,9 +1794,9 @@ function bindInk(){if(!SES||SES.done)return;var wrap=$('pr_inkWrap'),cvs=$('pr_i
 
 function sortRows(rows){return rows.slice().sort(function(a,b){return nat(a.src,b.src)||(a.q||999)-(b.q||999)})}
 function fmt(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);s=s%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
-function startSession(rows,label){var seen={},items=[];rows.forEach(function(r){if(seen[r.key])return;seen[r.key]=1;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,file:r.file||'',grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''})});
+function startSession(rows,label){var seen={},items=[];rows.forEach(function(r){if(seen[r.key])return;seen[r.key]=1;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''})});
  if(!items.length){toast('没有可重做的错题');return}
- SES={id:uid(),label:label,items:items,ch:{},t:{},rev:{},show:{},cur:0,qStart:Date.now(),done:false,ink:inkInit()};if(typeof figPrefetch==='function')figPrefetch(items);$('practice').style.display='block';document.body.style.overflow='hidden';
+ SES={id:uid(),label:label,items:items,ch:{},t:{},rev:{},show:{},guess:{},cur:0,qStart:Date.now(),done:false,ink:inkInit()};if(typeof figPrefetch==='function')figPrefetch(items);$('practice').style.display='block';document.body.style.overflow='hidden';
  clearInterval(TIMER);TIMER=setInterval(tick,1000);renderQ()}
 function curTime(i){return(SES.t[i]||0)+(i===SES.cur&&!SES.done?Date.now()-SES.qStart:0)}
 function totalTime(){var s=0;SES.items.forEach(function(x,i){s+=curTime(i)});return s}
@@ -1778,6 +1812,15 @@ function qBody(it,q){var h='',fi=typeof figInfo==='function'?figInfo(it):null,mh
  h+=fi?figQHtml(it,q,fi,t):t;
  if(q&&q.src==='错题本')h+='<p class="mut">题目来自错题本「错题题目」列</p>';return h}
 function qLabel(it){if(it.q==null)return'';var aq=it.aq!=null?it.aq:absQ(it.mod,it.q);return' 第 '+it.q+' 题'+(aq!==it.q?'（卷内第 '+aq+' 题）':'')}
+function guessOn(it,i,mode){return mode==='res'?!!(it&&it.guess):!!(SES&&SES.guess&&SES.guess[i])}
+function guessCh(it,i,mode){return mode==='res'?(it&&it.ch):((SES&&SES.ch)?SES.ch[i]:'')}
+function guessBtn(it,i,mode){var ch=guessCh(it,i,mode);if(!(it&&it.ans&&ch===it.ans))return'';var on=guessOn(it,i,mode);
+ return'<button type="button" class="mkt guess'+(on?' on':'')+'" data-guess="'+mode+'" data-i="'+i+'" title="蒙对不算已掌握，也不算完成第 3、第 7 天的重做提醒，需要再做一次（做对且不看答案、不蒙对）">蒙对</button>'}
+function bindGuess(){[].forEach.call(document.querySelectorAll('#practice [data-guess]'),function(b){b.onclick=function(){var i=+b.dataset.i;
+  if(b.dataset.guess==='q'){if(!SES||SES.done)return;SES.guess=SES.guess||{};SES.guess[i]=!SES.guess[i];renderQ();return}
+  if(!SES||!SES.att||!SES.att.items[i])return;var it=SES.att.items[i];if(!(it.ans&&it.ch===it.ans))return;
+  if(it.guess)delete it.guess;else it.guess=true;SES.att.upd=new Date().toISOString();RIDX=null;RSIG='';
+  if(typeof save==='function')save('redo',true);renderResult()}})}
 function cardIcon(){return '<svg class="prcard-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.25">'+[[1,1],[6,1],[11,1],[1,6],[6,6],[11,6],[1,11],[6,11],[11,11]].map(function(p){return '<rect x="'+p[0]+'" y="'+p[1]+'" width="4" height="4" rx="0.7"/>'}).join('')+'</g></svg>'}
 function cardSheetHtml(i,n){var done=Object.keys(SES.ch).length;
  return '<div class="prcard-mask" id="pr_cardMask"><div class="prcard-pop" id="pr_cardPop" role="dialog" aria-label="答题卡" aria-modal="true"><div class="prcard-hd"><div class="prcard-ttl">答题卡</div><div class="mut" id="pr_cardCount">已答 '+done+' / '+n+'</div><button type="button" class="prcard-x" id="pr_cardClose" aria-label="关闭">×</button></div><div class="navgrid">'+SES.items.map(function(x,j){return'<button type="button" data-nav="'+j+'" class="'+(j===i?'cur ':'')+(SES.ch[j]?'done':'')+'">'+(j+1)+'</button>'}).join('')+'</div></div></div>'}
@@ -1795,7 +1838,7 @@ function qeditSave(){if(!SES||SES.done)return;var it=SES.items[SES.cur],s=$('qe_
 function renderQ(){var i=SES.cur,it=SES.items[i],q=questionOf(it),n=SES.items.length;
  var h='<div class="prbar"><div><b>'+esc(SES.label)+'</b><span class="mut"> · 共 '+n+' 题</span></div><div class="prt">总用时 <b id="pr_total">'+fmt(totalTime())+'</b></div><div class="row"><button type="button" class="btn sec sm prcard-btn" id="pr_cardBtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="pr_cardPop">'+cardIcon()+'答题卡 <span class="prcard-prog">'+(i+1)+'/'+n+'</span></button><button type="button" class="btn sec sm" id="pr_qedit">补全题</button><button class="btn" id="pr_submit">交卷</button><button class="btn sec" id="pr_exit">退出</button></div></div>';
  h+='<div class="prwrap"><div class="prmain"><div class="row" style="justify-content:space-between"><div class="mut">第 <b class="acc">'+(i+1)+'</b> / '+n+' 题 · '+esc(it.paper||'')+qLabel(it)+' · '+modName(it.mod)+(it.grp&&it.grp!==modName(it.mod)?' · '+esc(it.grp):'')+'</div><div class="mut">本题用时 <b id="pr_qt">'+fmt(curTime(i))+'</b></div></div>';
- h+='<div style="margin:8px 0">'+markHtml(it.key)+'</div><div class="prink-wrap" id="pr_inkWrap"><div class="prink-body" id="pr_inkBody">'+qBody(it,q)+optHtml(q,it,i,'q')+'</div><canvas class="prink-canvas" id="pr_ink" aria-hidden="true"></canvas></div>';
+ h+='<div style="margin:8px 0">'+markHtml(it.key)+guessBtn(it,i,'q')+'</div><div class="prink-wrap" id="pr_inkWrap"><div class="prink-body" id="pr_inkBody">'+qBody(it,q)+optHtml(q,it,i,'q')+'</div><canvas class="prink-canvas" id="pr_ink" aria-hidden="true"></canvas></div>';
  h+='<div class="row practs"><button class="btn sec" id="pr_prev"'+(i?'':' disabled')+'>上一题</button><button class="btn sec" id="pr_reveal" title="'+(SES.show[i]?'再点一次隐藏答案':'显示正确答案和复盘笔记')+'">'+(SES.show[i]?'已显示答案':'查看答案')+'</button><button type="button" class="btn sec" id="pr_inkBtn" aria-pressed="false">笔记</button><button class="btn" id="pr_next">'+(i<n-1?'下一题':'交卷')+'</button></div>';
  if(SES.show[i])h+='<div class="reveal"><div>正确答案：<b class="good">'+(it.ans||'暂无答案')+'</b>'+(it.ans?'':' <span class="mut">这套卷没有内置答案，请填写：</span> 正确选项 '+letterSel(it.ans,'data-ea="ans"')+' 我的选项（错误选项） '+letterSel(it.mine||'','data-ea="mine"'))+'</div><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+(it.mine?' · 我当时选 '+esc(it.mine):'')+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'')+vocabHtml(it)+'</div>'+similarHtml(it,{append:true});
  h+='<p class="mut" style="margin-top:14px;font-size:12px">快捷键：A–D 或 1–4 选择，← → 切换题目</p></div></div>'+cardSheetHtml(i,n);
@@ -1806,24 +1849,24 @@ function renderQ(){var i=SES.cur,it=SES.items[i],q=questionOf(it),n=SES.items.le
  $('pr_prev').onclick=function(){goQ(i-1)};$('pr_next').onclick=function(){if(i<n-1)goQ(i+1);else submit()};$('pr_reveal').onclick=function(){if(SES.show[i])SES.show[i]=false;else{SES.show[i]=true;SES.rev[i]=true}renderQ()};
  if($('pr_qedit'))$('pr_qedit').onclick=qeditOpen;$('pr_submit').onclick=submit;$('pr_exit').onclick=function(){if(confirm('退出后本次作答不会保存，确定退出？'))closePractice()};
  [].forEach.call(document.querySelectorAll('#practice [data-ea]'),function(s){s.onchange=function(){setErrLetter(it,s.dataset.ea,s.value);if(s.dataset.ea==='ans')it.ans=s.value;renderQ()}});
- bindSimilar();bindInk()}
+ bindSimilar();bindGuess();bindInk()}
 function submit(){var un=SES.items.length-Object.keys(SES.ch).length;if(un&&!confirm('还有 '+un+' 题没作答，确定交卷？'))return;
  SES.t[SES.cur]=(SES.t[SES.cur]||0)+Date.now()-SES.qStart;SES.done=true;clearInterval(TIMER);inkDiscard();
- var items=SES.items.map(function(it,i){return{key:it.key,paper:it.paper,q:it.q,aq:it.aq,mod:it.mod,file:it.file||'',grp:it.grp,kd:it.kd,cause:it.cause,note:it.note,word:it.word||'',idiom:it.idiom||'',mean:it.mean||'',mix:it.mix||'',qt:it.qt,np:!!it.np,ans:it.ans,ch:SES.ch[i]||'',t:SES.t[i]||0,rev:!!SES.rev[i]}});
+ var items=SES.items.map(function(it,i){var rec={key:it.key,paper:it.paper,q:it.q,aq:it.aq,mod:it.mod,grp:it.grp,kd:it.kd,cause:it.cause,note:it.note,word:it.word||'',idiom:it.idiom||'',mean:it.mean||'',mix:it.mix||'',qt:it.qt,np:!!it.np,ans:it.ans,ch:SES.ch[i]||'',t:SES.t[i]||0,rev:!!SES.rev[i]};if(SES.guess&&SES.guess[i])rec.guess=true;return rec});
  var graded=items.filter(function(x){return x.ans}),cor=graded.filter(function(x){return x.ch===x.ans}).length;
  var att={id:SES.id,at:new Date().toISOString(),label:SES.label,n:items.length,graded:graded.length,cor:cor,time:items.reduce(function(a,x){return a+x.t},0),items:items};
  S.redo.push(att);if(S.redo.length>300)S.redo=S.redo.slice(-300);save('redo',true);SES.att=att;try{dtOnSubmit(att)}catch(e){}try{if(/^组卷/.test(att.label||''))petOnSubmit(att)}catch(e){}renderResult();if(typeof flushDeferredSync==='function')flushDeferredSync()}
 function showAttempt(id){var a=S.redo.filter(function(x){return x.id===id})[0];if(!a)return;SES={done:true,att:a,label:a.label,items:a.items};if(typeof figPrefetch==='function')figPrefetch(a.items);$('practice').style.display='block';document.body.style.overflow='hidden';renderResult()}
 function renderResult(){var a=SES.att;var un=a.items.filter(function(x){return!x.ch}).length;var acc=a.graded?Math.round(a.cor/a.graded*1000)/10:null;
- var h='<div class="prbar"><div><b>'+esc(a.label)+'</b><span class="mut"> · '+new Date(a.at).toLocaleString('zh-CN')+'</span></div><div></div><div class="row"><button class="btn sec" id="rs_wrong">重做本次错题</button><button class="btn" id="rs_close">完成</button></div></div>';
- h+='<div class="prres"><div class="grid g3 card" style="margin-bottom:18px"><div><p class="sec-t">正确率</p><div class="kpi">'+(acc==null?'—':acc+'%')+'</div><p class="mut">'+a.cor+' / '+a.graded+' 题有答案可判</p></div><div><p class="sec-t">总用时</p><div class="kpi">'+fmt(a.time)+'</div><p class="mut">平均每题 '+fmt(a.time/Math.max(1,a.n))+'</p></div><div><p class="sec-t">情况</p><p>未作答 <b>'+un+'</b> 题<br>看过答案 <b>'+a.items.filter(function(x){return x.rev}).length+'</b> 题<br>无答案 <b>'+(a.n-a.graded)+'</b> 题</p></div></div>';
+ var ng=a.items.filter(function(x){return x.guess}).length;var h='<div class="prbar"><div><b>'+esc(a.label)+'</b><span class="mut"> · '+new Date(a.at).toLocaleString('zh-CN')+'</span></div><div></div><div class="row"><button class="btn sec" id="rs_wrong">重做本次错题</button><button class="btn" id="rs_close">完成</button></div></div>';
+ h+='<div class="prres"><div class="grid g3 card" style="margin-bottom:18px"><div><p class="sec-t">正确率</p><div class="kpi">'+(acc==null?'—':acc+'%')+'</div><p class="mut">'+a.cor+' / '+a.graded+' 题有答案可判</p></div><div><p class="sec-t">总用时</p><div class="kpi">'+fmt(a.time)+'</div><p class="mut">平均每题 '+fmt(a.time/Math.max(1,a.n))+'</p></div><div><p class="sec-t">情况</p><p>未作答 <b>'+un+'</b> 题<br>看过答案 <b>'+a.items.filter(function(x){return x.rev}).length+'</b> 题<br>蒙对 <b>'+ng+'</b> 题 · 无答案 <b>'+(a.n-a.graded)+'</b> 题</p></div></div>';
  h+=a.items.map(function(it,i){var q=questionOf(it);var st=!it.ch?'<span class="tag man">未作答</span>':!it.ans?'<span class="tag">无答案</span>':it.ch===it.ans?'<span class="tag okt">正确</span>':'<span class="tag badt">错误</span>';
   var fill=!it.ans?'<div class="reveal" style="margin-top:8px">这套卷没有内置答案，请填写：正确选项 '+letterSel(it.ans||'','data-ea="ans" data-i="'+i+'"')+'　我的选项（错误选项） '+letterSel(it.mine||it.ch||'','data-ea="mine" data-i="'+i+'"')+'</div>':'';
-  return'<div class="card rq"><div class="row" style="justify-content:space-between"><div><b>'+(i+1)+'.</b> '+esc(it.paper||'')+qLabel(it)+' · '+modName(it.mod)+(it.grp&&it.grp!==modName(it.mod)?' · '+esc(it.grp):'')+' '+st+(it.rev?' <span class="tag">看过答案</span>':'')+(it.mine?' <span class="mut">我当时选 '+esc(it.mine)+'</span>':'')+'</div><div class="mut">本题用时 '+fmt(it.t)+'</div></div><div style="margin:6px 0">'+markHtml(it.key)+'</div>'+qBody(it,q)+optHtml(q,it,i,'res')+fill+
+  return'<div class="card rq"><div class="row" style="justify-content:space-between"><div><b>'+(i+1)+'.</b> '+esc(it.paper||'')+qLabel(it)+' · '+modName(it.mod)+(it.grp&&it.grp!==modName(it.mod)?' · '+esc(it.grp):'')+' '+st+(it.rev?' <span class="tag">看过答案</span>':'')+(it.guess?' <span class="tag man">蒙对</span>':'')+(it.mine?' <span class="mut">我当时选 '+esc(it.mine)+'</span>':'')+'</div><div class="mut">本题用时 '+fmt(it.t)+'</div></div><div style="margin:6px 0">'+markHtml(it.key)+guessBtn(it,i,'res')+'</div>'+qBody(it,q)+optHtml(q,it,i,'res')+fill+
   '<div class="reveal"><div class="mut">考点：'+esc(it.kd)+' · 错因：'+esc(it.cause)+'</div>'+(it.note?'<div><span class="tag">你的笔记</span> '+esc(it.note)+'</div>':'<div class="mut">没有复盘笔记</div>')+vocabHtml(it)+'</div></div>'}).join('')+'</div>';
- h+=similarResultHtml(a.items);$('practice').innerHTML=h;$('practice').scrollTop=0;$('rs_close').onclick=closePractice;bindSimilar();
+ h+=similarResultHtml(a.items);$('practice').innerHTML=h;$('practice').scrollTop=0;$('rs_close').onclick=closePractice;bindSimilar();bindGuess();
  [].forEach.call(document.querySelectorAll('#practice [data-ea]'),function(s){s.onchange=function(){var it=a.items[+s.dataset.i];setErrLetter(Object.assign({src:it.paper},it),s.dataset.ea,s.value);it[s.dataset.ea]=s.value;if(s.dataset.ea==='ans'){it.ans=s.value;SES.att=a}renderResult()}});
- $('rs_wrong').onclick=function(){var w=a.items.filter(function(x){return x.ans?x.ch!==x.ans:!x.ch});if(!w.length){toast('本次没有需要重做的题');return}startSession(w.map(function(x){return Object.assign({src:x.paper},x)}),'再练：'+a.label)}}
+ $('rs_wrong').onclick=function(){var w=a.items.filter(function(x){return x.guess||(x.ans?x.ch!==x.ans:!x.ch)});if(!w.length){toast('本次没有需要重做的题');return}startSession(w.map(function(x){return Object.assign({src:x.paper},x)}),'再练：'+a.label)}}
 function closePractice(){clearInterval(TIMER);inkDiscard();if(typeof qeditClose==='function')qeditClose();$('practice').style.display='none';document.body.style.overflow='';SES=null;renderAll();if(typeof flushDeferredSync==='function')flushDeferredSync()}
 
 // ---------- 错题重做页 ----------
@@ -1847,7 +1890,7 @@ function renderRedoTab(){if(!$('t-redo'))return;
  var pmo=EBM.map(function(m){return'<option value="'+m.k+'">'+m.n+'（'+errRows(m.k,'paper').length+'）</option>'}).join('');$('r_mod').innerHTML=pmo;
  var pn={};allPaperRows().forEach(function(r){if(r.src)pn[r.src]=(pn[r.src]||0)+1});var pv=$('r_paper').value;$('r_paper').innerHTML=Object.keys(pn).sort(nat).map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+'（'+pn[k]+' 道）</option>'}).join('');if(pv)$('r_paper').value=pv;
  var hs=S.redo.slice().reverse(),rdPg=usePage('redo',hs);
- $('r_hist').innerHTML=hs.length?'<table><thead><tr><th>时间</th><th>范围</th><th>题数</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>'+rdPg.rows.map(function(a){return'<tr><td class="mut nw">'+new Date(a.at).toLocaleString('zh-CN')+'</td><td>'+esc(a.label)+'</td><td>'+a.n+'</td><td><b>'+(a.graded?Math.round(a.cor/a.graded*1000)/10+'%':'—')+'</b> <span class="mut">'+a.cor+'/'+a.graded+'</span></td><td>'+fmt(a.time)+'</td><td class="nw"><button class="btn sec sm" data-att="'+a.id+'">查看</button> <button class="btn red sm" data-attdel="'+a.id+'">删除</button></td></tr>'}).join('')+'</tbody></table>'+pagerBar('redo',rdPg):'<div class="empty">还没有重做记录</div>';
+ $('r_hist').innerHTML=hs.length?'<table><thead><tr><th>时间</th><th>范围</th><th>题数</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>'+rdPg.rows.map(function(a){var gc=(a.items||[]).filter(function(x){return x.guess}).length;return'<tr><td class="mut nw">'+new Date(a.at).toLocaleString('zh-CN')+'</td><td>'+esc(a.label)+(gc?' <span class="tag man">蒙对 '+gc+'</span>':'')+'</td><td>'+a.n+'</td><td><b>'+(a.graded?Math.round(a.cor/a.graded*1000)/10+'%':'—')+'</b> <span class="mut">'+a.cor+'/'+a.graded+'</span></td><td>'+fmt(a.time)+'</td><td class="nw"><button class="btn sec sm" data-att="'+a.id+'">查看</button> <button class="btn red sm" data-attdel="'+a.id+'">删除</button></td></tr>'}).join('')+'</tbody></table>'+pagerBar('redo',rdPg):'<div class="empty">还没有重做记录</div>';
  [].forEach.call(document.querySelectorAll('[data-att]'),function(b){b.onclick=function(){showAttempt(b.dataset.att)}});
  [].forEach.call(document.querySelectorAll('[data-attdel]'),function(b){b.onclick=function(){if(confirm('删除这条重做记录？')){S.redo=S.redo.filter(function(x){return x.id!==b.dataset.attdel});save('redo');renderAll()}}});
  var allMarked=poolRows('all').filter(function(r){var m=mk(r.key);return m.s||(m.t&&m.t.length)});
@@ -1858,7 +1901,7 @@ function renderRedoTab(){if(!$('t-redo'))return;
  if($('r_markCount'))$('r_markCount').textContent=allMarked.length?'当前筛选 '+marked.length+' / '+allMarked.length+' 道':'';
  $('r_marked').innerHTML=marked.length?'<table><thead><tr><th>来源</th><th>模块</th><th>考点</th><th>错因</th><th>标记</th><th>掌握</th></tr></thead><tbody>'+sortRows(marked).map(function(r){return'<tr><td class="nw">'+esc(r.src||'—')+(r.q!=null?' 第'+r.q+'题':'')+'</td><td class="nw">'+modName(r.mod)+'</td><td>'+esc(r.kd)+'</td><td>'+esc(r.cause)+'</td><td>'+markHtml(r.key)+'</td><td>'+(mastered(r.key)?'<span class="tag okt">已掌握</span>':'')+'</td></tr>'}).join('')+'</tbody></table>':(allMarked.length?'<div class="empty">当前标签下没有错题</div>':'<div class="empty">在重做或套卷详情里点 ☆ 或标签即可标记错题</div>');
  bindPager($('t-redo'))}
-function srsInfo(){var h={};S.redo.forEach(function(a){var d=ymd(new Date(a.at||0));a.items.forEach(function(x){var e=h[x.key]||(h[x.key]={st:0,d:'',at:''});var ok=x.ans?(x.ch===x.ans&&!x.rev):(!!x.ch&&!x.rev);e.st=ok?e.st+1:0;e.d=d;e.at=a.at||''})});return h}
+function srsInfo(){var h={};S.redo.forEach(function(a){var d=ymd(new Date(a.at||0));a.items.forEach(function(x){var e=h[x.key]||(h[x.key]={st:0,d:'',at:''});var ok=x.ans?(x.ch===x.ans&&!x.rev&&!x.guess):(!!x.ch&&!x.rev&&!x.guess);e.st=ok?e.st+1:0;e.d=d;e.at=a.at||''})});return h}
 function srsOrder(pool){var h=srsInfo(),td=today();var r=pool.map(function(x){var e=h[x.key];var due,gap,k;if(!e){due=true;k=0;gap=0}else{gap=e.st>=2?7:e.st===1?3:1;var dd=addDays(e.d,gap);due=dd<=td;k=e.at}return{x:x,due:due,k:k||'',r:Math.random()}});
  r.sort(function(a,b){if(a.due!==b.due)return a.due?-1:1;if(a.due){var an=!a.k,bn=!b.k;if(an!==bn)return an?-1:1;return a.r-b.r}return a.k<b.k?-1:a.k>b.k?1:a.r-b.r});return r.map(function(o){return o.x})}
 function bindRedo(){$('q_pick').onclick=function(){$('q_files').click()};$('q_pickDir').onclick=function(){$('q_dir').click()};$('q_pickFig').onclick=function(){$('q_fig').click()};
@@ -1904,7 +1947,7 @@ function kdDetails(rows,list){if(!list.length)return'<div class="empty">暂无�
 function lastRes(key){for(var i=S.redo.length-1;i>=0;i--){var a=S.redo[i];for(var j=0;j<a.items.length;j++)if(a.items[j].key===key)return{it:a.items[j],at:a.at.slice(0,10)}}return null}
 function daysBetween(a,b){var x=a.split('-'),y=b.split('-');return Math.round((new Date(+y[0],+y[1]-1,+y[2])-new Date(+x[0],+x[1]-1,+x[2]))/864e5)}
 // 今日待重做：错题日期后第 3、7 天各一次提醒；到期日当天或之后做过一次重做（有作答）即完成
-function remDue(r,t){if(!r.d||mastered(r.key))return[];t=t||today();var h=histOf(r.key),o=[];[3,7].forEach(function(k){var dd=addDays(r.d,k);if(dd>t)return;if(!h.some(function(x){return x.d>=dd&&x.it.ch}))o.push({k:k,due:dd})});return o}
+function remDue(r,t){if(!r.d||mastered(r.key))return[];t=t||today();var h=histOf(r.key),o=[];[3,7].forEach(function(k){var dd=addDays(r.d,k);if(dd>t)return;if(!h.some(function(x){return x.d>=dd&&x.it&&x.it.ch&&!x.it.guess}))o.push({k:k,due:dd})});return o}
 function dueList(scope){var seen={},o=[],t=today();EBM.forEach(function(m){errRows(m.k,scope==='all'?'all':'paper').forEach(function(r){if(seen[r.key])return;var rs=remDue(r,t);if(!rs.length)return;seen[r.key]=1;var last=rs[rs.length-1];o.push({r:r,rem:rs,k:last.k,due:last.due,today:rs.some(function(x){return x.due===t})})})});
  return o.sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:nat(a.r.src,b.r.src)||(a.r.q||999)-(b.r.q||999)})}
 function dueToday(r){return remDue(r).some(function(x){return x.due===today()})}
@@ -1912,7 +1955,7 @@ function isDue(r){return remDue(r).length>0}
 var DUE_SCOPE='paper',DUE_CAP=0;
 function renderDue(){var el=$('dueCard');if(!el)return;var L=dueList(DUE_SCOPE),t=today();var nT=L.filter(function(x){return x.today}).length,nO=L.length-nT;
  var h='<div class="row" style="justify-content:space-between"><h2 style="margin:0">今日待重做</h2><span class="seg" id="due_scope"><button data-ds="paper" class="'+(DUE_SCOPE==='paper'?'on':'')+'">套卷错题</button><button data-ds="all" class="'+(DUE_SCOPE==='all'?'on':'')+'">全部错题</button></span></div>';
- h+='<p class="mut">按错题日期后第 3 天、第 7 天各提醒一次重做；过了日期还没做的算逾期。做完一次重做（作答了这道题）即算完成。已掌握的题不再提醒。</p>';
+ h+='<p class="mut">按错题日期后第 3 天、第 7 天各提醒一次重做；过了日期还没做的算逾期。做完一次重做（作答了这道题，且没有标蒙对）即算完成。已掌握的题不再提醒。蒙对会继续留在待重做里。</p>';
  if(!L.length){el.innerHTML=h+'<div class="empty">今天没有待重做的错题</div>';bindDue([]);return}
  h+='<div class="row" style="gap:28px;align-items:flex-end;margin:6px 0 12px"><div><p class="sec-t">今日到期</p><div class="kpi" style="font-size:30px">'+nT+'<small> 道</small></div></div><div><p class="sec-t">逾期</p><div class="kpi" style="font-size:30px'+(nO?';color:#b4553d':'')+'">'+nO+'<small> 道</small></div></div>'+
   '<div class="row" style="margin-left:auto;align-items:flex-end"><label class="mut" style="display:inline-flex;gap:6px;align-items:center">每次最多<select id="due_cap"><option value="0"'+(DUE_CAP===0?' selected':'')+'>全部</option>'+[10,20,30].map(function(n){return'<option value="'+n+'"'+(DUE_CAP===n?' selected':'')+'>'+n+' 题</option>'}).join('')+'</select></label>'+
@@ -2020,7 +2063,7 @@ function similarRowsFromBox(){var recs=[];if(typeof SES!=='undefined'&&SES&&SES.
 function bindSimilar(){var go=document.querySelector('#practice [data-sim=go]'),add=document.querySelector('#practice [data-sim=add]');
  if(go)go.onclick=function(){var rows=similarRowsFromBox();if(!rows.length){toast('暂时没有同类题');return}var stay=typeof SES!=='undefined'&&SES&&!SES.done;if(stay&&!confirm('开始同类题会退出本次练习且不作保存，确定吗？也可以先点「加到后面再做」。'))return;startSession(rows,'同类题 · '+rows.length+' 题')};
  if(add)add.onclick=function(){if(typeof SES==='undefined'||!SES||SES.done){toast('当前没有进行中的练习');return}var rows=similarFor(SES.items[SES.cur],5).map(function(x){return x.r}),n=0;
-  rows.forEach(function(r){if(SES.items.some(function(x){return x.key===r.key}))return;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');SES.items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,file:r.file||'',grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''});n++});
+  rows.forEach(function(r){if(SES.items.some(function(x){return x.key===r.key}))return;var np=r.np!=null?r.np:(r.cls&&r.cls!=='paper');SES.items.push({key:r.key,paper:r.src||r.paper,q:r.q,mod:r.mod,grp:r.grp,kd:r.kd,type:r.type||'',cause:r.cause,note:r.note,word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',qt:r.qt,np:np,aq:absQ(r.mod,r.q),ans:np?(r.ans||''):ansOf(r.src||r.paper,absQ(r.mod,r.q),r),mine:r.mine||''});n++});
   if(!n){toast('这些题已经在本卷里了');return}toast('已加入 '+n+' 道同类题');renderQ()}}
 function unmasteredCount(){var seen={},n=0;if(typeof EBM==='undefined')return 0;EBM.forEach(function(m){errRows(m.k,'all').forEach(function(r){if(seen[r.key])return;seen[r.key]=1;if(!mastered(r.key))n++})});return n}
 function paperQuestionCount(p){if(!p||!p.mods)return 0;var n=0;if(typeof MODS!=='undefined')MODS.forEach(function(m){var v=p.mods[m.k];n+=v&&+v.t||0});else Object.keys(p.mods).forEach(function(k){n+=+p.mods[k].t||0});return n}
@@ -2048,46 +2091,75 @@ function swShouldRegister(loc){loc=loc||(typeof location!=='undefined'?location:
 function bootSw(){if(!swShouldRegister())return Promise.resolve(null);try{return navigator.serviceWorker.register('sw.js?v='+APP_VER).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
 function renderOfflineHint(){var el=$('offlineBar');if(!el)return;var on=!netOnline();el.className=on?'on':'';var bits=[];if(on){bits.push('现在没网，题库和图包用这台设备上的缓存，没网也可以重做。');if(typeof getToken==='function'&&getToken()&&typeof isDirty==='function'&&isDirty())bits.push('改动已记下，联网后会自动同步。')}el.innerHTML=bits.join('')}
 
+function studyDayMap(opts){opts=opts||{};var tz=opts.tz||STUDY_TZ,papers=opts.papers||((typeof S!=='undefined'&&S.papers)||[]),redo=opts.redo||((typeof S!=='undefined'&&S.redo)||[]),map={};
+ function add(d,n,kind){if(!d)return;var o=map[d]||(map[d]={d:d,q:0,papers:0,redo:0});o.q+=Math.max(0,+n||0);if(kind)o[kind]=(o[kind]||0)+1}
+ (papers||[]).forEach(function(p){if(!p||!p.date)return;var n=typeof paperQuestionCount==='function'?paperQuestionCount(p):0;add(p.date,n||0,'papers')});
+ (redo||[]).forEach(function(a){if(!a||!a.at)return;var d=ymdInTz(a.at,tz),n=a.n||((a.items&&a.items.length)||0);add(d,n,'redo')});
+ return map}
+function studyStreak(map,todayStr){map=map||{};var t=todayStr||(typeof studyToday==='function'?studyToday():today());var start=map[t]?t:addDays(t,-1);if(!map[start])return 0;var n=0,d=start;while(map[d]){n++;d=addDays(d,-1)}return n}
+function studyMonthCells(ym,map){map=map||{};var p=String(ym||'').split('-'),y=+p[0],m=+p[1];if(!y||!m)return[];var first=y+'-'+(m<10?'0':'')+m+'-01',start=new Date(y,m-1,1),wd=start.getDay(),back=wd===0?6:wd-1,from=addDays(first,-back),cells=[],i,d;
+ for(i=0;i<42;i++){d=addDays(from,i);var inM=d.slice(0,7)===first.slice(0,7),e=map[d];cells.push({d:d,day:+d.slice(8),inM:inM,q:e?e.q:0,on:!!e})}
+ while(cells.length>35&&!cells[cells.length-7].inM)cells.splice(-7,7);
+ return cells}
+var CAL_YM='';
+function renderCal(){var el=$('calCard');if(!el)return;var tz=STUDY_TZ,todayStr=studyToday(tz),map=studyDayMap({tz:tz}),st=studyStreak(map,todayStr);
+ var ym=CAL_YM||todayStr.slice(0,7);CAL_YM=ym;var cells=studyMonthCells(ym,map),mon=cells.filter(function(c){return c.inM&&c.on}),mq=mon.reduce(function(a,c){return a+c.q},0);
+ var p=ym.split('-'),title=(+p[0])+'年'+(+p[1])+'月',prev=addDays(ym+'-01',-1).slice(0,7),nxt=addDays(ym+'-28',10).slice(0,7);
+ var h='<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">学习打卡</h2><span class="mut">按美国山地时区（丹佛）计日</span></div>';
+ h+='<div class="cal-top"><div><p class="sec-t">连续学习</p><div class="kpi">'+st+'<small> 天</small></div></div><div class="mut">本月学习 <b>'+mon.length+'</b> 天 · 共 <b>'+mq+'</b> 题</div></div>';
+ h+='<div class="cal-nav"><button type="button" class="btn sec sm" id="cal_prev" aria-label="上个月">‹</button><b>'+title+'</b><button type="button" class="btn sec sm" id="cal_next" aria-label="下个月">›</button></div>';
+ h+='<div class="cal-grid">'+['一','二','三','四','五','六','日'].map(function(w){return'<div class="cal-wd">'+w+'</div>'}).join('');
+ h+=cells.map(function(c){if(!c.inM)return'<div class="cal-d empty"></div>';var cls='cal-d'+(c.on?' on':'')+(c.d===todayStr?' today':'');return'<div class="'+cls+'" title="'+c.d+(c.q?' · '+c.q+' 题':'')+'"><b>'+c.day+'</b><em>'+(c.q?c.q:'')+'</em></div>'}).join('')+'</div>';
+ h+='<p class="mut" style="margin-top:10px">登记套卷、重做或练习都算学习日。格子里的数字是当天题量。今天还没学时，连续天数先算到昨天。</p>';
+ el.innerHTML=h;if($('cal_prev'))$('cal_prev').onclick=function(){CAL_YM=prev;renderCal()};if($('cal_next'))$('cal_next').onclick=function(){CAL_YM=nxt;renderCal()}}
+
+function kdAccAttempts(list,opts){opts=opts||{};var mod=opts.mod||'',kd=opts.kd||'',out=[];
+ (list||[]).forEach(function(a){if(!a)return;(a.items||[]).forEach(function(it){if(!it||!it.ans||!it.ch)return;var k=kdClean(it.kd)||'（未填考点）';if(kd&&k!==kd&&it.kd!==kd)return;if(mod&&it.mod!==mod)return;
+  out.push({at:a.at||'',d:ymdInTz(a.at||0,opts.tz||STUDY_TZ),kd:k,mod:it.mod||'',key:it.key||'',ok:it.ch===it.ans,guess:!!it.guess})})});
+ out.sort(function(a,b){return(a.at||'')<(b.at||'')?-1:(a.at||'')>(b.at||'')?1:0});return out}
+function kdAccSeries(attempts,opts){opts=opts||{};var n=opts.n||8,win=opts.win||3,arr=(attempts||[]).slice(-n);
+ return arr.map(function(x,i){var from=Math.max(0,i-win+1),sl=arr.slice(from,i+1),ok=sl.filter(function(y){return y.ok}).length,acc=Math.round(ok/sl.length*1000)/10;return{at:x.at,d:x.d,ok:x.ok,acc:acc,n:sl.length}})}
+function kdAccList(list,opts){opts=opts||{};var all=kdAccAttempts(list,Object.assign({},opts,{kd:''})),by={};
+ all.forEach(function(x){var k=x.kd,o=by[k]||(by[k]={kd:k,mod:x.mod,items:[]});o.items.push(x);if(!o.mod)o.mod=x.mod});
+ return Object.keys(by).map(function(k){var o=by[k],ser=kdAccSeries(o.items,{n:opts.n||8,win:opts.win||3}),last=ser[ser.length-1];return{kd:o.kd,mod:o.mod,n:o.items.length,acc:last?last.acc:null,lastAt:o.items[o.items.length-1]&&o.items[o.items.length-1].at||'',series:ser}}).sort(function(a,b){return(b.lastAt||'')<(a.lastAt||'')?-1:(b.lastAt||'')>(a.lastAt||'')?1:0})}
+var KD_ACC_MOD='all',KD_ACC_KD='';
+function renderKdAcc(){var el=$('kdAccCard');if(!el)return;var list=kdAccList(S.redo||[],{mod:KD_ACC_MOD==='all'?'':KD_ACC_MOD,n:8,win:3});
+ if(KD_ACC_KD&&!list.some(function(x){return x.kd===KD_ACC_KD}))KD_ACC_KD='';
+ if(!KD_ACC_KD&&list.length)KD_ACC_KD=list[0].kd;
+ var cur=list.filter(function(x){return x.kd===KD_ACC_KD})[0];
+ var mods='<button data-kam="all" class="'+(KD_ACC_MOD==='all'?'on':'')+'">全部模块</button>'+EBM.map(function(m){return'<button data-kam="'+m.k+'" class="'+(KD_ACC_MOD===m.k?'on':'')+'">'+m.n+'</button>'}).join('');
+ var h='<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">考点正确率走势</h2><span class="mut">最近最多 8 次作答，每点为近 3 次正确率</span></div>';
+ h+='<div class="seg" style="margin:12px 0 8px" id="kdAccMod">'+mods+'</div>';
+ if(!list.length){el.innerHTML=h+'<div class="empty">重做并交卷后，这里会按考点画出正确率是否在提高</div>';bindKdAcc(el);return}
+ h+='<div class="row" style="margin:0 0 8px"><label class="mut" style="display:inline-flex;gap:6px;align-items:center">考点<select id="kdAccSel">'+list.map(function(x){return'<option value="'+esc(x.kd)+'"'+(x.kd===KD_ACC_KD?' selected':'')+'>'+esc(x.kd)+'（'+x.n+' 次 · '+(x.acc!=null?x.acc+'%':'—')+'）</option>'}).join('')+'</select></label>'+(cur?'<span class="mut">最近正确率 <b class="acc">'+(cur.acc!=null?cur.acc+'%':'—')+'</b></span>':'')+'</div>';
+ h+='<div id="kdAccChart"></div>';
+ el.innerHTML=h;bindKdAcc(el);
+ if(cur&&typeof zDraw==='function'){var labs=cur.series.map(function(x){return(x.d||'').slice(5)||x.at.slice(5,10)}),vals=cur.series.map(function(x){return x.acc});
+  ZC.kdAcc={el:'kdAccChart',n:labs.length,draw:function(w,o){o=o||{};return lineSVG(vals,labs,{min:0,max:100,empty:'暂无数据',win:w,cid:'kdAcc',dense:o.dense})}};zDraw('kdAcc')}}
+function bindKdAcc(el){el=el||$('kdAccCard');if(!el)return;
+ [].forEach.call(el.querySelectorAll('[data-kam]'),function(b){b.onclick=function(){KD_ACC_MOD=b.dataset.kam;KD_ACC_KD='';renderKdAcc()}});
+ if($('kdAccSel'))$('kdAccSel').onchange=function(){KD_ACC_KD=$('kdAccSel').value;renderKdAcc()}}
+
 function paperTimeMin(p){if(!p)return null;var sum=0,any=false;if(p.mods)(typeof MODS!=='undefined'?MODS:Object.keys(p.mods).map(function(k){return{k:k}})).forEach(function(m){var v=p.mods[m.k],t=v&&v.tm!=null&&v.tm!==''&&isFinite(+v.tm)?+v.tm:null;if(t!=null&&t>0){sum+=t;any=true}});if(any)return Math.round(sum*10)/10;var t=p.tm!=null&&p.tm!==''&&isFinite(+p.tm)?+p.tm:null;return(t!=null&&t>0)?Math.round(t*10)/10:null}
 function modTimesSet(p){if(!p||!p.mods)return false;var any=false;(typeof MODS!=='undefined'?MODS:Object.keys(p.mods).map(function(k){return{k:k}})).forEach(function(m){var v=p.mods[m.k],t=v&&v.tm!=null&&v.tm!==''&&isFinite(+v.tm)?+v.tm:null;if(t!=null&&t>0)any=true});return any}
 
 function timeTrendPapers(papers){papers=papers||((typeof S!=='undefined'&&S.papers)?(typeof sortedPapers==='function'?sortedPapers(false):S.papers):[]);return papers.map(function(p){return{name:p.name,date:p.date||'',min:paperTimeMin(p)}})}
-function shortMD(iso){var s=String(iso||'');var m=s.match(/(\d{4})-(\d{2})-(\d{2})/)||s.match(/(\d{1,2})-(\d{1,2})/);if(m){var mo=m[m.length-2],d=m[m.length-1];return String(+mo)+'/'+String(+d)}s=s.slice(5,10).replace('-','/');return s.replace(/^0/,'').replace('/0','/')}
-function redoItemFile(it){if(!it)return '';if(it.file)return it.file;if(typeof S==='undefined'||!S.errbooks||!it.mod)return '';var files=S.errbooks[it.mod]||{},fn,i,row,src,key;for(fn in files){if(!Object.prototype.hasOwnProperty.call(files,fn))continue;var f=files[fn];if(!f||!f.rows)continue;for(i=0;i<f.rows.length;i++){row=f.rows[i];src=typeof normName==='function'?normName(row.src):String(row.src||'');key=(src&&row.q!=null)?src+'#'+row.q+'#'+it.mod:'';if(it.key&&key===it.key)return fn;if((it.paper||it.src)&&it.q!=null&&src===(typeof normName==='function'?normName(it.paper||it.src):String(it.paper||it.src||''))&&row.q===it.q)return fn}}return ''}
-function timeTrendRedo(list,bookId){list=list||((typeof S!=='undefined'&&S.redo)?S.redo:[]);var p=(bookId&&bookId!=='all'&&typeof parseCauseBookId==='function')?parseCauseBookId(bookId):null;
- return(list||[]).filter(function(a){return a&&(a.time!=null||(a.items&&a.items.length))&&(a.n||(a.items&&a.items.length))}).map(function(a){
-  var items=a.items||[],used=items;
-  if(p){used=items.filter(function(it){if(p.mod&&it.mod&&it.mod!==p.mod)return false;var fn=it.file||(typeof redoItemFile==='function'?redoItemFile(it):'');return fn===p.file});if(!used.length)return null}
-  var n=p?used.length:Math.max(1,a.n||used.length);
-  var time=p?used.reduce(function(s,it){return s+(it.t||0)},0):(a.time!=null?a.time:used.reduce(function(s,it){return s+(it.t||0)},0));
-  if(!(time>0)||!n)return null;
-  var by={};used.forEach(function(it){var k=it.mod||'';var o=by[k]||(by[k]={t:0,n:0});o.t+=it.t||0;o.n++});
-  return{at:a.at,label:a.label||'',n:n,min:Math.round((time/60000)*10)/10,avgSec:Math.round((time/n)/100)/10,byMod:by,md:typeof shortMD==='function'?shortMD(a.at):String(a.at||'').slice(5,10),bookId:p?p.mod+'::'+p.file:'all'}}).filter(function(x){return !!x}).sort(function(a,b){return(a.at||'')<(b.at||'')?-1:(a.at||'')>(b.at||'')?1:0})}
-function timeTrendSummary(rows){rows=(rows||[]).filter(function(x){return x&&x.avgSec!=null&&isFinite(+x.avgSec)});if(!rows.length)return null;
- function avg(a){return Math.round(a.reduce(function(s,x){return s+x.avgSec},0)/a.length*10)/10}
- var last=rows[rows.length-1].avgSec,lastN=rows.slice(-7),avg7=avg(lastN),fastest=Math.min.apply(null,rows.map(function(x){return x.avgSec})),prev=rows.slice(-14,-7),trend=null;
- if(prev.length){var pa=avg(prev),d=Math.round((avg7-pa)*10)/10,dir=d<=-0.1?'fast':d>=0.1?'slow':'flat';trend={dir:dir,diff:Math.abs(d),prevN:prev.length,prevAvg:pa}}
- return{last:last,avg7:avg7,n7:lastN.length,fastest:fastest,trend:trend,n:rows.length}}
-var TM_BOOK='all';
-function renderTimeTrend(){var el=$('timeCard');if(!el)return;
- var books=typeof listCauseBooks==='function'?listCauseBooks():[];
- if(TM_BOOK!=='all'&&!books.some(function(b){return b.id===TM_BOOK}))TM_BOOK='all';
- var rd=timeTrendRedo(null,TM_BOOK);
- var chips='<button type="button" data-tm="all" class="'+(TM_BOOK==='all'?'on':'')+'">全部</button>'+books.map(function(b){return'<button type="button" data-tm="'+esc(b.id)+'" class="'+(TM_BOOK===b.id?'on':'')+'">'+esc(b.label)+'</button>'}).join('');
- var h='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h2 style="margin:0">用时走势</h2><p class="mut tm-sub">重做平均每题（秒）</p></div></div>';
- h+='<div class="seg tm-filt" id="tmFilt">'+chips+'</div>';
- if(!rd.length){el.innerHTML=h+'<div class="empty">'+(TM_BOOK!=='all'?'这本错题本还没有重做用时。':'还没有重做用时。重做交卷后会自动出现在这里。')+'</div>'}
- else{var sum=timeTrendSummary(rd),tr=sum&&sum.trend,trendH='<span>趋势'+(tr?'（较前'+tr.prevN+'次）':'')+'</span>';
-  if(!tr)trendH+='<b class="mut" style="font-weight:600">次数还不够</b>';
-  else if(tr.dir==='fast')trendH+='<b class="good"><span class="arrow">↓</span>变快 '+tr.diff+' 秒</b>';
-  else if(tr.dir==='slow')trendH+='<b class="badc"><span class="arrow">↑</span>变慢 '+tr.diff+' 秒</b>';
-  else trendH+='<b>持平</b>';
-  h+='<div class="tm-sum"><div><span>最近一次</span><b>'+sum.last+' <small style="font-size:12px;font-weight:400;color:var(--mut)">秒/题</small></b></div><div><span>近'+(sum.n7===7?'7':sum.n7)+'次平均</span><b>'+sum.avg7+' <small style="font-size:12px;font-weight:400;color:var(--mut)">秒/题</small></b></div><div><span>最快</span><b>'+sum.fastest+' <small style="font-size:12px;font-weight:400;color:var(--mut)">秒/题</small></b></div><div>'+trendH+'</div></div><div id="tmRedo"></div>';
-  el.innerHTML=h;
-  if(typeof ZC!=='undefined'&&typeof zDraw==='function'){var labs=rd.map(function(a){return a.md||shortMD(a.at)}),vals=rd.map(function(a){return a.avgSec});
-   ZC.tmR={el:'tmRedo',n:labs.length,draw:function(w,o){o=o||{};return lineSVG(vals,labs,{empty:'还没有重做用时',win:w,cid:'tmR',angle:true,sparse:true,maxLabs:7,mark:'extrema',fill:true,dense:o.dense})}};zDraw('tmR')}
-  else if($('tmRedo'))$('tmRedo').innerHTML=rd.map(function(a){return'<div class="bd"><span>'+esc(a.md||a.label)+'</span><b>'+a.avgSec+' 秒/题</b></div>'}).join('')}
- [].forEach.call(el.querySelectorAll('[data-tm]'),function(b){b.onclick=function(){TM_BOOK=b.dataset.tm;renderTimeTrend()}})}
+function timeTrendRedo(list){list=list||((typeof S!=='undefined'&&S.redo)?S.redo:[]);return(list||[]).filter(function(a){return a&&a.time!=null&&a.n}).map(function(a){var by={};(a.items||[]).forEach(function(it){var k=it.mod||'';var o=by[k]||(by[k]={t:0,n:0});o.t+=it.t||0;o.n++});return{at:a.at,label:a.label||'',n:a.n,min:Math.round((a.time/60000)*10)/10,avgSec:Math.round((a.time/Math.max(1,a.n))/100)/10,byMod:by}})}
+function renderTimeTrend(){var el=$('timeCard');if(!el)return;var ps=timeTrendPapers(),rd=timeTrendRedo();
+ var ph=ps.filter(function(x){return x.min!=null}),rh=rd;
+ var h='<div class="row" style="justify-content:space-between"><h2 style="margin:0">用时走势</h2><span class="mut">套卷用时来自登记时填写；重做用来自每次交卷的自动计时</span></div>';
+ if(!ph.length&&!rh.length){el.innerHTML=h+'<div class="empty">还没有用时记录。登记套卷时可以填用时；重做交卷后会自动出现在这里。</div>';return}
+ h+='<div class="grid g2" style="margin-top:12px"><div><h3 style="margin-top:0">套卷用时（分钟）</h3><div id="tmPaper"></div></div><div><h3 style="margin-top:0">重做平均每题（秒）</h3><div id="tmRedo"></div></div></div>';
+ el.innerHTML=h;
+ if(typeof ZC!=='undefined'&&typeof zDraw==='function'){
+  var labs=ps.map(function(p){return p.name}),vals=ps.map(function(p){return p.min});
+  ZC.tmP={el:'tmPaper',n:labs.length,draw:function(w,o){o=o||{};return lineSVG(vals,labs,{empty:'还没有填写套卷用时',win:w,cid:'tmP',dense:o.dense})}};zDraw('tmP');
+  var rl=rd.map(function(a){return(a.at||'').slice(5,10)+(a.label?' '+a.label:'')}),rv=rd.map(function(a){return a.avgSec});
+  ZC.tmR={el:'tmRedo',n:rl.length,draw:function(w,o){o=o||{};return lineSVG(rv,rl,{empty:'还没有重做用时',win:w,cid:'tmR',dense:o.dense})}};zDraw('tmR');
+ }else{
+  if($('tmPaper'))$('tmPaper').innerHTML=ph.map(function(p){return'<div class="bd"><span>'+esc(p.name)+'</span><b>'+p.min+' 分</b></div>'}).join('')||'<div class="empty">暂无</div>';
+  if($('tmRedo'))$('tmRedo').innerHTML=rh.map(function(a){return'<div class="bd"><span>'+esc(a.label)+'</span><b>'+a.avgSec+' 秒/题</b></div>'}).join('')||'<div class="empty">暂无</div>';
+ }}
 
 function weakKdWeight(days,half){half=half||21;if(days==null||days===''||!isFinite(+days))return 0.25;days=+days;if(days<0)days=0;return Math.pow(0.5,days/half)}
 function weakKdRank(rows,todayStr,opts){opts=opts||{};var t=todayStr||(typeof today==='function'?today():'');var half=opts.half||21;var skip=opts.skipMast!==false;var isMast=opts.mastered||(typeof mastered==='function'?mastered:function(){return false});var m={};
@@ -2146,7 +2218,7 @@ function buildPkg(){var lv=level();var dims=RADAR.map(function(k){var x=dimScore
  var notes=[];EBM.forEach(function(m){errRows(m.k,'all').forEach(function(r){if(r.note)notes.push({来源:r.src,题号:r.q,类型:{paper:'套卷',zx:'专项',none:'无来源'}[r.cls],模块:modName(r.mod),分组:r.grp,考点:r.kd,错因:r.cause,日期:r.d,笔记:r.note,已掌握:mastered(r.key)})})});
  var wf=weekFocus();
  return{schema:'xingce-chengzhangji/assistant-package',version:1,生成时间:new Date().toISOString(),
-  字段说明:{当前水平:'最近 N 套已补全对题数的套卷，按难度校正（校正分 = 60 + 总分 − 卷面平均分，未填平均分则用原分）后去掉极端值再平均，及档位',六维:'政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解的分数明细：基础正确率分 − 错题扣分 = 最终分',套卷:'每套卷的总分（满分100，缺模块时为 null）和各模块对题数；方式=自动（题数−错题本错题数）/手动/待填',错题统计:'只统计套卷错题；言语理解按「中心理解/非中心理解」分组',本周重点:'近 N 天套卷错题中最常见的错因（不含已掌握）',重做表现:'错题重做中每个考点的作答次数与正确率（不影响六维）',掌握情况:'连续 2 次重做都做对且没看答案 = 已掌握（也可手动标记）；设置开启时已掌握的错题不计入错题扣分',今日待复习:'套卷错题按错题日期后第 3 天、第 7 天各提醒一次；今日到期 = 提醒日是今天且未完成；逾期 = 提醒日已过仍未重做（到期日当天或之后作答过一次即完成）；不含已掌握',最近重做:'最近 10 次重做记录',复盘笔记:'错题本里的全部复盘笔记（含专项）',计分规则:'当前设置的计分参数'},
+  字段说明:{当前水平:'最近 N 套已补全对题数的套卷，按难度校正（校正分 = 60 + 总分 − 卷面平均分，未填平均分则用原分）后去掉极端值再平均，及档位',六维:'政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解的分数明细：基础正确率分 − 错题扣分 = 最终分',套卷:'每套卷的总分（满分100，缺模块时为 null）和各模块对题数；方式=自动（题数−错题本错题数）/手动/待填',错题统计:'只统计套卷错题；言语理解按「中心理解/非中心理解」分组',本周重点:'近 N 天套卷错题中最常见的错因（不含已掌握）',重做表现:'错题重做中每个考点的作答次数与正确率（不影响六维）',掌握情况:'连续 2 次重做都做对且没看答案、没有标蒙对 = 已掌握（也可手动标记）；蒙对不算已掌握，也不算完成第 3、7 天提醒；设置开启时已掌握的错题不计入错题扣分',今日待复习:'套卷错题按错题日期后第 3 天、第 7 天各提醒一次；今日到期 = 提醒日是今天且未完成；逾期 = 提醒日已过仍未重做（到期日当天或之后作答过一次、且不是蒙对，即完成）；不含已掌握',最近重做:'最近 10 次重做记录',复盘笔记:'错题本里的全部复盘笔记（含专项）',计分规则:'当前设置的计分参数'},
   计分规则:{已掌握不计扣分:S.settings.exclM!==false,取最近套卷数:S.settings.recentN,同一考点开始扣分错题数:S.settings.threshold,每多错一道扣分:S.settings.perError,扣分上限:S.settings.maxDeduct,专项关键词:S.settings.zx},
   当前水平:lv?{平均总分:lv.avg,档位:lv.tier,套卷数:lv.n,填写了平均分:lv.withAvg,校正规则:lv.rule}:null,六维:dims,套卷:papers,错题统计:stats,
   本周重点:{天数:wf.days,错因:wf.top.map(function(t){return{错因:t.cause,错题数:t.n,涉及模块:t.mods,通用技巧:t.tip}})},
@@ -2175,7 +2247,7 @@ function renderTips(){var el=$('s_tips');if(!el)return;var t=S.settings.tips||DE
 
 // ---------- 总控 ----------
 function go(t){if(t==='papers'&&!editing)renderPaperForm(null);[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderAll();window.scrollTo(0,0)}
-function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold()}
+function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderCal()}catch(e){}try{renderWeak()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold()}
 
 function isHttp(){return location.protocol==='http:'||location.protocol==='https:'}
 var TIKU_REPO='25550S/xingce-demo';
@@ -2306,8 +2378,11 @@ function paperKey(p){return(p&&p.id)?('id:'+p.id):('nd:'+(p&&p.name||'')+'|'+(p&
 function mergePapers(newer,older){var map={},order=[],list=(older||[]).concat(newer||[]);list.forEach(function(p){if(!p||typeof p!=='object')return;var k=paperKey(p);if(!map[k])order.push(k);var prev=map[k];map[k]=p;if(prev&&(p.avg==null||p.avg==='')&&prev.avg!=null&&prev.avg!=='')map[k]=Object.assign({},p,{avg:prev.avg})});
  var byName={};order.forEach(function(k){var p=map[k],nk=(p.name||'')+'';if(!nk)return;if(!byName[nk])byName[nk]=p;});
  var seen={},out=[];order.forEach(function(k){var p=map[k],nk=p.name||'';if(nk&&byName[nk]&&byName[nk]!==p)return;if(p.id){if(seen[p.id])return;seen[p.id]=1}out.push(p)});return out}
-function mergeRedo(a,b){var map={},out=[];(a||[]).concat(b||[]).forEach(function(x){if(!x||typeof x!=='object')return;var id=x.id||(x.at+'|'+(x.label||''));if(map[id])return;map[id]=x;out.push(x)});
- out.sort(function(x,y){return parseWhen(x.at||x.date)-parseWhen(y.at||y.date)});return out.slice(-300)}
+function mergeRedo(a,b){function rec(p,q){var pu=parseWhen(p.upd||p.at),qu=parseWhen(q.upd||q.at),newer=qu>=pu?q:p,older=newer===q?p:q,base=Object.assign({},older,newer),ai=older.items||[],bi=newer.items||[];
+  if(!ai.length)base.items=bi;else if(!bi.length)base.items=ai;else base.items=bi.map(function(it,i){var other=ai[i]&&ai[i].key===it.key?ai[i]:ai.filter(function(x){return x&&x.key===it.key})[0];if(!other)return it;var o=Object.assign({},other,it);if(!Object.prototype.hasOwnProperty.call(it,'guess')&&other.guess)o.guess=true;if(!o.guess)delete o.guess;return o});
+  return base}
+ var map={},ids=[];function ingest(x){if(!x||typeof x!=='object')return;var id=x.id||(x.at+'|'+(x.label||''));if(!map[id]){map[id]=x;ids.push(id);return}map[id]=rec(map[id],x)}
+ (b||[]).concat(a||[]).forEach(ingest);var out=ids.map(function(id){return map[id]});out.sort(function(x,y){return parseWhen(x.at||x.date)-parseWhen(y.at||y.date)});return out.slice(-300)}
 function mergeMarks(newer,older){newer=normMarks(newer);older=normMarks(older);var tags=older.tags.slice();(newer.tags||[]).forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)});return{tags:tags.length?tags:['易混','秒杀技巧','必背','再看'],m:unionMap(newer.m,older.m)}}
 function mergeErrbooks(newer,older){newer=newer||{};older=older||{};var out={},mods={};Object.keys(older).concat(Object.keys(newer)).forEach(function(m){mods[m]=1});
  Object.keys(mods).forEach(function(m){var a=newer[m]||{},b=older[m]||{},files={},o={};Object.keys(b).concat(Object.keys(a)).forEach(function(fn){files[fn]=1});
@@ -2546,7 +2621,7 @@ function renderDay(){var el=$('dtCard');if(!el)return;var D=dtDates(),isT=DT_VIE
  var c=dtCalc(date,isT),lay=c.lay,all=dtList(date),tray=dtUnplaced(all);
  $('dtHead').innerHTML='<div class="row" style="gap:14px"><h2 style="margin:0">当日任务</h2><span class="seg" id="dt_tabs"><button data-dv="t" class="'+(isT?'on':'')+'">今天 '+D.t.slice(5).replace('-','/')+'</button><button data-dv="m" class="'+(isT?'':'on')+'">明天 '+D.m.slice(5).replace('-','/')+'（提前安排）</button></span></div><span class="mut dt-now">'+dtWd(date)+(isT?' · 现在 '+hm(now):' · 只显示计划')+'</span>';
  $('dtEnergy').innerHTML='<p class="mut" style="margin:0 0 4px">'+(isT?'当前精力':'起始精力（06:00）')+'</p><div><span class="dt-big">'+Math.round(isT?c.cur:100)+'</span><span class="mut"> / 100</span></div><p class="mut" style="margin:6px 0 0;font-size:12px">按计划，'+(isT?'今晚':'明晚')+' 24:00 预计剩 <b style="color:var(--txt)">'+Math.round(c.end)+'</b></p>';
- $('dtChart').innerHTML=dtChart(c,isT);
+ $('dtChart').innerHTML=typeof chartScroll==='function'?chartScroll(dtChart(c,isT),8,{enable:isPhoneChart(),slot:64}):dtChart(c,isT);
  var studied=0,dl=0,dn=0;lay.forEach(function(x){if(x.t.done)dn++;dl+=x.dly;if(x.t.k==='rs')return;if(x.t.done)studied+=x.e-x.s;else if(isT&&(x.run||x.phase==='pause'))studied+=x.act||0});
  var rd=dtTodayRedo(),plH=lay.reduce(function(a,x){return a+(x.t.k==='rs'?0:x.dur)},0);
  $('dtSum').innerHTML=isT?'<div><span>今日完成</span><b>'+dn+' / '+(lay.length+tray.length)+'</b></div><div><span>已学习</span><b>'+(Math.round(studied/6)/10)+' 小时</b></div><div><span>累计延迟</span><b'+(dl?' style="color:#a8661c"':'')+'>'+Math.round(dl)+' 分</b></div><div><span>今日做题</span><b>'+rd.n+' 题'+(rd.acc!=null?' · '+rd.acc+'%':'')+'</b></div>':'<div><span>计划任务</span><b>'+(lay.length+tray.length)+' 项</b></div><div><span>计划学习</span><b>'+(Math.round(plH/6)/10)+' 小时</b></div><div><span>24:00 预计精力</span><b>'+Math.round(c.end)+'</b></div><div><span>待放置</span><b>'+tray.length+' 项</b></div>';
@@ -2790,7 +2865,7 @@ function bindPetCfg(){if(!$('pet_call'))return;var c=function(){return petC()};
  try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){renderPetCfg()}}catch(e){}
  ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,petUnlock,{capture:true,passive:true})})}
 var _rDue=renderDue,_rFoc=renderFocus,_rWk=renderWeak,_rTm=renderTimeTrend;renderDue=function(){_rDue();applyFold()};renderFocus=function(){_rFoc();applyFold()};renderWeak=function(){_rWk();applyFold()};renderTimeTrend=function(){_rTm();applyFold()};
-window.XG={go:go,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_timeSum:timeTrendSummary,_shortMD:shortMD,_redoItemFile:redoItemFile,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout};
+window.XG={go:go,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout,_okIt:okIt,_isGuess:isGuess,_guessBtn:guessBtn,_ymdInTz:ymdInTz,_studyToday:studyToday,_studyDayMap:studyDayMap,_studyStreak:studyStreak,_studyMonth:studyMonthCells,_kdAccAttempts:kdAccAttempts,_kdAccSeries:kdAccSeries,_kdAccList:kdAccList,_chartScroll:chartScroll,_chartMinW:chartMinW};
 document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}try{renderOfflineHint()}catch(e){}try{bootSw()}catch(e){}
  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
  renderPaperForm(null);$('p_save').onclick=savePaper;$('p_cancel').onclick=function(){editing=null;renderPaperForm(null)};
