@@ -405,6 +405,7 @@ button,a,.opt,nav button{touch-action:manipulation}
       <label style="min-width:200px">套卷名称<input id="p_name" placeholder="与错题本「来源」一致，如 套题3"></label>
       <label>日期<input type="date" id="p_date"></label>
       <label style="flex:1;min-width:200px">备注<input id="p_note" placeholder="可选"></label>
+      <label>平均分（可选）<input type="number" id="p_avg" step="0.1" min="0" max="100" placeholder="如粉笔全站平均分"></label>
     </div>
     <div class="form row" style="margin-top:12px;align-items:flex-end">
       <label>试卷文件（可选，只记文件名）<input type="file" id="p_filepick" accept=".pdf,image/*"></label>
@@ -486,7 +487,7 @@ button,a,.opt,nav button{touch-action:manipulation}
         <label>错题扣分上限<input type="number" id="s_maxDeduct" min="0" max="100"></label>
       </div>
       <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="s_exclM">已掌握的错题不计入错题扣分（已掌握 = 连续 2 次重做做对且没看答案，或手动标记）</label>
-      <h3>水平分档（按最近 N 套卷平均总分）</h3>
+      <h3>水平分档（按最近 N 套卷校正后水平）</h3>
       <div id="s_tiers"></div>
       <h3>本周重点统计范围</h3><div class="form"><label>最近几天的套卷错题<input type="number" id="s_tipDays" min="1" max="365"></label></div>
       <h3>专项练习关键词</h3>
@@ -724,7 +725,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120103;
+var APP_VER=2026120104;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -732,7 +733,7 @@ var RADAR=['zz','cs','sl','lj','zl','yy'];
 // 国考地市级 2025/2026：130 题；分值为培训机构常见估算，合计 100
 var DEF_LAYOUT={zz:{t:20,s:0.8,r:'1-20'},cs:{t:15,s:0.6,r:'21-35'},yy:{t:30,s:0.8,r:'36-65'},sl:{t:10,s:0.7,r:'66-75'},lj:{t:35,s:0.8,r:'76-110'},zl:{t:20,s:0.8,r:'111-130'}};
 var DEF_TIERS=[[0,'入门'],[50,'基础'],[60,'进阶'],[68,'稳定'],[75,'高分']];
-var DEF_RULE={recentN:5,threshold:3,perError:1,maxDeduct:10,zx:'刷题,600题,专项,判断套题,逻辑判断',alias:'一期套题=>套题,1期套题=>套题',rangeCheck:true,exclM:true};
+var DEF_RULE={recentN:6,threshold:3,perError:1,maxDeduct:10,zx:'刷题,600题,专项,判断套题,逻辑判断',alias:'一期套题=>套题,1期套题=>套题',rangeCheck:true,exclM:true};
 var S={};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -745,7 +746,7 @@ function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DE
  if(o.maxDeduct===15&&!o.v2)s.maxDeduct=10;
  s.layout=clone(DEF_LAYOUT);if(o.layout)MODS.forEach(function(m){if(o.layout[m.k])Object.assign(s.layout[m.k],o.layout[m.k])});
  if(s.zx==='片段刷题,600题,专项')s.zx=DEF_RULE.zx;s.tiers=Array.isArray(o.tiers)&&o.tiers.length?o.tiers:clone(DEF_TIERS);s.tips=Array.isArray(o.tips)?o.tips:null;s.tipDays=o.tipDays||30;s.en=normEn(o.en);s.v2=true;return s}
-function normPapers(ps){if(!Array.isArray(ps))return[];return ps.filter(function(p){return p&&typeof p==='object'}).map(function(p){var q={id:p.id||uid(),name:String(p.name||'未命名'),date:p.date||'',note:p.note||'',file:p.file||'',mods:{}};
+function normPapers(ps){if(!Array.isArray(ps))return[];return ps.filter(function(p){return p&&typeof p==='object'}).map(function(p){var av=num(p.avg);var q={id:p.id||uid(),name:String(p.name||'未命名'),date:p.date||'',note:p.note||'',file:p.file||'',avg:av,mods:{}};
  MODS.forEach(function(m){var v=p.mods&&p.mods[m.k];if(v){q.mods[m.k]={t:+v.t||0,s:v.s!=null?+v.s:DEF_LAYOUT[m.k].s,man:v.man!=null?+v.man:(v.c!=null?+v.c:null)}}else if(!p.mods||!Object.keys(p.mods).some(function(k){return p.mods[k]&&p.mods[k].c!=null})){q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null}}else q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null}});return q})}
 function normEb(e){var o={};EBM.forEach(function(m){o[m.k]=(e&&e[m.k]&&typeof e[m.k]==='object')?e[m.k]:{}});return o}
 function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(gk&&typeof setDirty==='function')setDirty(true)}
@@ -820,6 +821,22 @@ function modCorrect(p,mk){var v=p.mods[mk];if(!v||!(v.t>0))return{state:'skip'};
  return{state:'unknown',t:v.t,s:v.s}}
 function paperScore(p){var tot=0,full=0,missing=[];MODS.forEach(function(m){var c=modCorrect(p,m.k);if(c.state==='skip')return;full+=c.t*c.s;if(c.state==='unknown')missing.push(m.n);else tot+=c.c*c.s});
  return{total:r1(tot),full:r1(full),missing:missing,complete:!missing.length}}
+// 标准参照均分。校正分 = SCORE_BASE + (我的总分 − 该套卷平均分)；未填平均分则用原始总分。
+// 当前水平取最近 recentN 套已补全卷的校正分（设置默认 6，已保存的设置保持原值）：
+//   n>=6：去掉最高、最低各一个再平均；
+//   n为4或5：去掉偏离这几套校正分均值最远的一个（并列时去掉较高的）再平均；
+//   n<=3：直接平均。
+// 曲线和六维图仍用原始分，不走校正。
+var SCORE_BASE=60;
+function paperAvgOf(p){var v=p&&p.avg;return v==null||v===''||!isFinite(+v)?null:+v}
+function corrScore(total,avg){if(total==null||!isFinite(+total))return null;if(avg==null||avg===''||!isFinite(+avg))return +total;return r1(SCORE_BASE+(+total-+avg))}
+function correctedScore(p){var sc=paperScore(p);return sc.complete?corrScore(sc.total,paperAvgOf(p)):null}
+function trimLevelScores(scores){var n=scores.length;if(!n)return null;var used=scores.slice(),dropped=0,rule='plain';
+ if(n>=6){var sorted=used.slice().sort(function(a,b){return a-b});used=sorted.slice(1,-1);dropped=2;rule='highlow'}
+ else if(n>=4){var mean=used.reduce(function(a,b){return a+b},0)/n,idx=0,best=-1;
+  used.forEach(function(x,i){var d=Math.abs(x-mean);if(d>best||(d===best&&x>used[idx])){best=d;idx=i}});
+  used=used.filter(function(_,i){return i!==idx});dropped=1;rule='oneExtreme'}
+ return{avg:r1(used.reduce(function(a,b){return a+b},0)/used.length),n:n,used:used.length,dropped:dropped,rule:rule,scores:used}}
 function sortedPapers(desc){return S.papers.slice().sort(function(a,b){var x=a.date<b.date?-1:a.date>b.date?1:nat(a.name,b.name);return desc?-x:x})}
 function cmpP(a,b){return a.date<b.date?-1:a.date>b.date?1:nat(a.name,b.name)}
 function modBase(mk,asOf){var N=+S.settings.recentN||5;var ps=sortedPapers(true).filter(function(p){if(asOf&&cmpP(p,asOf)>0)return false;var c=modCorrect(p,mk);return c.state==='auto'||c.state==='man'}).slice(0,N);
@@ -829,9 +846,12 @@ function deduction(mk,papers,until){var st=S.settings,th=+st.threshold||3,pe=+st
  c.forEach(function(x){if(x[1]>=th){var d=r2(pe*(x[1]-th+1));items.push({kd:x[0],n:x[1],d:d});sum+=d}});return{total:r1(Math.min(mx,sum)),raw:r1(sum),items:items,rows:rows.length,mastEx:rows0.length-rows.length,top:c.slice(0,5)}}
 function dimScore(mk,asOf){var b=modBase(mk,asOf);if(!b)return null;var m=MODS.filter(function(x){return x.k===mk})[0];var de=m.eb?deduction(mk,b.papers,asOf?asOf.date:null):null;
  return{score:Math.max(0,Math.round(b.base-(de?de.total:0))),base:b.base,n:b.papers.length,de:de}}
-function level(){var N=+S.settings.recentN||5;var ps=sortedPapers(true).filter(function(p){return paperScore(p).complete}).slice(0,N);if(!ps.length)return null;
- var avg=r1(ps.reduce(function(a,p){return a+paperScore(p).total},0)/ps.length);var tiers=S.settings.tiers.slice().sort(function(a,b){return a[0]-b[0]});var t=tiers[0]?tiers[0][1]:'';tiers.forEach(function(x){if(avg>=x[0])t=x[1]});
- return{avg:avg,tier:t,n:ps.length}}
+function level(){var N=+S.settings.recentN||6;var ps=sortedPapers(true).filter(function(p){return paperScore(p).complete}).slice(0,N);if(!ps.length)return null;
+ var st=trimLevelScores(ps.map(correctedScore));if(!st)return null;
+ var tiers=S.settings.tiers.slice().sort(function(a,b){return a[0]-b[0]});var t=tiers[0]?tiers[0][1]:'';tiers.forEach(function(x){if(st.avg>=x[0])t=x[1]});
+ return{avg:st.avg,tier:t,n:st.n,withAvg:ps.filter(paperAvgOf).length,rule:st.rule,dropped:st.dropped}}
+function levelNote(lv){var rule=lv.rule==='highlow'?'按难度校正，去掉最高最低':lv.rule==='oneExtreme'?'按难度校正，去掉最偏离的一套':'按难度校正';
+ return rule+'。最近 '+lv.n+' 套中有 '+lv.withAvg+' 套填写了平均分。'}
 
 // ---------- SVG ----------
 var ACC='#2f3e8f';
@@ -906,8 +926,8 @@ function hbars(list){if(!list.length)return'<div class="empty">暂无数据</div
 
 // ---------- 总览 ----------
 function renderHome(){var lv=level();
- $('levelCard').innerHTML='<p class="sec-t">当前水平</p>'+(lv?'<div class="kpi">'+lv.avg+'<small>/ 100</small></div><div class="tier">'+esc(lv.tier)+'</div>':'<div class="kpi" style="color:#a0a4aa;font-size:28px">暂无数据</div><p class="mut">登记并补全至少一套卷后显示。</p>')+
- '<div class="meta"><span class="mut">计算方式</span><b>最近 '+(lv?lv.n:0)+' 套卷平均总分</b><span class="mut">已登记套卷</span><b>'+S.papers.length+' 套</b><span class="mut">待补全对题数</span><b>'+S.papers.filter(function(p){return!paperScore(p).complete}).length+' 套</b><span class="mut">已导入错题</span><b>'+EBM.reduce(function(a,m){return a+errRows(m.k,'all').length},0)+' 道</b></div>'+
+ $('levelCard').innerHTML='<p class="sec-t">当前水平</p>'+(lv?'<div class="kpi">'+lv.avg+'<small>/ 100</small></div><div class="tier">'+esc(lv.tier)+'</div><p class="mut" style="margin-top:8px">'+levelNote(lv)+'</p>':'<div class="kpi" style="color:#a0a4aa;font-size:28px">暂无数据</div><p class="mut">登记并补全至少一套卷后显示。</p>')+
+ '<div class="meta"><span class="mut">计算方式</span><b>最近 '+(lv?lv.n:0)+' 套校正后平均</b><span class="mut">已登记套卷</span><b>'+S.papers.length+' 套</b><span class="mut">待补全对题数</span><b>'+S.papers.filter(function(p){return!paperScore(p).complete}).length+' 套</b><span class="mut">已导入错题</span><b>'+EBM.reduce(function(a,m){return a+errRows(m.k,'all').length},0)+' 道</b></div>'+
  '<div class="row" style="margin-top:18px"><button class="btn sm" onclick="XG.go(\'papers\')">登记套卷</button><button class="btn sec sm" onclick="XG.go(\'errs\')">导入错题本</button></div>';
  var sc=RADAR.map(function(k){return dimScore(k)});
  $('radar').innerHTML=radarSVG(RADAR,sc.map(function(x){return x?x.score:null}));
@@ -951,7 +971,7 @@ function renderPaperForm(p){var L=S.settings.layout;
  $('p_mods').innerHTML=MODS.map(function(m){var v=p?p.mods[m.k]:{t:L[m.k].t,s:L[m.k].s,man:null};var noEb=!(m.eb&&hasEb(m.k));var man=v.man!=null||noEb;
   return'<tr><td>'+m.n+(m.note?' <span class="tag">'+m.note+'</span>':'')+'</td><td class="mut">'+esc(L[m.k].r)+'</td><td><input type="number" min="0" id="pm_t_'+m.k+'" value="'+v.t+'"></td><td><input type="number" step="0.05" min="0" id="pm_s_'+m.k+'" value="'+v.s+'"></td>'+
   '<td><span class="row" style="gap:8px"><input type="number" min="0" id="pm_c_'+m.k+'" value="'+(v.man!=null?v.man:'')+'"><label class="mut" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="pm_m_'+m.k+'"'+(man?' checked':'')+(noEb?' disabled':'')+'>手动</label><span id="pm_tag_'+m.k+'"></span></span>'+(noEb?'<div class="hint">'+(m.eb?'未导入该模块错题本，':'')+'需手动填写对题数</div>':'')+'</td><td id="pm_a_'+m.k+'" class="mut"></td><td id="pm_g_'+m.k+'"></td></tr>'}).join('');
- $('p_name').value=p?p.name:'';$('p_date').value=p?p.date:today();$('p_note').value=p?p.note:'';$('p_file').value=p?p.file:'';$('p_filepick').value='';
+ $('p_name').value=p?p.name:'';$('p_date').value=p?p.date:today();$('p_note').value=p?p.note:'';$('p_file').value=p?p.file:'';$('p_avg').value=p&&p.avg!=null?p.avg:'';$('p_filepick').value='';
  MODS.forEach(function(m){['t','s','c'].forEach(function(x){$('pm_'+x+'_'+m.k).oninput=updForm});$('pm_m_'+m.k).onchange=updForm});$('p_name').oninput=updForm;updForm();
  $('paperFormTitle').textContent=p?'编辑套卷 · '+p.name:'登记套卷';$('p_cancel').style.display=p?'':'none';$('p_save').textContent=p?'保存修改':'保存套卷'}
 function updForm(){var o=formPaperObj();var tot=0,full=0,miss=0;MODS.forEach(function(m){var man=$('pm_m_'+m.k).checked;$('pm_c_'+m.k).disabled=!man;var c=modCorrect(o,m.k);var tag=$('pm_tag_'+m.k);
@@ -960,7 +980,7 @@ function updForm(){var o=formPaperObj();var tot=0,full=0,miss=0;MODS.forEach(fun
   if(c.state==='unknown'){$('pm_a_'+m.k).textContent='—';$('pm_g_'+m.k).innerHTML='<span class="hint">待填</span>';miss++;return}
   tot+=c.c*c.s;$('pm_a_'+m.k).textContent=r1(c.c/c.t*100)+'%';$('pm_g_'+m.k).textContent=r1(c.c*c.s)});
  $('p_total').innerHTML=r1(tot)+' <span class="mut" style="font-weight:400">/ '+r1(full)+(miss?'（'+miss+' 个模块待填）':'')+'</span>'}
-function savePaper(){var o=formPaperObj();o.date=$('p_date').value;o.note=$('p_note').value.trim();o.file=$('p_file').value.trim();
+function savePaper(){var o=formPaperObj();o.date=$('p_date').value;o.note=$('p_note').value.trim();o.file=$('p_file').value.trim();o.avg=num($('p_avg').value);
  if(!o.name){toast('请填写套卷名称');return}if(!o.date){toast('请填写日期');return}
  if(S.papers.some(function(p){return p.name===o.name&&p.id!==editing})){toast('已有同名套卷「'+o.name+'」');return}
  var bad=MODS.filter(function(m){var v=o.mods[m.k];return v.man!=null&&(v.man<0||v.man>v.t)})[0];if(bad){toast(bad.n+' 的对题数不能超过题数');return}
@@ -968,7 +988,7 @@ function savePaper(){var o=formPaperObj();o.date=$('p_date').value;o.note=$('p_n
  detailId=editing||o.id;editing=null;save('papers',true);renderPaperForm(null);renderAll()}
 function unregistered(){var names={};S.papers.forEach(function(p){names[p.name]=1});var m={};allPaperRows().forEach(function(r){if(!r.src||names[r.src])return;if(!m[r.src])m[r.src]={n:0,d:null};m[r.src].n++;if(r.d&&(!m[r.src].d||r.d<m[r.src].d))m[r.src].d=r.d});
  return Object.keys(m).sort(nat).map(function(k){return{name:k,n:m[k].n,d:m[k].d}})}
-function quickRegister(name){var u=unregistered().filter(function(x){return x.name===name})[0];var L=layoutOf(name);var o={id:uid(),name:name,date:(u&&u.d)||today(),note:'',file:'',mods:{}};
+function quickRegister(name){var u=unregistered().filter(function(x){return x.name===name})[0];var L=layoutOf(name);var o={id:uid(),name:name,date:(u&&u.d)||today(),note:'',file:'',avg:null,mods:{}};
  MODS.forEach(function(m){var lm=L[m.k]||S.settings.layout[m.k];o.mods[m.k]={t:lm.t,s:lm.s,man:null}});S.papers.push(o);save('papers',true);detailId=o.id;editing=o.id;renderAll();renderPaperForm(o);
  var miss=paperScore(o).missing;toast('已登记「'+name+'」'+(miss.length?'，请补填 '+miss.join('、')+' 的对题数':''));$('paperFormCard').scrollIntoView({behavior:'smooth'})}
 function renderPapers(){var u=unregistered();
@@ -988,12 +1008,13 @@ function renderPapers(){var u=unregistered();
 function renderDetail(){var p=S.papers.filter(function(x){return x.id===detailId})[0];var c=$('detailCard');if(!p){c.style.display='none';return}c.style.display='';
  var rows=allPaperRows().filter(function(r){return r.src===p.name}).sort(function(a,b){return(a.q||999)-(b.q||999)});var sc=paperScore(p);
  var h='<div class="row" style="justify-content:space-between"><h2 style="margin:0">套卷详情 · '+esc(p.name)+'</h2><span class="mut">'+p.date+(p.note?' · '+esc(p.note):'')+(p.file?' · 文件：'+esc(p.file):'')+'</span></div>';
- h+='<div class="grid g3" style="margin-top:16px"><div><p class="sec-t">总分</p><div class="kpi" style="font-size:34px">'+(sc.complete?sc.total:'—')+'<small>/ '+sc.full+'</small></div>'+(sc.missing.length?'<p class="hint">待填：'+sc.missing.join('、')+'</p>':'')+'<p class="mut">共 '+rows.length+' 道错题（错题本中）</p></div>';
+ h+='<div class="grid g3" style="margin-top:16px"><div><p class="sec-t">总分</p><div class="kpi" style="font-size:34px">'+(sc.complete?sc.total:'—')+'<small>/ '+sc.full+'</small></div>'+(sc.missing.length?'<p class="hint">待填：'+sc.missing.join('、')+'</p>':'')+'<p class="mut" style="margin-top:8px">平均分 <input type="number" step="0.1" min="0" max="100" id="pd_avg" value="'+(p.avg!=null?p.avg:'')+'" placeholder="可选" style="width:88px">'+(sc.complete&&paperAvgOf(p)!=null?' 校正分 '+correctedScore(p):'')+'</p><p class="mut">共 '+rows.length+' 道错题（错题本中）'+(sc.complete&&paperAvgOf(p)==null?'；未填平均分则按原分计入当前水平':'')+'</p></div>';
  h+='<div><h3 style="margin-top:0">错得最多的考点</h3>'+hbars(countBy(rows,'kd').slice(0,5))+'</div><div><h3 style="margin-top:0">错得最多的错因</h3>'+hbars(countBy(rows,'cause').slice(0,5))+'</div></div>';
  var mods=EBM.filter(function(m){return errRows(m.k,'paper').length});
  h+='<div class="redobar"><b>重做</b><button class="btn" data-redo-paper="'+p.id+'"'+(rows.length?'':' disabled')+'>重做本卷全部错题（'+rows.length+'）</button><span class="mut">或</span><select id="rd_mod">'+mods.map(function(m){return'<option value="'+m.k+'"'+(m.k==='yy'?' selected':'')+'>'+m.n+'（全部套卷 '+errRows(m.k,'paper').length+' 道）</option>'}).join('')+'</select><button class="btn sec" data-redo-mod="1"'+(mods.length?'':' disabled')+'>重做该模块全部套卷错题</button><span class="mut">重做结果不影响六维分数和套卷总分</span></div>';
  h+='<h3>错题列表</h3>'+(rows.length?'<p class="mut">国考真题等没有内置答案的套卷，请在「正确选项」和「我的选项（错误选项）」里填写，会随云端同步保存；也可写在错题本对应列后重新导入。</p><table><thead><tr><th>题号</th><th>模块</th><th>错题本</th><th>正确选项</th><th>我的选项（错误选项）</th><th>考点</th><th>错因</th><th>复盘笔记</th><th>标记</th></tr></thead><tbody>'+rows.map(function(r,i){return'<tr><td class="nw">'+(r.q!=null?r.q:'—')+'</td><td class="nw">'+modName(r.mod)+'</td><td class="mut nw">'+esc(r.sub)+'</td><td>'+letterSel(r.ans,'data-ea="ans" data-i="'+i+'"')+'</td><td>'+letterSel(r.mine,'data-ea="mine" data-i="'+i+'"')+'</td><td>'+esc(r.kd)+'</td><td>'+esc(r.cause)+'</td><td class="mut">'+esc(r.note)+'</td><td>'+markHtml(r.key)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">错题本里没有来源为「'+esc(p.name)+'」的错题</div>');
  c.innerHTML=h;
+ var ia=$('pd_avg');if(ia)ia.onchange=function(){p.avg=num(ia.value);save('papers',true);renderAll()};
  [].forEach.call(c.querySelectorAll('[data-ea]'),function(s){s.onchange=function(){setErrLetter(rows[+s.dataset.i],s.dataset.ea,s.value);toast(s.dataset.ea==='ans'?'已保存正确选项':'已保存我的选项')}});
  var b1=c.querySelector('[data-redo-paper]');if(b1)b1.onclick=function(){startSession(rows,p.name+' · 本卷全部错题')};
  var b2=c.querySelector('[data-redo-mod]');if(b2)b2.onclick=function(){var mk=$('rd_mod').value;startSession(sortRows(errRows(mk,'paper')),modName(mk)+' · 全部套卷错题')}}
@@ -1065,7 +1086,7 @@ function renderSettings(){var s=S.settings,L=s.layout;
  $('s_lastBackup').textContent=S.meta.lastBackup?'上次导出备份：'+S.meta.lastBackup:'还没有导出过备份。'}
 function renderFormulaHelp(){var s=S.settings;$('formulaHelp').innerHTML=
  '<li><b>套卷总分</b> = 各模块 对题数 × 每题分值 之和（6 个模块，含常识判断）。每题分值为估算值，可在设置修改。</li>'+
- '<li><b>当前水平</b> = 最近 '+s.recentN+' 套「对题数已补全」的套卷总分的平均，并按设置里的分档显示档位。</li>'+
+ '<li><b>当前水平</b> = 最近 '+s.recentN+' 套「对题数已补全」的套卷，先按难度校正再平均，并按设置里的分档显示档位。校正分 = '+SCORE_BASE+' +（我的总分 − 该套卷平均分）；未填平均分的套卷按原分计。套数 ≥ 6 时去掉最高和最低各一套再平均；4–5 套时去掉偏离这几套校正分均值最远的一套（并列时去掉较高的）再平均；3 套及以下直接平均。曲线和六维图仍用原始分。</li>'+
  '<li><b>六维基础分</b>（政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解）= 最近 '+s.recentN+' 套含该模块的套卷正确率加权平均 × 100。最新一套权重 '+s.recentN+'，往前依次减 1。</li>'+
  '<li><b>错题扣分</b>（六个维度都扣）：只看这几套卷里、来源属于套卷的错题。同一考点错 ≥'+s.threshold+' 道，扣 '+s.perError+' ×（错题数 − '+s.threshold+' + 1）分；所有考点合计最多扣 '+s.maxDeduct+' 分。'+(s.exclM!==false?'已掌握的错题（连续 2 次重做做对且没看答案，或手动标记）不计入扣分。':'已掌握的错题也照常计入扣分。')+'最终分 = 基础分 − 错题扣分，不低于 0。</li>'+
  '<li>专项练习（如片段刷题、600题）的错题只在错题统计里显示，不影响分数。没有数据时显示「暂无数据」。</li>'}
@@ -1439,16 +1460,16 @@ function buildPkg(){var lv=level();var dims=RADAR.map(function(k){var x=dimScore
  var notes=[];EBM.forEach(function(m){errRows(m.k,'all').forEach(function(r){if(r.note)notes.push({来源:r.src,题号:r.q,类型:{paper:'套卷',zx:'专项',none:'无来源'}[r.cls],模块:modName(r.mod),分组:r.grp,考点:r.kd,错因:r.cause,日期:r.d,笔记:r.note,已掌握:mastered(r.key)})})});
  var wf=weekFocus();
  return{schema:'xingce-chengzhangji/assistant-package',version:1,生成时间:new Date().toISOString(),
-  字段说明:{当前水平:'最近 N 套已补全对题数的套卷平均总分及档位',六维:'政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解的分数明细：基础正确率分 − 错题扣分 = 最终分',套卷:'每套卷的总分（满分100，缺模块时为 null）和各模块对题数；方式=自动（题数−错题本错题数）/手动/待填',错题统计:'只统计套卷错题；言语理解按「中心理解/非中心理解」分组',本周重点:'近 N 天套卷错题中最常见的错因（不含已掌握）',重做表现:'错题重做中每个考点的作答次数与正确率（不影响六维）',掌握情况:'连续 2 次重做都做对且没看答案 = 已掌握（也可手动标记）；设置开启时已掌握的错题不计入错题扣分',今日待复习:'套卷错题按错题日期后第 3 天、第 7 天各提醒一次；今日到期 = 提醒日是今天且未完成；逾期 = 提醒日已过仍未重做（到期日当天或之后作答过一次即完成）；不含已掌握',最近重做:'最近 10 次重做记录',复盘笔记:'错题本里的全部复盘笔记（含专项）',计分规则:'当前设置的计分参数'},
+  字段说明:{当前水平:'最近 N 套已补全对题数的套卷，按难度校正（校正分 = 60 + 总分 − 卷面平均分，未填平均分则用原分）后去掉极端值再平均，及档位',六维:'政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解的分数明细：基础正确率分 − 错题扣分 = 最终分',套卷:'每套卷的总分（满分100，缺模块时为 null）和各模块对题数；方式=自动（题数−错题本错题数）/手动/待填',错题统计:'只统计套卷错题；言语理解按「中心理解/非中心理解」分组',本周重点:'近 N 天套卷错题中最常见的错因（不含已掌握）',重做表现:'错题重做中每个考点的作答次数与正确率（不影响六维）',掌握情况:'连续 2 次重做都做对且没看答案 = 已掌握（也可手动标记）；设置开启时已掌握的错题不计入错题扣分',今日待复习:'套卷错题按错题日期后第 3 天、第 7 天各提醒一次；今日到期 = 提醒日是今天且未完成；逾期 = 提醒日已过仍未重做（到期日当天或之后作答过一次即完成）；不含已掌握',最近重做:'最近 10 次重做记录',复盘笔记:'错题本里的全部复盘笔记（含专项）',计分规则:'当前设置的计分参数'},
   计分规则:{已掌握不计扣分:S.settings.exclM!==false,取最近套卷数:S.settings.recentN,同一考点开始扣分错题数:S.settings.threshold,每多错一道扣分:S.settings.perError,扣分上限:S.settings.maxDeduct,专项关键词:S.settings.zx},
-  当前水平:lv?{平均总分:lv.avg,档位:lv.tier,套卷数:lv.n}:null,六维:dims,套卷:papers,错题统计:stats,
+  当前水平:lv?{平均总分:lv.avg,档位:lv.tier,套卷数:lv.n,填写了平均分:lv.withAvg,校正规则:lv.rule}:null,六维:dims,套卷:papers,错题统计:stats,
   本周重点:{天数:wf.days,错因:wf.top.map(function(t){return{错因:t.cause,错题数:t.n,涉及模块:t.mods,通用技巧:t.tip}})},
   重做表现:perfL,掌握情况:mast,今日待复习:due,
   最近重做:S.redo.slice(-10).reverse().map(function(a){return{时间:a.at,范围:a.label,题数:a.n,可判题数:a.graded,做对:a.cor,正确率:a.graded?Math.round(a.cor/a.graded*1000)/10:null,用时秒:Math.round(a.time/1000)}}),
   复盘笔记:notes}}
 function downloadPkg(){var d=buildPkg();var blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='给助手的数据_'+today().replace(/-/g,'')+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
  toast('已下载。放到 OneDrive 的「1」文件夹，再对助手说「看一下我的数据」')}
-function buildSummary(){var L=[];var lv=level();L.push('【行测成长记摘要】'+today());L.push('当前水平：'+(lv?lv.avg+' 分（'+lv.tier+'，最近 '+lv.n+' 套）':'暂无数据')+'；已登记套卷 '+S.papers.length+' 套');
+function buildSummary(){var L=[];var lv=level();L.push('【行测成长记摘要】'+today());L.push('当前水平：'+(lv?lv.avg+' 分（'+lv.tier+'，最近 '+lv.n+' 套，按难度校正）':'暂无数据')+'；已登记套卷 '+S.papers.length+' 套');
  L.push('六维：'+RADAR.map(function(k){var x=dimScore(k);return modName(k)+' '+(x?x.score+(x.de&&x.de.total?'（基础'+x.base+'，扣'+x.de.total+'）':''):'暂无')}).join('；'));
  var ps=sortedPapers(true).slice(0,5);if(ps.length)L.push('最近套卷：'+ps.map(function(p){var sc=paperScore(p);return p.name+' '+(sc.complete?sc.total:'待补全')}).join('，'));
  EBM.forEach(function(m){var rs=errRows(m.k,'paper');if(!rs.length)return;var gs=countBy(rs,'grp');gs.forEach(function(g){var sub=rs.filter(function(r){return r.grp===g[0]});var nm=m.n+(gs.length>1||g[0]!==m.n?'·'+g[0]:'');
@@ -1593,7 +1614,7 @@ function isoMax(a,b){return(!a||(b&&b>a))?b:a}
 function unionMap(newer,older){var o={},k;newer=newer&&typeof newer==='object'&&!Array.isArray(newer)?newer:{};older=older&&typeof older==='object'&&!Array.isArray(older)?older:{};for(k in older)if(Object.prototype.hasOwnProperty.call(older,k))o[k]=older[k];for(k in newer)if(Object.prototype.hasOwnProperty.call(newer,k))o[k]=newer[k];return o}
 function mergeAns(newer,older){var keys={},k,o={};newer=newer||{};older=older||{};Object.keys(older).concat(Object.keys(newer)).forEach(function(p){keys[p]=1});for(k in keys)o[k]=unionMap(newer[k],older[k]);return o}
 function paperKey(p){return(p&&p.id)?('id:'+p.id):('nd:'+(p&&p.name||'')+'|'+(p&&p.date||''))}
-function mergePapers(newer,older){var map={},order=[],list=(older||[]).concat(newer||[]);list.forEach(function(p){if(!p||typeof p!=='object')return;var k=paperKey(p);if(!map[k])order.push(k);map[k]=p});
+function mergePapers(newer,older){var map={},order=[],list=(older||[]).concat(newer||[]);list.forEach(function(p){if(!p||typeof p!=='object')return;var k=paperKey(p);if(!map[k])order.push(k);var prev=map[k];map[k]=p;if(prev&&(p.avg==null||p.avg==='')&&prev.avg!=null&&prev.avg!=='')map[k]=Object.assign({},p,{avg:prev.avg})});
  var byName={};order.forEach(function(k){var p=map[k],nk=(p.name||'')+'';if(!nk)return;if(!byName[nk])byName[nk]=p;});
  var seen={},out=[];order.forEach(function(k){var p=map[k],nk=p.name||'';if(nk&&byName[nk]&&byName[nk]!==p)return;if(p.id){if(seen[p.id])return;seen[p.id]=1}out.push(p)});return out}
 function mergeRedo(a,b){var map={},out=[];(a||[]).concat(b||[]).forEach(function(x){if(!x||typeof x!=='object')return;var id=x.id||(x.at+'|'+(x.label||''));if(map[id])return;map[id]=x;out.push(x)});
