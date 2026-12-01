@@ -141,7 +141,7 @@ function makeWorld(opts) {
     extractFn('normCardItem'), extractFn('normCards'), extractFn('cardItems'), extractFn('cardsLiveCount'), extractFn('mergeCards'), extractFn('cardsHasExtra'),
     extractFn('zzNormItem'), extractFn('zzNormEdits'), extractFn('normZz'), extractFn('mergeZz'), extractFn('zzHasExtra'), extractFn('zzItems'), extractFn('zzLiveCount'),
     extractFn('mergePack'),
-    extractFn('fmtSyncTime'), extractFn('setSyncSt'), extractFn('syncStHtml'), extractFn('syncBarHtml'),
+    extractFn('fmtSyncTime'), extractFn('setSyncSt'), extractFn('syncFailNext'), extractFn('syncFailHtml'), extractFn('syncStHtml'), extractFn('syncBarHtml'),
     extractFn('bindSyncBar'), extractFn('renderSync'),
     extractFn('okMsg'), extractFn('finishOk'),
     extractFn('parseAppVer'), extractFn('gateCloudWrite'), extractFn('verUrls'),

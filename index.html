@@ -187,9 +187,11 @@ html,body{max-width:100%;overflow-x:hidden}
 button,a,.opt,nav button{touch-action:manipulation}
 @media(max-width:720px){
   header{flex-wrap:wrap;height:auto;padding:8px 12px 0;gap:4px 12px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-  header h1{font-size:16px;padding-bottom:4px}
-  nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:0;height:44px}
-  nav button{flex:0 0 auto;padding:0 12px;min-height:44px;white-space:nowrap}
+  header h1{font-size:16px;padding-bottom:4px;flex:0 0 auto}
+  .thm-btn{flex:0 0 auto}
+  nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:0;height:46px;flex-wrap:nowrap;overscroll-behavior-x:contain;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;padding:0 14px;min-height:46px;white-space:nowrap}
   main{padding:16px 12px 56px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(56px,env(safe-area-inset-bottom))}
   .card{padding:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .kpi{font-size:36px}
@@ -581,9 +583,24 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   .ov-main,.vb-wrap,.fc-wrap,.zz-wrap,.vb-mixrow,.fc-pair{grid-template-columns:1fr}
   .zz-side{max-height:38vh;position:static;top:auto}
   .vb-mix .col + .col{border-left:none;border-top:1px solid var(--line)}
-  header{flex-wrap:wrap;height:auto;padding:0 16px}
-  nav{flex-wrap:wrap;height:auto}
-  nav button{height:44px;padding:0 10px}
+  header{flex-wrap:wrap;height:auto;padding:8px 12px 0;gap:4px 12px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  nav{flex-wrap:nowrap;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;height:46px;gap:0;overscroll-behavior-x:contain;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;height:46px;min-height:46px;padding:0 14px;white-space:nowrap}
+}
+.seek{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.seek-q{flex:1;min-width:180px}
+.set-h{margin:28px 0 12px;font-size:13px;letter-spacing:1px;color:var(--mut);font-weight:600}
+.set-h:first-child{margin-top:0}
+.sync-fail{margin:8px 0 0;padding:10px 12px;border:1px solid var(--banner-strong-bd);background:var(--banner-strong-bg);color:var(--banner-strong-txt);border-radius:8px;font-size:13px;line-height:1.65}
+.sync-fail b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .sync-fail{background:var(--banner-strong-bg);border-color:var(--banner-strong-bd);color:var(--banner-strong-txt)}
+@media(max-width:390px){
+  button.btn,button.btn.sec{min-height:44px;padding:10px 16px}
+  nav button{padding:0 16px;min-height:46px;font-size:15px}
+  .opt{padding:14px;min-height:52px}
+  .navgrid button{min-height:44px}
+  .seek-q,input,select,textarea{min-height:44px}
 }
 html[data-theme="dark"] .vb-mix,html[data-theme="dark"] .fc-face.back{background:var(--acc2);border-color:var(--line);color:var(--txt)}
 html[data-theme="dark"] .chip-due{background:var(--warm-bg);border-color:var(--warm-bd);color:var(--warm-txt)}
@@ -794,6 +811,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
   <div class="card" style="margin-top:20px">
     <div class="row" style="justify-content:space-between"><h2 id="e_statTitle" style="margin:0">统计</h2>
       <div class="seg" id="e_filter"><button data-f="paper" class="on">套卷</button><button data-f="zx">专项</button><button data-f="all">全部</button></div></div>
+    <div class="seek"><input type="search" id="e_q" class="seek-q" placeholder="搜索考点、错因、来源或题目" autocomplete="off"></div>
     <div class="row" id="e_grp" style="margin-top:12px"></div><p id="e_summary" class="mut"></p>
     <div class="grid g2"><div><h3>按考点</h3><div id="e_kd"></div></div><div><h3>按错因</h3><div id="e_cause"></div></div></div>
     <div id="e_bytype"></div>
@@ -841,7 +859,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
     <div class="card vb-side" id="vb_side"></div>
     <div class="card">
       <div class="row" style="flex-wrap:wrap;margin-bottom:14px">
-        <input id="vb_q" placeholder="搜索词语、释义或来源" style="flex:1;min-width:180px">
+        <input type="search" id="vb_q" class="seek-q" placeholder="搜索词语、释义或来源" autocomplete="off" style="flex:1;min-width:180px">
         <span class="seg" id="vb_filter"><button type="button" data-vf="all" class="on">全部</button><button type="button" data-vf="todo">待复习</button><button type="button" data-vf="done">已掌握</button></span>
         <button type="button" class="btn" id="vb_add">新增词语</button>
       </div>
@@ -874,6 +892,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
     <button type="button" data-zzp="shizheng">时政</button>
     <button type="button" data-zzp="errs">错题本</button>
   </div>
+  <div class="seek"><input type="search" id="zz_q" class="seek-q" placeholder="搜索知识点、时政或错题" autocomplete="off"></div>
   <div class="zz-wrap">
     <div class="card zz-side" id="zz_side"></div>
     <div class="card" id="zz_box"></div>
@@ -885,7 +904,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">申论素材本</h2><button class="btn" id="sc_add">添加素材</button></div>
     <p class="mut">按主题收藏好词、好句和案例，复习时随时翻看。这些内容会写入备份，并随云端同步到其他设备。</p>
     <div class="form row" style="align-items:flex-end;margin-top:8px">
-      <label>搜索<input id="sc_q" placeholder="标题、正文或主题"></label>
+      <label>搜索<input type="search" id="sc_q" class="seek-q" placeholder="搜索标题、正文或主题" autocomplete="off"></label>
       <label>主题<select id="sc_theme"><option value="">全部主题</option></select></label>
       <label>类型<select id="sc_kind"><option value="">全部类型</option><option value="word">好词</option><option value="sent">好句</option><option value="case">案例</option></select></label>
     </div>
@@ -908,7 +927,8 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
 </section>
 <section class="tab" id="t-settings">
 
-  <div class="card" id="s_themeCard"><h2>外观与夜间护眼</h2>
+  <h2 class="set-h" id="set_appear">外观</h2>
+  <div class="card" id="s_themeCard"><h2>夜间护眼</h2>
     <p class="mut">浅色是默认的日间样式。夜间模式降低亮度，图表、横幅和原题图会另外处理，保证能看清。打印时仍用浅色。</p>
     <div class="seg" id="s_themeMode" style="margin:8px 0">
       <button type="button" data-thm="auto">按时间自动</button>
@@ -931,11 +951,22 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
     <p class="mut" style="margin-top:8px;font-size:12px">也可以点右上角的「夜间 / 日间」随时切换。外观选择会随云端同步到其他设备。</p>
     <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:14px"><input type="checkbox" id="s_pracFocusDefault">做题时默认进入专注模式（可在练习页随时开关；默认关闭）</label>
   </div>
+  <h2 class="set-h" id="set_exam">考试日期</h2>
+  <div class="card" style="margin-top:0" id="examCfg"><h2>考试目标</h2>
+    <p class="mut">总览会显示离考试还有几天，并按目标分数和剩余天数建议每天练多少题。</p>
+    <div class="form grid g2">
+      <label>考试日期<input type="date" id="s_examDate"></label>
+      <label>目标分数<input type="number" id="s_targetScore" min="0" max="100" step="0.5" placeholder="如 75"></label>
+    </div>
+    <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:12px"><input type="checkbox" id="s_sprintOn">考前 30 天自动开启冲刺模式</label>
+    <p class="mut" style="margin-top:6px">开启后，总览会优先列出到期重做、高频错因和待复习速记卡。没有填写考试日期时不会自动开启，也可以随时在这里关掉。</p>
+    <p class="mut" style="margin-top:8px">每天建议题量 = 尚未掌握的错题均摊到剩余天数；若当前水平低于目标，会再加一些。单日最多建议 80 题。</p>
+  </div>
   <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">默认题量与分值</h2><button class="btn sec" id="s_layoutReset">恢复国考地市级默认</button></div>
     <p class="mut">新登记套卷时使用这些默认值，每套卷仍可单独修改。每题分值为常见估算（非官方公布），总分按 100 分配。</p>
     <table><thead><tr><th>模块</th><th>题数</th><th>每题分值</th><th>题号范围</th><th>小计</th></tr></thead><tbody id="s_layout"></tbody><tfoot><tr><td colspan="4" style="text-align:right">合计</td><td id="s_layoutSum" style="font-weight:600"></td></tr></tfoot></table>
   </div>
-  <div class="grid g2" style="margin-top:20px">
+  <div style="margin-top:20px">
     <div class="card"><h2>计分规则</h2>
       <div class="form grid g2">
         <label>取最近几套卷<input type="number" id="s_recentN" min="1" max="30"></label>
@@ -954,6 +985,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
       <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="s_range">题号不在该模块「题号范围」内的套卷错题按专项处理（用于区分同名的其他系列套题）</label>
       <div class="row" style="margin-top:16px"><button class="btn" id="s_save">保存设置</button><button class="btn sec" id="s_reset">恢复默认规则</button></div>
     </div>
+    <h2 class="set-h" id="set_sync">同步</h2>
     <div class="card" id="syncCard"><h2>云端自动同步（电脑 ⇄ 手机）</h2>
       <p>用你自己的 GitHub 私有空间（Private Gist）在电脑和手机之间自动同步进度。公开网页和仓库里不会出现你的错题本。任意一边刷题、改数据后，另一边打开页面就会自动对齐。</p>
       <p><a class="btn sec" id="s_syncTokLink" href="https://github.com/settings/tokens/new?scopes=gist&description=xingce-sync" target="_blank" rel="noopener">打开 GitHub 生成同步钥匙</a></p>
@@ -966,10 +998,17 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
       <div id="s_snapList" style="margin-top:8px"></div>
       <p id="s_syncSt" class="mut" style="margin-top:10px"></p>
     </div>
-    <div class="card"><h2>备份与恢复</h2>
-      <p>数据只保存在这台电脑的这个浏览器里。换浏览器或清理浏览器数据会丢失，建议每周导出一次备份，保存到 OneDrive 的「行测成长记」文件夹。</p>
+    <h2 class="set-h" id="set_backup">备份</h2>
+    <div class="card"><h2>导出备份</h2>
+      <p>数据只保存在这台电脑的这个浏览器里。换浏览器或清理浏览器数据会丢失，建议每周导出一次备份，保存到 OneDrive 的「行测成长记」文件夹。备份文件名带有导出时间和版本号。</p>
       <p class="mut" id="s_lastBackup"></p>
-      <div class="row"><button class="btn" id="s_export">导出备份</button><input type="file" id="s_importFile" accept=".json" style="display:none"><button class="btn sec" id="s_import">导入备份</button></div>
+      <div class="row"><button class="btn" id="s_export">导出备份</button></div>
+    </div>
+    <h2 class="set-h" id="set_io">导入导出</h2>
+    <div class="card"><h2>导入备份</h2>
+      <p>从备份文件恢复数据。导入前会先显示这份备份里有多少套卷、错题、积累和速记卡，确认后才会覆盖当前数据。</p>
+      <div class="row"><input type="file" id="s_importFile" accept=".json" style="display:none"><button class="btn sec" id="s_import">导入备份</button></div>
+      <p class="mut" style="margin-top:10px">错题本、题库和图包请分别在「错题统计」和「错题重做」页导入，不在这里。</p>
       <h2 style="margin-top:28px">清空数据</h2>
       <p class="mut">删除所有套卷和错题本数据，不会删除你电脑里的 Excel 文件。</p>
       <button class="btn red" id="s_clear">清空全部数据</button>
@@ -995,16 +1034,6 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
       <button type="button" class="btn sec sm" id="s_rpt_month_csv">本月 CSV</button>
       <button type="button" class="btn sec sm" id="s_rpt_month_pdf">本月 PDF</button>
     </div>
-  </div>
-  <div class="card" style="margin-top:20px" id="examCfg"><h2>考试目标</h2>
-    <p class="mut">总览会显示离考试还有几天，并按目标分数和剩余天数建议每天练多少题。</p>
-    <div class="form grid g2">
-      <label>考试日期<input type="date" id="s_examDate"></label>
-      <label>目标分数<input type="number" id="s_targetScore" min="0" max="100" step="0.5" placeholder="如 75"></label>
-    </div>
-    <label class="mut" style="display:flex;gap:6px;align-items:center;margin-top:12px"><input type="checkbox" id="s_sprintOn">考前 30 天自动开启冲刺模式</label>
-    <p class="mut" style="margin-top:6px">开启后，总览会优先列出到期重做、高频错因和待复习速记卡。没有填写考试日期时不会自动开启，也可以随时在这里关掉。</p>
-    <p class="mut" style="margin-top:8px">每天建议题量 = 尚未掌握的错题均摊到剩余天数；若当前水平低于目标，会再加一些。单日最多建议 80 题。</p>
   </div>
   <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">错因技巧表（通用技巧）</h2><div class="row"><button class="btn sec sm" id="s_tipAdd">添加一行</button><button class="btn sec sm" id="s_tipReset">恢复默认</button></div></div>
     <p class="mut">错因名称包含左边的关键词，就显示右边的通用技巧（从上往下匹配第一条）。修改后自动保存。</p><div id="s_tips"></div></div>
@@ -1089,7 +1118,7 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
 <li>总览右上角的「发给助手」会下载「给助手的数据_日期.json」。把它放到 OneDrive 的「1」文件夹，然后对助手说「看一下我的数据」。</li>
 <li>「复制摘要」会把一段简短的文字摘要复制下来，可以直接粘贴到聊天里。</li></ul>
 <h3>8. 分数怎么算</h3><ul id="formulaHelp"></ul>
-<h3>9. 备份</h3><ul><li>超过 7 天没备份，总览顶部会出现提醒。点「立即导出备份」会下载「行测成长记备份_日期.json」，把这个文件从「下载」文件夹拖进 OneDrive 的「行测成长记」文件夹即可。</li><li>换电脑或换手机时，在「设置」点「导入备份」选这个文件即可恢复。备份不含题库题目：用网页打开会自动再加载 1 期 12 套；用文件打开时请再导入一次「1/题库」文件夹。</li></ul>
+<h3>9. 备份</h3><ul><li>超过 7 天没备份，总览顶部会出现提醒。点「立即导出备份」会下载带日期、时间和版本号的备份文件（如「行测成长记备份_2026-12-01_2135_v2026120121.json」），把这个文件从「下载」文件夹拖进 OneDrive 的「行测成长记」文件夹即可。</li><li>换电脑或换手机时，在「设置 → 导入导出」点「导入备份」选这个文件。导入前会先预览备份里有多少套卷和错题，确认后才会覆盖。备份不含题库题目：用网页打开会自动再加载 1 期 12 套；用文件打开时请再导入一次「1/题库」文件夹。</li></ul>
 <h3>10. 夜间护眼与申论素材</h3><ul><li>右上角「夜间 / 日间」可随时切换。设置里可选按时间自动（默认晚上 19:00 到早上 07:00）、跟随系统，或固定浅色 / 夜间。这个选择会随云端同步。</li><li>总览在六维图下方新增「错因统计」，按每本错题本里的「错因归类」汇总数量，可按错题本和套卷 / 专项筛选。各模块自己的错因条形图仍在「错题统计」里。</li><li>「申论素材」页可以按主题收藏好词、好句和案例，支持搜索和筛选。素材会写入备份，并随云端同步。</li></ul>
 <h3>11. 云端自动同步（电脑 ⇄ 手机）</h3><ul>
 <li>在「设置 → 云端自动同步」点「打开 GitHub 生成同步钥匙」。页面会自动勾选 gist 权限，Expiration 建议选 No expiration，点底部 Generate token，复制生成的钥匙。</li>
@@ -1227,7 +1256,7 @@ function figMatHtml(it,q,fi,key,open){if(!fi||!fi.m)return null;var txt=q&&q.mat
  var attr=(key?' data-matkey="'+figEsc(key)+'"':'')+(open?' open':'');
  return'<details class="mat matimg qfigw q-mat"'+attr+'><summary>材料（原题图，点击展开）</summary>'+figBox(fi.p,'m',fi.mk,fi.m,'mfig')+txt+'</details>'}
 (function(){function obs(){var pr=document.getElementById('practice');if(!pr||!window.MutationObserver)return;new MutationObserver(function(){figHydrate(pr)}).observe(pr,{childList:true,subtree:true})}
- function boot(){obs();figUserBoot()}
+ function boot(){obs();function later(fn){if(typeof requestAnimationFrame==="function")requestAnimationFrame(function(){setTimeout(fn,0)});else setTimeout(fn,0)}later(function(){figUserBoot()})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()})();
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-figdel]');if(!b)return;var name=b.getAttribute('data-figdel');if(!name)return;if(!confirm('删除本机图包「'+name+'」？内置图不受影响。'))return;figUserDelNamed(name)});
 function figPic(q,it){if(!figHas(it))return false;var o=(q&&q.o)||[];for(var j=0;j<4;j++)if(o[j]&&String(o[j]).trim())return false;return true}
@@ -1242,7 +1271,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120120;
+var APP_VER=2026120121;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1264,11 +1293,27 @@ function normMarks(m){m=m&&typeof m==='object'?m:{};return{tags:ensureTags(m.tag
 function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DEF_RULE);['recentN','threshold','perError','maxDeduct','zx','alias','rangeCheck','exclM'].forEach(function(k){if(o[k]!=null&&o[k]!=='')s[k]=o[k]});
  if(o.maxDeduct===15&&!o.v2)s.maxDeduct=10;
  s.layout=clone(DEF_LAYOUT);if(o.layout)MODS.forEach(function(m){if(o.layout[m.k])Object.assign(s.layout[m.k],o.layout[m.k])});
- if(s.zx==='片段刷题,600题,专项')s.zx=DEF_RULE.zx;s.tiers=Array.isArray(o.tiers)&&o.tiers.length?o.tiers:clone(DEF_TIERS);s.tips=Array.isArray(o.tips)?o.tips:null;s.tipDays=o.tipDays||30;s.en=normEn(o.en);s.examDate=/^\d{4}-\d{2}-\d{2}$/.test(o.examDate||'')?o.examDate:'';var ts=num(o.targetScore);s.targetScore=(ts!=null&&ts>=0)?Math.min(100,ts):'';s.theme=(o.theme==='light'||o.theme==='dark'||o.theme==='system'||o.theme==='auto')?o.theme:'auto';s.themeFrom=typeof normHm==='function'?normHm(o.themeFrom,'19:00'):(o.themeFrom||'19:00');s.themeTo=typeof normHm==='function'?normHm(o.themeTo,'07:00'):(o.themeTo||'07:00');s.sprintOff=o.sprintOff===true;s.fontSize=typeof normFontSize==='function'?normFontSize(o.fontSize):(o.fontSize==='large'||o.fontSize==='xlarge'?o.fontSize:'std');s.contrast=typeof normContrast==='function'?normContrast(o.contrast):!!(o.contrast===true||o.contrast==='on'||o.contrast===1);s.v2=true;return s}
+ if(s.zx==='片段刷题,600题,专项')s.zx=DEF_RULE.zx;s.tiers=Array.isArray(o.tiers)&&o.tiers.length?o.tiers:clone(DEF_TIERS);s.tips=Array.isArray(o.tips)?o.tips:null;s.tipDays=o.tipDays||30;s.en=normEn(o.en);s.examDate=/^\d{4}-\d{2}-\d{2}$/.test(o.examDate||'')?o.examDate:'';var ts=num(o.targetScore);s.targetScore=(ts!=null&&ts>=0)?Math.min(100,ts):'';s.theme=(o.theme==='light'||o.theme==='dark'||o.theme==='system'||o.theme==='auto')?o.theme:'auto';s.themeFrom=typeof normHm==='function'?normHm(o.themeFrom,'19:00'):(o.themeFrom||'19:00');s.themeTo=typeof normHm==='function'?normHm(o.themeTo,'07:00'):(o.themeTo||'07:00');s.sprintOff=o.sprintOff===true;s.filters=typeof normFilters==='function'?normFilters(o.filters):(o.filters&&typeof o.filters==='object'?o.filters:{});s.fontSize=typeof normFontSize==='function'?normFontSize(o.fontSize):(o.fontSize==='large'||o.fontSize==='xlarge'?o.fontSize:'std');s.contrast=typeof normContrast==='function'?normContrast(o.contrast):!!(o.contrast===true||o.contrast==='on'||o.contrast===1);s.v2=true;return s}
 function normPapers(ps){if(!Array.isArray(ps))return[];return ps.filter(function(p){return p&&typeof p==='object'}).map(function(p){var av=num(p.avg);var q={id:p.id||uid(),name:String(p.name||'未命名'),date:p.date||'',note:p.note||'',file:p.file||'',avg:av,tm:p.tm!=null&&p.tm!==''&&isFinite(+p.tm)?+p.tm:null,mods:{}};
  MODS.forEach(function(m){var v=p.mods&&p.mods[m.k],tm;if(v){tm=v.tm!=null&&v.tm!==''&&isFinite(+v.tm)?+v.tm:null;q.mods[m.k]={t:+v.t||0,s:v.s!=null?+v.s:DEF_LAYOUT[m.k].s,man:v.man!=null?+v.man:(v.c!=null?+v.c:null),tm:tm}}else if(!p.mods||!Object.keys(p.mods).some(function(k){return p.mods[k]&&p.mods[k].c!=null})){q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}}else q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}});return q})}
 function normEb(e){var o={};EBM.forEach(function(m){o[m.k]=(e&&e[m.k]&&typeof e[m.k]==='object')?e[m.k]:{}});return o}
-function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));S.zzrecite=normZz(load('zzrecite',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
+
+function normFilters(o){o=o&&typeof o==='object'&&!Array.isArray(o)?o:{};function part(x,keys){x=x&&typeof x==='object'?x:{};var r={};keys.forEach(function(k){if(x[k]!=null)r[k]=x[k]});return r}
+ return{errs:part(o.errs,['q','filter','grp','mod']),vocab:part(o.vocab,['q','filter','grp']),sucai:part(o.sucai,['q','theme','kind']),recite:part(o.recite,['q','grp','filter'])}}
+var LF_SYNC_T=null;
+function listFilterOf(key){return(((S.settings||{}).filters)||{})[key]||{}}
+function rememberListFilter(key,patch){S.settings=S.settings||{};S.settings.filters=normFilters(S.settings.filters);var cur=S.settings.filters[key]||{};Object.keys(patch||{}).forEach(function(k){cur[k]=patch[k]});S.settings.filters[key]=cur;
+ try{localStorage.setItem(P+'settings',JSON.stringify(S.settings))}catch(e){}
+ if(LF_SYNC_T)clearTimeout(LF_SYNC_T);LF_SYNC_T=setTimeout(function(){LF_SYNC_T=null;if(!QUIET&&typeof bumpSync==='function')bumpSync(true)},1600)}
+function applyListFilters(){var e=listFilterOf('errs');if(e.mod&&typeof EBM!=='undefined'&&EBM.some(function(m){return m.k===e.mod}))curErrMod=e.mod;if(e.filter)curFilter=e.filter;if(e.grp)curGrp=e.grp;if(e.q!=null)ERR_Q=e.q;
+ var v=listFilterOf('vocab');if(v.q!=null)VB_Q=v.q;if(v.filter)VB_FILTER=v.filter;if(v.grp)VB_GRP=v.grp;
+ var s=listFilterOf('sucai');if(s.q!=null)SC_Q=s.q;if(s.theme!=null)SC_THEME=s.theme;if(s.kind!=null)SC_KIND=s.kind;
+ var r=listFilterOf('recite');if(typeof RC_Q!=='undefined'&&r.q!=null)RC_Q=r.q;if(typeof RC_GRP!=='undefined'&&r.grp)RC_GRP=r.grp;if(typeof RC_FILTER!=='undefined'&&r.filter)RC_FILTER=r.filter;if(r.q!=null){if(typeof ZZ_Q==='undefined')ZZ_Q='';ZZ_Q=r.q;if(typeof $==='function'&&$('zz_q')&&$('zz_q')!==document.activeElement)$('zz_q').value=r.q}}
+function bindReciteSearch(){var els=[];if($('rc_q'))els.push($('rc_q'));if($('be_q'))els.push($('be_q'));if($('zz_q'))els.push($('zz_q'));
+ els.forEach(function(el){if(!el||el._seek)return;el._seek=1;el.classList.add('seek-q');if(el.getAttribute('type')!=='search')el.setAttribute('type','search');var saved=listFilterOf('recite');if(saved.q!=null&&el!==document.activeElement)el.value=saved.q;
+  el.addEventListener('input',function(){rememberListFilter('recite',{q:el.value});if(typeof ZZ_Q!=='undefined'&&el.id==='zz_q')ZZ_Q=el.value;if(typeof renderZhengzhi==='function')renderZhengzhi();if(typeof renderRecite==='function')renderRecite();else if(typeof renderBeisong==='function')renderBeisong()})})}
+
+function init(){QUIET=true;S.settings=normSettings(load('settings',{}));try{if(typeof applyListFilters==='function')applyListFilters()}catch(e){}S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));S.zzrecite=normZz(load('zzrecite',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
 function normObj(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
 function normQedit(m){var o={},k;m=m&&typeof m==='object'&&!Array.isArray(m)?m:{};for(k in m){if(!Object.prototype.hasOwnProperty.call(m,k))continue;var v=m[k];if(!v||typeof v!=='object')continue;var opts=Array.isArray(v.o)?v.o.slice(0,4):['','','',''];while(opts.length<4)opts.push('');o[k]={s:v.s!=null?String(v.s):'',o:opts.map(function(x){return x==null?'':String(x)}),at:v.at||''}}return o}
 function $(id){return document.getElementById(id)}
@@ -1299,7 +1344,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -1605,9 +1650,9 @@ function renderSucai(){if(!$('t-sucai'))return;var items=sucaiItems(),themes=scT
  [].forEach.call(list.querySelectorAll('[data-scd]'),function(b){b.onclick=function(){if(confirm('删除这条素材？删除后会同步到其他已连接的设备。'))scDel(b.dataset.scd)}})}
 function bindSucai(){if(!$('sc_add')||$('sc_add')._tb)return;$('sc_add')._tb=1;
  $('sc_add').onclick=function(){SC_EDIT=scBlank();renderSucai();if($('scFormCard'))$('scFormCard').scrollIntoView({block:'nearest'})};
- if($('sc_q'))$('sc_q').addEventListener('input',function(){SC_Q=$('sc_q').value;renderSucai()});
- if($('sc_theme'))$('sc_theme').addEventListener('change',function(){SC_THEME=$('sc_theme').value;renderSucai()});
- if($('sc_kind'))$('sc_kind').addEventListener('change',function(){SC_KIND=$('sc_kind').value;renderSucai()});
+ if($('sc_q'))$('sc_q').addEventListener('input',function(){SC_Q=$('sc_q').value;if(typeof rememberListFilter==='function')rememberListFilter('sucai',{q:SC_Q});renderSucai()});
+ if($('sc_theme'))$('sc_theme').addEventListener('change',function(){SC_THEME=$('sc_theme').value;if(typeof rememberListFilter==='function')rememberListFilter('sucai',{theme:SC_THEME});renderSucai()});
+ if($('sc_kind'))$('sc_kind').addEventListener('change',function(){SC_KIND=$('sc_kind').value;if(typeof rememberListFilter==='function')rememberListFilter('sucai',{kind:SC_KIND});renderSucai()});
  if($('sc_q_go')&&!$('sc_q_go')._tb){$('sc_q_go')._tb=1;$('sc_q_go').onclick=function(){var it=scFromPoint({title:$('sc_q_title')&&$('sc_q_title').value,body:$('sc_q_body')&&$('sc_q_body').value,theme:$('sc_q_theme')&&$('sc_q_theme').value,kind:$('sc_q_kind')&&$('sc_q_kind').value,src:'时政要点'});if(it){if($('sc_q_title'))$('sc_q_title').value='';if($('sc_q_body'))$('sc_q_body').value=''}}}
  bindScFromButtons(document)}
 function scNormKind(k){if(k==='好词'||k==='word')return'word';if(k==='好句'||k==='sent'||k==='句')return'sent';if(k==='案例'||k==='case')return'case';return''}
@@ -1695,9 +1740,9 @@ function renderVocab(){if(!$('t-vocab'))return;try{ingestVocabFromErr()}catch(e)
  [].forEach.call(box.querySelectorAll('[data-vbe]'),function(b){b.onclick=function(){VB_EDIT=b.dataset.vbe;VB_ADD=false;renderVocab()}})}
 function bindVocab(){if(!$('vb_add')||$('vb_add')._tb)return;$('vb_add')._tb=1;
  $('vb_add').onclick=function(){VB_ADD=true;VB_EDIT=null;renderVocab();if($('vb_word'))$('vb_word').focus()};
- if($('vb_q'))$('vb_q').addEventListener('input',function(){VB_Q=$('vb_q').value;renderVocab()});
- [].forEach.call(document.querySelectorAll('#vb_filter button'),function(b){b.onclick=function(){VB_FILTER=b.dataset.vf;renderVocab()}});
- if($('vb_side'))$('vb_side').addEventListener('click',function(e){var b=e.target.closest('[data-vg]');if(!b)return;VB_GRP=b.dataset.vg;renderVocab()})}
+ if($('vb_q'))$('vb_q').addEventListener('input',function(){VB_Q=$('vb_q').value;if(typeof rememberListFilter==='function')rememberListFilter('vocab',{q:VB_Q});renderVocab()});
+ [].forEach.call(document.querySelectorAll('#vb_filter button'),function(b){b.onclick=function(){VB_FILTER=b.dataset.vf;if(typeof rememberListFilter==='function')rememberListFilter('vocab',{filter:VB_FILTER});renderVocab()}});
+ if($('vb_side'))$('vb_side').addEventListener('click',function(e){var b=e.target.closest('[data-vg]');if(!b)return;VB_GRP=b.dataset.vg;if(typeof rememberListFilter==='function')rememberListFilter('vocab',{grp:VB_GRP});renderVocab()})}
 
 function csSubOf(r){var s=((r&&r.type)||'')+' '+((r&&r.kd)||'')+' '+((r&&r.file)||'')+' '+((r&&r.sub)||r&&r.grp||'');if(/法律|宪法|民法|刑法|行政法|诉讼法|立法法|法治|判决|条例/.test(s))return'法律';if(/科技|科学|物理|化学|生物|航天|信息技术|计算机|医学|航天|天文/.test(s))return'科技';if(/历史|文化|人文|文学|艺术|哲学/.test(s))return'人文';if(/经济|财政|金融|货币/.test(s))return'经济';var t=String((r&&(r.type||r.kd))||'').split(/[·/／、]/)[0].trim();if(!t||/^（/.test(t)||t==='（未填考点）')return'其他';return t}
 function cardFrontOf(r){var kd=(r.kd&&r.kd!=='（未填考点）')?r.kd:'';if(r.qt&&r.qt.length<90&&/[？?]$/.test(String(r.qt).trim()))return String(r.qt).trim();if(kd){if(/[？?]$/.test(kd))return kd;return kd+'是什么？'}return(r.qt||'知识点').replace(/\s+/g,' ').slice(0,80)}
@@ -2155,7 +2200,13 @@ function bindOverview(){if($('ov_foldBtn')&&!$('ov_foldBtn')._tb){$('ov_foldBtn'
 
 
 // ---------- 总览 ----------
-function renderHome(){if(typeof renderOverview==='function')renderOverview();if(typeof applyOvFold==='function')applyOvFold();var lv=level();
+var HOME_CHARTS=false,CUR_TAB='home';
+function renderBackupBanner(){var bd=backupDays();var has=S.papers.length||EBM.some(function(m){return hasEb(m.k)})||(S.redo&&S.redo.length)||(typeof sucaiLiveCount==='function'&&sucaiLiveCount()>0);
+ if($('backupBanner'))$('backupBanner').innerHTML=has&&(bd==null||bd>=7)?'<div class="banner strong"><div><b>'+(bd==null?'你还没有备份过数据':'已经 '+bd+' 天没有备份了')+'</b><div>数据只存在这个浏览器里。点右边按钮下载备份文件，然后把它拖进 OneDrive 的「行测成长记」文件夹。</div></div><button class="btn" onclick="XG.exportNow()">立即导出备份</button></div>':(has?'<p class="mut" style="margin:-8px 0 14px">上次备份：'+(bd===0?'今天':bd+' 天前')+'</p>':'')}
+function scheduleHomeCharts(force){function draw(){HOME_CHARTS=true;try{renderHome()}catch(e){}try{renderWeek()}catch(e){}try{renderCal()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}}
+ if(force){draw();return}if(scheduleHomeCharts._p)return;scheduleHomeCharts._p=1;function later(fn){if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){setTimeout(fn,0)});else setTimeout(fn,0)}later(function(){scheduleHomeCharts._p=0;draw()})}
+function renderHome(){if(typeof renderOverview==='function')renderOverview();if(typeof applyOvFold==='function')applyOvFold();try{renderBackupBanner()}catch(e){}try{if(typeof renderBookCompare==='function')renderBookCompare()}catch(e){}
+ if(!HOME_CHARTS){if(typeof scheduleHomeCharts==='function')scheduleHomeCharts();return;}var lv=level();
  $('levelCard').innerHTML='<p class="sec-t">当前水平</p>'+(lv?'<div class="kpi">'+lv.avg+'<small>/ 100</small></div><div class="tier">'+esc(lv.tier)+'</div><p class="mut" style="margin-top:8px">'+levelNote(lv)+'</p>':'<div class="kpi" style="color:var(--mut);font-size:28px">暂无数据</div><p class="mut">登记并补全至少一套卷后显示。</p>')+
  '<div class="meta"><span class="mut">计算方式</span><b>最近 '+(lv?lv.n:0)+' 套校正后平均</b><span class="mut">已登记套卷</span><b>'+S.papers.length+' 套</b><span class="mut">待补全对题数</span><b>'+S.papers.filter(function(p){return!paperScore(p).complete}).length+' 套</b><span class="mut">已导入错题</span><b>'+EBM.reduce(function(a,m){return a+errRows(m.k,'all').length},0)+' 道</b></div>'+
  '<div class="row" style="margin-top:18px"><button class="btn sm" onclick="XG.go(\'papers\')">登记套卷</button><button class="btn sec sm" onclick="XG.go(\'errs\')">导入错题本</button></div>';
@@ -2174,10 +2225,7 @@ function renderHome(){if(typeof renderOverview==='function')renderOverview();if(
   h+=(m.eb&&x.de.mastEx?'<span class="mut">已掌握不计扣分</span><b class="mut">'+x.de.mastEx+' 道</b>':'')+'<span class="tot">最终分</span><b class="tot acc">'+x.score+'</b></div>';
   if(m.eb){h+='<h3>薄弱考点</h3>'+(x.de.top.length?x.de.top.map(function(t){var it=x.de.items.filter(function(y){return y.kd===t[0]})[0];return'<div class="bd" style="margin:3px 0"><span>'+esc(t[0])+'</span><span>'+t[1]+' 道'+(it?' <span class="badc">−'+it.d+'</span>':'')+'</span></div>'}).join(''):'<div class="mut">'+(hasEb(k)?'这些套卷里没有该模块错题':'还没导入该模块错题本')+'</div>')}
   return h+'</div>'}).join('');
- var lb=S.meta.lastBackup;var has=S.papers.length||EBM.some(function(m){return hasEb(m.k)});
- var bd=backupDays();var has=S.papers.length||EBM.some(function(m){return hasEb(m.k)})||(S.redo&&S.redo.length)||(typeof sucaiLiveCount==='function'&&sucaiLiveCount()>0);
- renderCause();if(typeof renderBookCompare==='function')renderBookCompare();
- $('backupBanner').innerHTML=has&&(bd==null||bd>=7)?'<div class="banner strong"><div><b>'+(bd==null?'你还没有备份过数据':'已经 '+bd+' 天没有备份了')+'</b><div>数据只存在这个浏览器里。点右边按钮下载备份文件，然后把它拖进 OneDrive 的「行测成长记」文件夹。</div></div><button class="btn" onclick="XG.exportNow()">立即导出备份</button></div>':(has?'<p class="mut" style="margin:-8px 0 14px">上次备份：'+(bd===0?'今天':bd+' 天前')+'</p>':'')}
+ renderCause();try{if(typeof renderBookCompare==='function')renderBookCompare()}catch(e){}try{renderBackupBanner()}catch(e){}}
 
 // ---------- 列表分页（每页 10 行；不足一页不显示。页码只留在内存里） ----------
 var listPage={qb:1,redo:1,papers:1};
@@ -2277,17 +2325,36 @@ function parseWorkbook(wb,fileName){var sh=null,hi=-1,aoa=null;var names=wb.Shee
  if(typeCol&&jg)kd=[typeCol,jg];else if(find(/具体题型/))kd=[find(/具体题型/)];else if(find(/具体考点|考点/))kd=[find(/具体考点/)||find(/考点/)];else if(find(/小题型|知识点|具体规律/))kd=[find(/小题型|知识点|具体规律/)];else if(find(/题型/))kd=[find(/题型/)];else if(jg)kd=[jg];else{var o=cols.filter(function(h){return h!==causeCol})[0];kd=o?[o]:[]}
  return{file:fileName,sheet:sh,cols:cols,rows:rows,kd:kd,causeCol:causeCol,typeCol:typeCol,hasSrc:srcJ>=0,hasNote:noteJ>=0,hasQt:qtJ>=0,importedAt:new Date().toLocaleString('zh-CN'),importedMs:Date.now(),filled:filled,nsrc:nsrc}}
 function kdOptions(f){var c=f.cols.filter(function(h){return h!==f.causeCol});var o=c.map(function(h){return[h]});for(var i=0;i<c.length;i++)for(var j=i+1;j<c.length;j++)o.push([c[i],c[j]]);return o}
-var curErrMod='yy',curFilter='paper';
-function importFiles(fileList){var files=[].slice.call(fileList).filter(function(f){return/\.(xlsx|xlsm|xls)$/i.test(f.name)&&!/^~\$/.test(f.name)});
- if(!files.length){toast('没有找到 Excel 文件');return Promise.resolve()}var msgs=[];$('e_msg').textContent='正在读取 '+files.length+' 个文件…';
- return Promise.all(files.map(function(f){return f.arrayBuffer().then(function(buf){try{var res=parseWorkbook(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);
-   if(res.error){msgs.push('✕ '+f.name+'：'+res.error);return}var old=S.errbooks[curErrMod][f.name];if(old&&old.kd&&old.kd.every(function(h){return res.cols.indexOf(h)>=0}))res.kd=old.kd;if(old&&old.grp)res.grp=old.grp;
-   S.errbooks[curErrMod][f.name]=res;msgs.push('✓ '+f.name+'：'+res.rows.length+' 道错题'+(old?'（已覆盖旧数据）':'')+(res.hasSrc?'':'；没有「来源」列，无法关联套卷'));try{if(curErrMod==='yy'&&typeof ingestVocabFromErr==='function')ingestVocabFromErr();if((curErrMod==='zz'||curErrMod==='cs')&&typeof ingestCardsFromErr==='function')ingestCardsFromErr()}catch(e){}}catch(e){msgs.push('✕ '+f.name+'：读取失败 '+e.message)}})})).then(function(){save('errbooks',true);$('e_msg').innerHTML=msgs.map(esc).join('<br>');if(!editing)renderPaperForm(null);renderAll()})}
+var curErrMod='yy',curFilter='paper',ERR_Q='';
+function classifyImportFiles(fileList){var all=[].slice.call(fileList||[]),files=[],skipped=[];
+ all.forEach(function(f){var name=(f&&f.name)?f.name:String(f||'');if(/^~\$/.test(name)){skipped.push({name:name,reason:'临时文件'});return}if(!/\.(xlsx|xlsm|xls)$/i.test(name)){skipped.push({name:name,reason:'不是 Excel'});return}files.push(f)});
+ return{files:files,skipped:skipped}}
+function importResultSummary(rows){var ok=[],skip=[],fail=[];
+ (rows||[]).forEach(function(r){if(!r)return;if(r.status==='ok')ok.push(r);else if(r.status==='skip')skip.push(r);else fail.push(r)});
+ var lines=['导入完成：成功 '+ok.length+' 本，跳过 '+skip.length+' 本，失败 '+fail.length+' 本。'];
+ if(fail.length)lines.push('失败文件：'+fail.map(function(x){return x.name+(x.detail?('（'+x.detail+'）'):'')}).join('、')+'。');
+ ok.forEach(function(x){lines.push('✓ '+x.name+'：'+(x.count!=null?x.count+' 道错题':'已导入')+(x.detail||''))});
+ skip.forEach(function(x){lines.push('○ '+x.name+'：已跳过'+(x.detail||x.reason?('（'+(x.detail||x.reason)+'）'):''))});
+ fail.forEach(function(x){lines.push('✕ '+x.name+'：'+(x.detail||'读取失败'))});
+ return{ok:ok.length,skipped:skip.length,failed:fail.length,failedNames:fail.map(function(x){return x.name}),lines:lines,text:lines.join('\n')}}
+function errSearchHay(r){if(!r)return'';return[r.kd,r.cause,r.src,r.qt,r.note,r.word,r.idiom,r.mean,r.mix,r.type,r.grp,r.file].join(' ')}
+function filterErrRows(rows,q){q=String(q||'').trim().toLowerCase();if(!q)return rows||[];return (rows||[]).filter(function(r){return errSearchHay(r).toLowerCase().indexOf(q)>=0})}
+function importFiles(fileList){var picked=classifyImportFiles(fileList),files=picked.files,rows=(picked.skipped||[]).map(function(s){return{name:s.name,status:'skip',detail:s.reason}});
+ if(!files.length&&!rows.length){toast('没有找到 Excel 文件');return Promise.resolve()}
+ function finish(){var sum=importResultSummary(rows);if($('e_msg'))$('e_msg').innerHTML=esc(sum.text).replace(/\n/g,'<br>');if(files.length){save('errbooks',true);if(!editing)renderPaperForm(null);renderAll()}toast(sum.lines[0]);return sum}
+ if(!files.length)return Promise.resolve(finish());
+ if($('e_msg'))$('e_msg').textContent='正在读取 0 / '+files.length+' 个文件…';
+ var i=0;function one(){if(i>=files.length)return finish();var f=files[i++];if($('e_msg'))$('e_msg').textContent='正在导入 第 '+i+' / '+files.length+' 个：'+f.name;
+  return f.arrayBuffer().then(function(buf){try{var res=parseWorkbook(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);
+   if(res.error){rows.push({name:f.name,status:'fail',detail:res.error});return}var old=S.errbooks[curErrMod][f.name];if(old&&old.kd&&old.kd.every(function(h){return res.cols.indexOf(h)>=0}))res.kd=old.kd;if(old&&old.grp)res.grp=old.grp;
+   S.errbooks[curErrMod][f.name]=res;rows.push({name:f.name,status:'ok',count:res.rows.length,detail:(old?'（已覆盖旧数据）':'')+(res.hasSrc?'':'；没有「来源」列，无法关联套卷')});
+   try{if(curErrMod==='yy'&&typeof ingestVocabFromErr==='function')ingestVocabFromErr();if((curErrMod==='zz'||curErrMod==='cs')&&typeof ingestCardsFromErr==='function')ingestCardsFromErr()}catch(e){}}catch(e){rows.push({name:f.name,status:'fail',detail:'读取失败 '+(e&&e.message||e)})}}).then(one)}
+ return Promise.resolve().then(one)}
 function grpSel(fn){var cur=grpOf(curErrMod,fn);var f=S.errbooks[curErrMod][fn];var opts=curErrMod==='yy'?['中心理解','非中心理解','选词填空','其他']:[];if(opts.indexOf(cur)<0)opts.unshift(cur);
  return'<select class="grpSel" data-fn="'+esc(fn)+'"><option value="__auto">自动（'+esc(autoGrp(curErrMod,fn))+'）</option>'+opts.map(function(o){return'<option value="'+esc(o)+'"'+(f.grp===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'<option value="__custom">自定义…</option></select>'}
 var curGrp='__all';
 function renderErrs(){$('errModBtns').innerHTML=EBM.map(function(m){return'<button class="'+(m.k===curErrMod?'on':'')+'" data-em="'+m.k+'">'+m.n+' · '+Object.keys(S.errbooks[m.k]).length+'</button>'}).join('');
- [].forEach.call(document.querySelectorAll('[data-em]'),function(b){b.onclick=function(){curErrMod=b.dataset.em;curGrp='__all';$('e_msg').textContent='';renderErrs()}});
+ [].forEach.call(document.querySelectorAll('[data-em]'),function(b){b.onclick=function(){curErrMod=b.dataset.em;curGrp='__all';if(typeof rememberListFilter==='function')rememberListFilter('errs',{mod:curErrMod,grp:curGrp});$('e_msg').textContent='';renderErrs()}});
  var fs=S.errbooks[curErrMod],names=Object.keys(fs);
  $('e_fileList').innerHTML=names.length?'<table><thead><tr><th>文件</th><th>错题</th><th>套卷 / 专项 / 无来源</th><th>分组</th><th>考点列</th><th>错因列</th><th>导入时间</th><th></th></tr></thead><tbody>'+names.map(function(fn){var f=fs[fn];var rs=f.rows||[];
   var cp=0,cz=0,cn=0,co=0;rs.forEach(function(r){var nm=normName(r.src);var c=classifyRow(nm,r.q,curErrMod);if(c==='paper')cp++;else if(c==='zx'){cz++;if(classify(nm)==='paper')co++}else cn++});
@@ -2300,8 +2367,11 @@ function renderErrs(){$('errModBtns').innerHTML=EBM.map(function(m){return'<butt
  var rows0=errRows(curErrMod,curFilter);var label={paper:'套卷',zx:'专项',all:'全部'}[curFilter];
  var grps=countBy(rows0,'grp');var gnames=[];names.forEach(function(fn){var g=grpOf(curErrMod,fn);if(gnames.indexOf(g)<0)gnames.push(g)});if(curGrp!=='__all'&&gnames.indexOf(curGrp)<0)curGrp='__all';
  $('e_grp').innerHTML=gnames.length>1?'<span class="mut">分组：</span><span class="seg">'+['__all'].concat(gnames).map(function(g){var c=g==='__all'?rows0.length:(grps.filter(function(x){return x[0]===g})[0]||[0,0])[1];return'<button data-g="'+esc(g)+'" class="'+(g===curGrp?'on':'')+'">'+(g==='__all'?'合并':esc(g))+' · '+c+'</button>'}).join('')+'</span>':'';
- [].forEach.call(document.querySelectorAll('[data-g]'),function(b){b.onclick=function(){curGrp=b.dataset.g;renderErrs()}});
+ [].forEach.call(document.querySelectorAll('[data-g]'),function(b){b.onclick=function(){curGrp=b.dataset.g;if(typeof rememberListFilter==='function')rememberListFilter('errs',{grp:curGrp});renderErrs()}});
  var rows=curGrp==='__all'?rows0:rows0.filter(function(r){return r.grp===curGrp});
+ if(typeof filterErrRows==='function')rows=filterErrRows(rows,ERR_Q);
+ if($('e_q')&&$('e_q')!==document.activeElement)$('e_q').value=ERR_Q||'';
+ if($('e_q')&&!$('e_q')._seek){$('e_q')._seek=1;$('e_q').addEventListener('input',function(){ERR_Q=$('e_q').value;if(typeof rememberListFilter==='function')rememberListFilter('errs',{q:ERR_Q});renderErrs()})}
  $('e_statTitle').textContent=modName(curErrMod)+(curGrp==='__all'?(gnames.length>1?' · 合并':''):' · '+curGrp)+' · 错题统计';
  var mN=rows.filter(function(r){return mastered(r.key)}).length;$('e_summary').innerHTML='范围：'+label+'，共 <b class="acc">'+rows.length+'</b> 道错题，其中已掌握 <b class="okc">'+mN+'</b> 道'+(curFilter==='paper'&&mN?(S.settings.exclM!==false?'（不计入错题扣分）':'（设置为仍计入扣分）'):'')+(curFilter==='zx'?'。专项错题不计入套卷和六维。':curFilter==='all'?'（含专项和无来源）':'')+(curGrp==='__all'&&gnames.length>1?'。合并视图里不同分组的考点名称各自独立。':'');
  $('e_kd').innerHTML=kdDetails(rows,countBy(rows,'kd').slice(0,20));renderPerf(curErrMod,curGrp,gnames.length>1);$('e_perfTitle').textContent='重做表现 · '+modName(curErrMod)+(curGrp==='__all'?(gnames.length>1?' · 合并':''):' · '+curGrp);$('e_cause').innerHTML=hbars(countBy(rows,'cause').slice(0,20));
@@ -2324,9 +2394,11 @@ function renderFormulaHelp(){var s=S.settings;$('formulaHelp').innerHTML=
  '<li>专项练习（如片段刷题、600题）的错题只在错题统计里显示，不影响分数。没有数据时显示「暂无数据」。</li>'}
 
 function importBackupData(d,needConfirm){if(!isBackupPack(d))throw new Error('不是行测成长记的备份文件');if(needConfirm!==false&&!confirm('导入会覆盖当前所有数据，确定吗？'))return false;var snap=typeof syncPack==='function'?JSON.parse(JSON.stringify(syncPack())):null;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);saveAll();if(typeof applyTheme==='function')applyTheme();if(typeof bumpSync==='function')bumpSync(true);renderAll();if(snap)offerUndo('已恢复备份',function(){importBackupData(snap,false)});else toast('导入成功');return true}
+function backupStamp(d,ver){d=d instanceof Date?d:new Date(d||Date.now());if(isNaN(d.getTime()))d=new Date();ver=ver==null?(typeof APP_VER!=='undefined'?APP_VER:0):ver;function p(n){return(n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'_v'+ver}
+function backupFileName(d,ver){return exportFileName('行测成长记备份','json',backupStamp(d,ver))}
 function doExport(){var data={app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite};
- var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=exportFileName('行测成长记备份','json',today());document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
- S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「'+exportFileName('行测成长记备份','json',today())+'」，请拖进 OneDrive')}function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
+ var name=backupFileName(new Date(),APP_VER);var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+ S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「'+name+'」，请拖进 OneDrive')}function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
   s.zx=$('s_zx').value.trim();s.alias=$('s_alias').value.trim();s.rangeCheck=$('s_range').checked;s.exclM=$('s_exclM').checked;if($('s_examDate'))s.examDate=/^\d{4}-\d{2}-\d{2}$/.test($('s_examDate').value||'')?$('s_examDate').value:'';if($('s_sprintOn'))s.sprintOff=!$('s_sprintOn').checked;if($('s_targetScore')){var tsv=num($('s_targetScore').value);s.targetScore=(tsv!=null&&tsv>=0)?Math.min(100,tsv):''}var tiers=[];[].forEach.call(document.querySelectorAll('[data-ti][data-f="0"]'),function(inp){var i=inp.dataset.ti;var nm=document.querySelector('[data-ti="'+i+'"][data-f="1"]').value.trim();var v=num(inp.value);if(nm&&v!=null)tiers.push([v,nm])});if(tiers.length)s.tiers=tiers;
   save('settings');renderAll();toast('设置已保存')};
  $('s_reset').onclick=function(){Object.assign(S.settings,clone(DEF_RULE));S.settings.tiers=clone(DEF_TIERS);save('settings');renderAll();toast('已恢复默认规则')};
@@ -3104,8 +3176,20 @@ function renderTips(){var el=$('s_tips');if(!el)return;var t=S.settings.tips||DE
  [].forEach.call(el.querySelectorAll('[data-tipdel]'),function(b){b.onclick=function(){var t2=clone(S.settings.tips||DEF_TIPS);t2.splice(+b.dataset.tipdel,1);S.settings.tips=t2;save('settings');renderTips();renderFocus()}})}
 
 // ---------- 总控 ----------
-function go(t){if(t==='papers'&&!editing)renderPaperForm(null);[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderAll();window.scrollTo(0,0)}
-function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderCal()}catch(e){}try{renderWeak()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof renderZhengzhi==='function')renderZhengzhi();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold();try{wireZhengzhiSucai()}catch(e){}try{bindRecapBox()}catch(e){}}
+function renderPane(t,force){t=t||CUR_TAB||'home';
+ if(t==='home'){if(force)HOME_CHARTS=true;renderHome();renderExam();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}if(!HOME_CHARTS){if(typeof scheduleHomeCharts==='function')scheduleHomeCharts()}else{try{renderWeek()}catch(e){}try{renderCal()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}}}
+ else if(t==='papers'){renderPapers();if(!editing)updForm()}
+ else if(t==='errs'){renderErrs();try{renderHandout()}catch(e){}}
+ else if(t==='redo')renderRedoTab();
+ else if(t==='vocab'){if(typeof renderVocab==='function')renderVocab()}
+ else if(t==='cards'){if(typeof renderCards==='function')renderCards()}
+ else if(t==='sucai'){if(typeof renderSucai==='function')renderSucai()}
+ else if(t==='recite'||t==='beisong'||t==='zz'){if(typeof renderRecite==='function')renderRecite();else if(typeof renderBeisong==='function')renderBeisong();else if(typeof renderZhengzhi==='function')renderZhengzhi();try{bindReciteSearch()}catch(e){}}
+ else if(t==='settings'){renderSettings();renderEnCfg();renderPetCfg();renderSync();renderTips()}
+ else if(t==='help'){try{renderFormulaHelp()}catch(e){}}
+ if(typeof applyTheme==='function')applyTheme();applyFold()}
+function go(t){if(!t)return;if(t==='papers'&&!editing)renderPaperForm(null);var prev=CUR_TAB;CUR_TAB=t;[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderPane(t,false);if(prev!==t)window.scrollTo(0,0)}
+function renderAll(){renderSync();try{renderFormulaHelp()}catch(e){}if(typeof applyTheme==='function')applyTheme();renderPane(CUR_TAB||'home',true);try{wireZhengzhiSucai()}catch(e){}try{bindRecapBox()}catch(e){}}
 
 function isHttp(){return location.protocol==='http:'||location.protocol==='https:'}
 var TIKU_REPO='25550S/xingce-demo';
@@ -3256,7 +3340,9 @@ function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
-function syncStHtml(){if(SYNC_ST.msg)return'<span class="'+(SYNC_ST.ok===false?'hint':SYNC_ST.ok?'okc':'mut')+'">'+esc(SYNC_ST.msg)+'</span>';
+function syncFailNext(msg){msg=String(msg||'');if(/网络暂不可用/.test(msg))return'请检查网络，连上后再点「立即同步」。数据还在这台设备上，不会丢。';if(/不是最新版|请刷新/.test(msg))return'请刷新页面后再保存或同步，以免旧数据覆盖新数据。';if(/钥匙无效|已过期|复制完整/.test(msg))return'请到「设置 → 同步」重新粘贴完整的同步钥匙，或重新生成一把。';if(/请先粘贴/.test(msg))return'打开「设置 → 同步」，粘贴钥匙后点「连接并开启自动同步」。';if(/权限不足|gist 权限/.test(msg))return'请重新生成同步钥匙，并确认勾选了 gist 权限。';if(/太频繁/.test(msg))return'请过几分钟再点「立即同步」。';return'请稍后点「立即同步」重试。数据已保存在本机。'}
+function syncFailHtml(msg){return'<div class="sync-fail"><b>同步没有成功</b><div>原因：'+esc(msg)+'</div><div>下一步：'+esc(syncFailNext(msg))+'</div></div>'}
+function syncStHtml(){if(SYNC_ST.msg)return SYNC_ST.ok===false?syncFailHtml(SYNC_ST.msg):'<span class="'+(SYNC_ST.ok?'okc':'mut')+'">'+esc(SYNC_ST.msg)+'</span>';
  if(getToken())return'<span class="mut">同步钥匙已保存在本机浏览器。打开页面或回到前台时会自动同步。</span>';
  return'<span class="mut">用你自己的 GitHub 私有空间同步电脑和手机。公开网页里不会出现你的错题本。</span>'}
 function syncBarHtml(){if(!getToken()&&!SYNC_ST.msg)return'<span class="mut">电脑和手机要自动同步时，到「设置」里粘贴同步钥匙并开启云端自动同步。</span> <button class="btn sec sm" data-go="settings">去开启同步</button>';
@@ -3807,21 +3893,28 @@ function zzRenderInner(){var dueN=zzTodayDueCount();
  if(ZZ_PANE==='shizheng'){box.innerHTML=zzShizhengHtml();zzBindBox(box);return}
  if(ZZ_VIEW==='recite'){box.innerHTML=zzPlayerHtml();zzBindPlayer(box);return}
  box.innerHTML=zzSectionHtml();zzBindBox(box)}
+var ZZ_Q='';
+function zzQuery(){var q=(typeof ZZ_Q==='string'&&ZZ_Q)?ZZ_Q:((typeof listFilterOf==='function'&&(listFilterOf('recite')||{}).q)||'');return String(q||'').trim()}
+function zzHit(){var q=zzQuery();if(!q)return true;q=q.toLowerCase();for(var i=0,a=arguments;i<a.length;i++){if(String(a[i]||'').toLowerCase().indexOf(q)>=0)return true}return false}
+function zzSecHits(book,sec){if(zzHit(sec&&sec.title,sec&&sec.month))return true;return ((sec&&sec.points)||[]).some(function(pt){var dp=typeof zzDisplayPoint==='function'?zzDisplayPoint(book,pt):pt;return zzHit(dp&&dp.title,dp&&dp.body,((dp&&dp.easies)||[]).join(' '))})}
 function zzRenderTree(){var side=$('zz_side');if(!side)return;var books=zzBooks(),h='',dueN=zzTodayDueCount();
  h+='<button type="button" class="'+(ZZ_PANE==='book'&&ZZ_VIEW==='due'?'on':'')+'" data-zz="due"><span>今日待背</span><b>'+dueN+'</b></button>';
  if(!books.length){side.innerHTML=h+'<p class="mut" style="margin-top:12px;font-size:12px">手册加载后会在这里列出章节</p>';zzBindTree(side);return}
- books.forEach(function(book){(book.parts||[]).forEach(function(part){h+='<div class="zz-part">'+esc(part.title||'')+'</div>';
+ books.forEach(function(book){(book.parts||[]).forEach(function(part){
+  var chHtml='';
   (part.chapters||[]).forEach(function(ch){var isSz=ch.kind==='shizheng'||/时政/.test(ch.title||'');
-   h+='<div class="zz-ch">'+esc(ch.title||'')+'</div>';
-   (ch.sections||[]).forEach(function(sec){var st=zzCountSec(book,sec),on=ZZ_SID===sec.id&&ZZ_PANE!=='errs'&&ZZ_PANE!=='shizheng';
-    h+='<button type="button" class="'+(on?'on':'')+'" data-zzs="'+esc(sec.id)+'"><span>'+esc(sec.title||'')+(sec.month?' <i class="mut">'+esc(sec.month)+'</i>':'')+'</span><b>'+st.mast+'/'+st.n+(st.due?' ·'+st.due:'')+'</b></button>'})})})});
+   var secHtml='';
+   (ch.sections||[]).forEach(function(sec){if(zzQuery()&&!zzSecHits(book,sec)&&!zzHit(ch.title,part.title))return;var st=zzCountSec(book,sec),on=ZZ_SID===sec.id&&ZZ_PANE!=='errs'&&ZZ_PANE!=='shizheng';
+    secHtml+='<button type="button" class="'+(on?'on':'')+'" data-zzs="'+esc(sec.id)+'"><span>'+esc(sec.title||'')+(sec.month?' <i class="mut">'+esc(sec.month)+'</i>':'')+'</span><b>'+st.mast+'/'+st.n+(st.due?' ·'+st.due:'')+'</b></button>'});
+   if(secHtml)chHtml+='<div class="zz-ch">'+esc(ch.title||'')+'</div>'+secHtml});
+  if(chHtml)h+='<div class="zz-part">'+esc(part.title||'')+'</div>'+chHtml})});
  side.innerHTML=h;zzBindTree(side)}
 function zzBindTree(side){if(side.querySelector('[data-zz="due"]'))side.querySelector('[data-zz="due"]').onclick=function(){var list=zzTodayDue();ZZ_PANE='book';ZZ_VIEW='due';if(list.length)zzStartQueue(list,'read');else{ZZ_VIEW='read';toast('今天没有到期要背的条目');renderZhengzhi()}};
  [].forEach.call(side.querySelectorAll('[data-zzs]'),function(b){b.onclick=function(){ZZ_PANE='book';ZZ_SID=b.dataset.zzs;ZZ_VIEW='read';ZZ_PID='';renderZhengzhi()}})}
 function zzSectionHtml(){var hit=zzFindSection(ZZ_SID);if(!hit){var first=null;zzBooks().forEach(function(book){(book.parts||[]).forEach(function(p){(p.chapters||[]).forEach(function(ch){if(!first&&ch.sections&&ch.sections[0])first={book:book,part:p,ch:ch,sec:ch.sections[0]}})})});
   if(!first)return'<div class="empty">手册还没有加载出来。可以点右上角「导入手册」。'+(!isHttp()?'从 OneDrive 打开本地文件时，请改用网页版以便缓存手册。':'')+'</div>';
   ZZ_SID=first.sec.id;hit=first}
- var book=hit.book,sec=hit.sec,st=zzCountSec(book,sec),pts=(sec.points||[]).map(function(pt){return{pt:pt,dp:zzDisplayPoint(book,pt)}});
+ var book=hit.book,sec=hit.sec,st=zzCountSec(book,sec),pts=(sec.points||[]).map(function(pt){return{pt:pt,dp:zzDisplayPoint(book,pt)}}).filter(function(x){return !zzQuery()||zzHit(x.dp.title,x.dp.body,((x.dp.easies)||[]).join(' '))});
  var h='<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><h3 style="margin:0 0 4px;font-size:16px">'+esc(sec.title)+'</h3><p class="mut" style="margin:0">'+esc((hit.part&&hit.part.title)||'')+' · '+esc((hit.ch&&hit.ch.title)||'')+' · 已掌握 '+st.mast+' / '+st.n+(st.due?' · 到期 '+st.due:'')+'</p></div><div class="row" style="gap:8px">';
  h+='<button type="button" class="btn" id="zz_startSec">开始背诵</button>';
  if((sec.examples||[]).length)h+='<button type="button" class="btn sec" id="zz_ex">例题 '+(sec.examples.length)+'</button>';
@@ -3855,7 +3948,7 @@ function zzPlayerHtml(){var x=ZZ_QUEUE[ZZ_QIX];if(!x)return'<div class="empty">�
  return h}
 function zzShizhengHtml(){var months=[],by={};zzBooks().forEach(function(book){(book.parts||[]).forEach(function(part){(part.chapters||[]).forEach(function(ch){if(!(ch.kind==='shizheng'||/时政/.test(ch.title||'')))return;
   (ch.sections||[]).forEach(function(sec){var mo=sec.month||'';if(!by[mo]){by[mo]=[];months.push({mo:mo,sec:sec,book:book,ch:ch})}by[mo].push({sec:sec,book:book,ch:ch})})})})});
- if(!months.length)return'<div class="empty">手册里还没有按月整理的时政。</div>';
+ if(!months.length)return'<div class="empty">手册里还没有按月整理的时政。</div>';if(zzQuery())months=months.filter(function(m){return zzSecHits(m.book,m.sec)});if(zzQuery()&&!months.length)return'<div class="empty">没有匹配「'+esc(zzQuery())+'」的时政。</div>';
  var h='<h3 style="margin:0 0 14px;font-size:16px">月份时政</h3>';
  months.forEach(function(m){var sec=m.sec,st=zzCountSec(m.book,sec);
   h+='<div class="zz-month"><div class="row" style="justify-content:space-between"><div><b>'+esc(sec.title)+'</b><div class="mut">已掌握 '+st.mast+' / '+st.n+'</div></div><button type="button" class="btn sec sm" data-zzs="'+esc(sec.id)+'">打开这一节</button></div>';
@@ -3889,7 +3982,7 @@ function zzBindPlayer(box){if($('zz_memo'))$('zz_memo').oninput=function(){ZZ_ME
  if($('zz_bad'))$('zz_bad').onclick=function(){zzMark(false)};
  if($('zz_card'))$('zz_card').onclick=function(){var x=ZZ_QUEUE[ZZ_QIX];if(x)zzToCard(x.book,x.pt)};
  if($('zz_back'))$('zz_back').onclick=function(){ZZ_VIEW='read';renderZhengzhi()}}
-function bindZhengzhi(){if(!$('t-zz')||$('t-zz')._zb)return;$('t-zz')._zb=1;
+function bindZhengzhi(){if(!$('t-zz')||$('t-zz')._zb)return;$('t-zz')._zb=1;try{if(typeof bindReciteSearch==='function')bindReciteSearch()}catch(e){}
  if($('zz_pane'))$('zz_pane').addEventListener('click',function(e){var b=e.target.closest('[data-zzp]');if(!b)return;ZZ_PANE=b.dataset.zzp;if(ZZ_PANE==='book')ZZ_VIEW='read';renderZhengzhi()});
  if($('zz_impBtn')&&$('zz_impFile')){$('zz_impBtn').onclick=function(){$('zz_impFile').click()};
   $('zz_impFile').onchange=function(){var f=$('zz_impFile').files&&$('zz_impFile').files[0];$('zz_impFile').value='';if(!f)return;var rd=new FileReader();rd.onload=function(){try{zzImportJson(JSON.parse(rd.result))}catch(e){toast('无法读取这个 JSON 文件')}};rd.readAsText(f)}}
@@ -3904,8 +3997,11 @@ document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer(
  $('e_pickFiles').onclick=function(){$('e_files').click()};$('e_pickDir').onclick=function(){$('e_dir').click()};
  $('e_files').onchange=function(){importFiles($('e_files').files).then(function(){$('e_files').value=''})};
  $('e_dir').onchange=function(){importFiles($('e_dir').files).then(function(){$('e_dir').value=''})};
- [].forEach.call(document.querySelectorAll('#e_filter button'),function(b){b.onclick=function(){curFilter=b.dataset.f;renderErrs()}});
- bindSettings();bindRedo();bindSync();bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();bindVocab();bindCards();bindOverview();renderAll();try{petBoot()}catch(e){}qbLoad().then(function(){return migrateGkQb()}).then(function(){renderAll();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll()});if(typeof XLSX==='undefined')console.error('XLSX missing');
+ [].forEach.call(document.querySelectorAll('#e_filter button'),function(b){b.onclick=function(){curFilter=b.dataset.f;if(typeof rememberListFilter==='function')rememberListFilter('errs',{filter:curFilter});renderErrs()}});
+ bindSettings();bindRedo();bindSync();bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();bindVocab();bindCards();bindOverview();try{bindReciteSearch()}catch(e){}
+ CUR_TAB='home';renderPane('home',false);try{petBoot()}catch(e){}
+ function afterPaint(fn){if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){setTimeout(fn,0)});else setTimeout(fn,0)}
+ afterPaint(function(){qbLoad().then(function(){return migrateGkQb()}).then(function(){if(CUR_TAB==='redo')renderRedoTab();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll()})});if(typeof XLSX==='undefined')console.error('XLSX missing');
 });
 })();
 </script>

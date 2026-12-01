@@ -198,7 +198,9 @@ test('exam, week and similar UI hooks are present in the page', function () {
   assert.match(html, /function renderWeek\(/);
   assert.match(html, /similarHtml\(it,\s*\{append:true\}\)/);
   assert.match(html, /similarResultHtml\(a\.items\)/);
-  assert.match(html, /renderExam\(\);renderWeek\(\)/);
+  assert.match(html, /function renderDay\(/);
+  assert.match(html, /renderExam\(\);renderDay\(\)/);
+  assert.match(html, /try\{renderWeek\(\)\}/);
   assert.match(html, /s\.examDate=/);
   assert.doesNotMatch(html, /模块限时训练/);
   assert.doesNotMatch(html, /备份提醒/);
