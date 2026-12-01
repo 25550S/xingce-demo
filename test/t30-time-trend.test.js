@@ -46,9 +46,9 @@ function sec(n, file, mod) {
   return {mod: mod || 'yy', file: file || '', t: n * 1000};
 }
 
-test('APP_VER matches app-ver.json and is at least 2026120111', function () {
+test('APP_VER matches app-ver.json and is at least 2026120112', function () {
   assert.equal(api.APP_VER, appVer.appVer);
-  assert.ok(api.APP_VER >= 2026120111);
+  assert.ok(api.APP_VER >= 2026120112);
   assert.match(html, new RegExp('var APP_VER=' + api.APP_VER + ';'));
 });
 
