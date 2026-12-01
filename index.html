@@ -357,6 +357,7 @@ button,a,.opt,nav button{touch-action:manipulation}
   </nav>
 </header>
 <main>
+<div id="verBanner" style="display:none"></div>
 <section class="tab on" id="t-home">
   <div class="row" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0;font-size:18px;font-weight:600">总览</h2><div class="row"><button class="btn sec" id="h_copy">复制摘要</button><button class="btn" id="h_pkg">发给助手</button></div></div>
   <div id="backupBanner"></div>
@@ -601,7 +602,7 @@ button,a,.opt,nav button{touch-action:manipulation}
 <li>数据保存在你自己 GitHub 账号下的私有空间（Private Gist）里，公开网页和仓库不会出现你的错题本。同步钥匙只存在这台设备的这个浏览器里，不会写进普通备份，也不会写进「发给助手」的文件。</li>
 <li>「断开同步」只是忘掉这台设备上保存的钥匙，不会删除本机数据，也不会删除云端备份。重新粘贴同一把钥匙即可继续同步。</li>
 <li>请同时保留「导出备份」。同步需要联网；用文件打开（file://）也可以，只要设备能访问 GitHub。</li>
-<li>如果同步后发现本机刚做的记录不见了，到「设置 → 云端自动同步」点「恢复同步前的数据」。这里会列出同步覆盖本机前自动保存的副本（最多 3 份），恢复后再和云端合并，两边的重做记录都会保留。</li></ul>
+<li>如果同步后发现本机刚做的记录不见了，到「设置 → 云端自动同步」点「恢复同步前的数据」。这里会列出同步覆盖本机前自动保存的副本（最多 3 份），恢复后再和云端合并，两边的重做记录都会保留。</li><li>如果页面提示「当前页面不是最新版」，请先刷新再保存，以免旧页面里的数据覆盖新数据。</li></ul>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -688,6 +689,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
+var APP_VER=2026120102;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1464,7 +1466,7 @@ function loadBuiltinTiku(){if(!isHttp())return Promise.resolve({ok:false,reason:
  return fetchFirst(tikuCandidates('tiku/qb.json?v='+QB_VER)).then(function(data){var dv=+(data&&data.v||1),fresh=dv>haveV;var u=unpackQb(data);applyBuiltinAns(u.ans,fresh);var jobs=[],n=0;u.papers.forEach(function(pp){if(QB[pp.name]&&!QB[pp.name].builtin)return;if(!fresh&&QB[pp.name]&&QB[pp.name].builtin&&QB[pp.name].count>=pp.count)return;n++;jobs.push(qbPut(pp.name,pp))});if(dv>=QB_VER||fresh){try{localStorage.setItem(P+'qb_builtin_v',String(Math.max(dv,haveV)))}catch(e){}}
   return Promise.all(jobs).then(function(){if(el)el.innerHTML='✓ 已自动加载内置题库：1 期 '+Object.keys(QB).length+' 套。以后的套卷仍可用下方按钮导入。';return{ok:true,n:n}})}).catch(function(e){if(el)el.textContent='内置题库暂时没加载成功，请用下方按钮导入题库 txt。';return{ok:false,err:String(e&&e.message||e)}})}
 // ---------- 云端自动同步（GitHub Private Gist；钥匙只存在本机浏览器） ----------
-var SYNC_TIMER=null,SYNC_ST={msg:'',ok:null,at:''},SYNC_INFLIGHT=null,SYNC_QUEUED=false,SYNC_LAST_AUTO=0,SYNC_FAST=false;
+var SYNC_TIMER=null,SYNC_ST={msg:'',ok:null,at:''},SYNC_INFLIGHT=null,SYNC_QUEUED=false,SYNC_LAST_AUTO=0,SYNC_FAST=false,SYNC_GEN=0,APP_STALE=false,APP_VER_OK=false,APP_REMOTE_VER=0,APP_VER_P=null,SYNC_TEST=null;
 var GH_FILE='xingce-growth-sync.json';
 var GH_DESC='行测成长记云端同步（私有数据，请勿公开）';
 var GH_API='https://api.github.com/gists';
@@ -1479,12 +1481,60 @@ function setDirty(v){lsSet(LS_DIRTY,v?'1':'0')}
 function setCloudAt(v){lsSet(LS_CLOUD,v||'')}
 function looksLikeToken(t){t=String(t||'').trim();return /^(ghp_|github_pat_|gho_|ghu_|ghs_)/.test(t)||t.length>=20}
 function localUpdatedAt(){return(S.meta&&(S.meta.updatedAt||S.meta.localAt))||''}
-function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);scheduleSync(fast)}
+function parseAppVer(x){if(x==null||x==='')return 0;if(typeof x==='number')return isFinite(x)&&x>0?x:0;if(typeof x==='string'){var n=parseInt(x.trim(),10);return isFinite(n)&&n>0?n:0}if(typeof x==='object')return parseAppVer(x.appVer!=null?x.appVer:x.v);return 0}
+function gateCloudWrite(localVer,fileVer,fileOk,cloudVer){localVer=parseAppVer(localVer);if(fileOk){fileVer=parseAppVer(fileVer);if(fileVer&&fileVer>localVer)return'stale';return'ok'}cloudVer=parseAppVer(cloudVer);if(cloudVer&&cloudVer>localVer)return'stale';return'ok'}
+function verUrls(){var bust='app-ver.json?t='+Date.now(),R=typeof TIKU_REPO!=='undefined'?TIKU_REPO:'25550S/xingce-demo',host=(typeof location!=='undefined'&&location.host)||'',list=[];
+ if(typeof isHttp==='function'&&isHttp()&&!/htmlpreview\.github\.io/i.test(host))list.push(bust);
+ list.push('https://25550s.github.io/xingce-demo/'+bust);
+ list.push('https://cdn.jsdelivr.net/gh/'+R+'@main/'+bust);
+ list.push('https://raw.githack.com/'+R+'/main/'+bust);
+ list.push('https://raw.githubusercontent.com/'+R+'/main/'+bust);
+ var seen={},out=[];list.forEach(function(u){if(!seen[u]){seen[u]=1;out.push(u)}});return out}
+function fetchAppVerFile(){if(SYNC_TEST&&SYNC_TEST.fetchAppVer)return SYNC_TEST.fetchAppVer();
+ var urls=verUrls(),ms=3500;
+ return new Promise(function(resolve,reject){var left=urls.length,failed=0,done=false;if(!left)return reject(new Error('ver'));
+  urls.forEach(function(u){var c=typeof AbortController!=='undefined'?new AbortController():null,t=c?setTimeout(function(){c.abort()},ms):null;
+   fetch(u,{signal:c?c.signal:undefined,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()}).then(function(data){if(done)return;if(!parseAppVer(data))throw new Error('bad-ver');done=true;resolve(data)}).catch(function(){failed++;if(!done&&failed>=left)reject(new Error('ver'))}).finally(function(){if(t)clearTimeout(t)})})})}
+function renderVerBanner(){var el=typeof $==='function'&&$('verBanner');if(!el)return;if(!APP_STALE){el.style.display='none';el.innerHTML='';return}
+ el.style.display='block';el.innerHTML='<div class="banner" role="status">当前页面不是最新版，请刷新后再保存，以免旧数据覆盖新数据。 <button type="button" class="btn sec sm" id="verReload">刷新</button></div>';
+ var b=$('verReload');if(b)b.onclick=function(){location.reload()}}
+function markAppStale(){APP_STALE=true;renderVerBanner()}
+function ensureAppVer(force){if(APP_STALE)return Promise.resolve();if(APP_VER_P&&!force)return APP_VER_P;
+ var p=fetchAppVerFile().then(function(data){APP_VER_OK=true;APP_REMOTE_VER=parseAppVer(data);if(gateCloudWrite(APP_VER,APP_REMOTE_VER,true,0)==='stale')markAppStale()}).catch(function(){APP_VER_OK=false;APP_REMOTE_VER=0});
+ APP_VER_P=p;return p}
+function canCloudWrite(cloudPack){if(APP_STALE)return Promise.resolve(false);return ensureAppVer(true).then(function(){if(gateCloudWrite(APP_VER,APP_REMOTE_VER,APP_VER_OK,cloudPack&&cloudPack.appVer)==='stale'){markAppStale();return false}return true})}
+function recId(x){return x?(x.id||((x.at||'')+'|'+(x.label||''))):''}
+function extraKeys(a,b){a=a&&typeof a==='object'&&!Array.isArray(a)?a:{};b=b&&typeof b==='object'&&!Array.isArray(b)?b:{};for(var k in a)if(Object.prototype.hasOwnProperty.call(a,k)&&!Object.prototype.hasOwnProperty.call(b,k))return true;return false}
+function dayHasExtra(local,cloud){var a=local||{},b=cloud||{};return Object.keys(a).some(function(k){var m=a[k]||{},n=b[k]||{};return Object.keys(m).some(function(id){return m[id]&&!m[id].del&&!n[id]})})}
+function localHasExtra(local,cloud){if(!local||!hasUserData(local))return false;if(!cloud)return true;
+ var cp={},i,fn; (cloud.papers||[]).forEach(function(p){if(p)cp[paperKey(p)]=1});
+ if((local.papers||[]).some(function(p){return p&&!cp[paperKey(p)]}))return true;
+ var cr={}; (cloud.redo||[]).forEach(function(x){var id=recId(x);if(id)cr[id]=1});
+ if((local.redo||[]).some(function(x){var id=recId(x);return id&&!cr[id]}))return true;
+ var leb=local.errbooks||local.errBooks||{},ceb=cloud.errbooks||cloud.errBooks||{};
+ var mods=Object.keys(leb);
+ for(i=0;i<mods.length;i++){var files=leb[mods[i]]||{},cfiles=ceb[mods[i]]||{},fns=Object.keys(files);
+  for(var j=0;j<fns.length;j++){fn=fns[j];var lf=files[fn],cf=cfiles[fn];if(!lf)continue;if(!cf)return true;if(((lf.rows||[]).length)>((cf.rows||[]).length))return true}}
+ if(extraKeys(local.marks&&local.marks.m,cloud.marks&&cloud.marks.m))return true;
+ if(extraKeys(local.mast,cloud.mast))return true;
+ if(extraKeys(local.qedit,cloud.qedit))return true;
+ if(extraKeys(local.mood,cloud.mood))return true;
+ if(dayHasExtra(local.day,cloud.day))return true;
+ return false}
+function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),cloudN=dataScore(pack),sameAt=!!(pack&&pack.updatedAt&&pack.updatedAt===((local&&local.updatedAt)||localUpdatedAt()));
+ if(!localAny&&cloudN>0)return'down';
+ if(cloudN===0&&localAny)return'up';
+ if(!localAny&&cloudN===0)return'empty';
+ if(!last&&localAny&&cloudN>0)return'merge';
+ if(!dirty){if(localHasExtra(local,pack))return'merge';if(last&&stamp&&stamp!==last&&pack&&!sameAt)return'down';return'same'}
+ var canPush=(last&&stamp===last)||(!last&&(!pack||(local.updatedAt||'')>=(pack.updatedAt||'')));
+ return canPush?'up':'merge'}
+function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast)}
 function scheduleSync(fast){if(!getToken())return;if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
-function syncPack(){return{app:'行测成长记',version:3,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
+function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
 function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});return n}
 function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;return false}
-function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
+function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
 function combineLocal(a,b){if(!hasUserData(a))return b||a;if(!hasUserData(b))return a||b;return mergePack(a,b)}
 function captureLocal(startPack){return combineLocal(combineLocal(startPack,syncPack()),lsUserPack())}
 function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
@@ -1501,7 +1551,7 @@ function renderSnapList(open){var el=$('s_snapList');if(!el)return;if(!open){if(
 function restoreSnap(i){var list=loadSnaps(),item=list[i];if(!item||!item.pack){toast('没有找到这份副本');return}
  if(!confirm('用这份同步前的数据恢复本机？\n'+snapSummary(item)+'\n恢复后会再和云端合并，两边的重做记录都会保留。'))return;
  applyPack(item.pack);S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}
- setDirty(true);setCloudAt('');renderAll();toast('已恢复同步前的数据，正在与云端合并…');setSyncSt(null,'正在同步…');syncNow({trigger:'restore'}).then(function(){renderAll();renderSnapList(true)})}
+ setDirty(true);SYNC_GEN++;setCloudAt('');renderAll();toast('已恢复同步前的数据，正在与云端合并…');setSyncSt(null,'正在同步…');syncNow({trigger:'restore'}).then(function(){renderAll();renderSnapList(true)})}
 function parseWhen(s){if(s==null||s==='')return 0;if(typeof s==='number'&&isFinite(s))return s;var t=Date.parse(s);if(!isNaN(t))return t;var m=String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2}))?)?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0).getTime():0}
 function fileAt(f){return f?(f.importedMs||parseWhen(f.importedAt)||0):0}
 function isoMax(a,b){return(!a||(b&&b>a))?b:a}
@@ -1523,7 +1573,7 @@ function mergeQedit(a,b){a=normQedit(a);b=normQedit(b);var o={},keys={};Object.k
 function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if(cloudPack)migrateGkPack(cloudPack);var lt=localPack&&localPack.updatedAt||'',ct=cloudPack&&cloudPack.updatedAt||'';
  var newer,older;if(ct&&(!lt||ct>lt)){newer=cloudPack;older=localPack}else{newer=localPack;older=cloudPack}
  newer=newer||{};older=older||{};
- return{app:'行测成长记',version:3,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),meta:mergeMeta(newer.meta,older.meta)}}
+ return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),meta:mergeMeta(newer.meta,older.meta)}}
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
@@ -1552,11 +1602,11 @@ function readGistPack(g){var f=gistFile(g);if(!f)return Promise.resolve({gist:g,
  if(f.truncated&&f.raw_url)return fetch(f.raw_url,{headers:ghHeaders(false),cache:'no-store'}).then(function(r){if(!r.ok)throw {status:r.status,j:null};return r.text()}).then(go);
  return Promise.resolve(go(f.content))}
 function searchGists(){function page(n,best){if(n>3)return Promise.resolve(best);return ghFetch(GH_API+'?per_page=100&page='+n).then(function(res){if(!res.ok)throw res;var arr=Array.isArray(res.j)?res.j:[];arr.forEach(function(g){if(gistFile(g)&&(!best||(g.updated_at||'')>(best.updated_at||'')))best=g});if(arr.length<100)return best;return page(n+1,best)})}return page(1,null)}
-function loadCloud(){var id=getGistId();
+function loadCloud(){if(SYNC_TEST&&SYNC_TEST.loadCloud)return SYNC_TEST.loadCloud();var id=getGistId();
  function afterList(g){if(!g)return{gist:null,pack:null,stamp:''};lsSet(LS_GIST,g.id);return ghFetch(GH_API+'/'+g.id).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return loadCloud()}if(!res.ok)throw res;return readGistPack(res.j)})}
  if(id)return ghFetch(GH_API+'/'+id).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return searchGists().then(afterList)}if(!res.ok)throw res;return readGistPack(res.j)});
  return searchGists().then(afterList)}
-function pushPack(pack,gist){var body={description:GH_DESC,files:{}};body.files[GH_FILE]={content:JSON.stringify(pack)};
+function pushPack(pack,gist){if(SYNC_TEST&&SYNC_TEST.pushPack)return SYNC_TEST.pushPack(pack,gist);var body={description:GH_DESC,files:{}};body.files[GH_FILE]={content:JSON.stringify(pack)};
  if(gist&&gist.id)return ghFetch(GH_API+'/'+gist.id,{method:'PATCH',body:body}).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return pushPack(pack,null)}if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j});
  body.public=false;return ghFetch(GH_API,{method:'POST',body:body}).then(function(res){if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j})}
 function okMsg(kind,stamp){var t=fmtSyncTime(stamp||new Date().toISOString());
@@ -1564,36 +1614,32 @@ function okMsg(kind,stamp){var t=fmtSyncTime(stamp||new Date().toISOString());
  if(kind==='down')return'已从云端同步'+(t?'（'+t+'）':'');
  if(kind==='merge')return'两边都有新改动，已合并并同步'+(t?'（'+t+'）':'');
  return'云端自动同步已开启'+(t?' · 上次同步 '+t:'')}
-function finishOk(kind,stamp,redraw){setDirty(false);setCloudAt(stamp||'');setSyncSt(true,okMsg(kind,stamp));if(redraw)renderAll();return{ok:true,kind:kind,stamp:stamp}}
+function finishOk(kind,stamp,redraw,gen){var pending=(kind==='up'||kind==='merge')&&gen!=null&&SYNC_GEN!==gen;if(pending)setDirty(true);else setDirty(false);setCloudAt(stamp||'');setSyncSt(true,okMsg(kind,stamp));if(redraw)renderAll();return{ok:true,kind:kind,stamp:stamp,pending:pending}}
 function syncNow(opts){opts=opts||{};if(!getToken())return Promise.resolve({ok:false,reason:'no-token'});
  if(SYNC_INFLIGHT){SYNC_QUEUED=true;return SYNC_INFLIGHT}
  var run=function(){var startPack=syncPack();
-  return loadCloud().then(function(cloud){var local=captureLocal(startPack),pack=cloud.pack,stamp=cloud.stamp||(pack&&pack.updatedAt)||'',last=getCloudAt(),dirty=isDirty(),localAny=hasUserData(local),localN=dataScore(local),cloudN=dataScore(pack),sameAt=!!(pack&&pack.updatedAt&&pack.updatedAt===((local&&local.updatedAt)||localUpdatedAt()));
+  return Promise.all([loadCloud(),ensureAppVer(true)]).then(function(res){var cloud=res[0],local=captureLocal(startPack),startGen=SYNC_GEN,pack=cloud.pack,stamp=cloud.stamp||(pack&&pack.updatedAt)||'',last=getCloudAt(),dirty=isDirty();
+   var allowWrite=gateCloudWrite(APP_VER,APP_REMOTE_VER,APP_VER_OK,pack&&pack.appVer)!=='stale';
+   if(!allowWrite)markAppStale();
    function deferPull(){SYNC_DEFER=true;setSyncSt(null,'正在做题，交卷或退出后再自动同步。');return{ok:true,kind:'deferred'}}
    function applyCloud(d,reason){if(sessionBlocksPull())return deferPull();var r=safeApplyPack(d,reason);if(r.deferred)return deferPull();return null}
-   function mergeAndPush(reason){if(sessionBlocksPull())return deferPull();var merged=mergePack(local,pack||{});var d=applyCloud(merged,reason);if(d)return d;setDirty(true);return pushPack(merged,cloud.gist).then(function(g){var st=merged.updatedAt||(g&&g.updated_at)||'';return finishOk('merge',st,true)}).catch(function(e){setDirty(true);throw e})}
-   // A: truly empty local, cloud has data
-   if(!localAny&&cloudN>0){var dA=applyCloud(pack,'pull');if(dA)return dA;return finishOk('down',stamp||pack.updatedAt,true)}
-   // B: empty cloud, local has data
-   if(cloudN===0&&localAny){setDirty(true);return pushPack(local,cloud.gist).then(function(g){var st=(local.updatedAt)||(g&&g.updated_at)||'';return finishOk('up',st,false)}).catch(function(e){setDirty(true);throw e})}
-   // both empty
-   if(!localAny&&cloudN===0){setDirty(false);if(stamp)setCloudAt(stamp);setSyncSt(true,'已开启云端自动同步，还没有需要同步的数据。');return{ok:true,kind:'empty'}}
-   // first connect: any local user data (redo / papers / errbooks / marks / mast) always merges and pushes
-   if(!last&&localAny&&cloudN>0)return mergeAndPush('merge');
-   // C: local not dirty — never blind-pull on a first connect (empty lastCloudAt)
-   if(!dirty){if(last&&stamp&&stamp!==last&&pack&&!sameAt){var dC=applyCloud(pack,'pull');if(dC)return dC;return finishOk('down',stamp||pack.updatedAt,true)}setSyncSt(true,okMsg('same',stamp||(local&&local.updatedAt)||localUpdatedAt()||last));if(stamp)setCloudAt(stamp);return{ok:true,kind:'same'}}
-   // D: dirty and cloud unchanged (or first push)
-   var canPush=(last&&stamp===last)||(!last&&(!pack||(local.updatedAt||'')>=(pack.updatedAt||'')));
-   if(canPush){return pushPack(local,cloud.gist).then(function(g){var st=local.updatedAt||(g&&g.updated_at)||'';return finishOk('up',st,false)}).catch(function(e){setDirty(true);throw e})}
-   // E: dirty and cloud changed since lastCloudAt
-   return mergeAndPush('merge')}).catch(function(e){var net=!(e&&e.status);var msg=classifyGhErr(e,net);setSyncSt(false,msg);return{ok:false,err:msg,status:e&&e.status}})};
+   function denyWrite(){setSyncSt(false,'当前页面不是最新版，已暂停上传。请刷新后再保存。');return{ok:false,reason:'stale'}}
+   function doPush(p,kind,redraw){if(!allowWrite)return denyWrite();return pushPack(p,cloud.gist).then(function(g){var st=p.updatedAt||(g&&g.updated_at)||'';return finishOk(kind,st,redraw,startGen)}).catch(function(e){setDirty(true);throw e})}
+   function mergeAndPush(reason){if(!allowWrite)return denyWrite();if(sessionBlocksPull())return deferPull();var merged=mergePack(local,pack||{});var d=applyCloud(merged,reason);if(d)return d;setDirty(true);return pushPack(merged,cloud.gist).then(function(g){var st=merged.updatedAt||(g&&g.updated_at)||'';return finishOk('merge',st,true,startGen)}).catch(function(e){setDirty(true);throw e})}
+   var plan=syncPlan(local,pack,stamp,last,dirty);
+   if(plan==='down'){var dA=applyCloud(pack,'pull');if(dA)return dA;return finishOk('down',stamp||(pack&&pack.updatedAt),true,startGen)}
+   if(plan==='up'){setDirty(true);return doPush(local,'up',false)}
+   if(plan==='empty'){setDirty(false);if(stamp)setCloudAt(stamp);setSyncSt(true,'已开启云端自动同步，还没有需要同步的数据。');return{ok:true,kind:'empty'}}
+   if(plan==='merge')return mergeAndPush('merge');
+   setSyncSt(true,okMsg('same',stamp||(local&&local.updatedAt)||localUpdatedAt()||last));if(stamp)setCloudAt(stamp);return{ok:true,kind:'same'}
+  }).catch(function(e){var net=!(e&&e.status);var msg=classifyGhErr(e,net);setSyncSt(false,msg);return{ok:false,err:msg,status:e&&e.status}})};
  SYNC_INFLIGHT=Promise.resolve().then(run).then(function(r){SYNC_INFLIGHT=null;if(SYNC_QUEUED){SYNC_QUEUED=false;return syncNow({trigger:'queued'}).then(function(){return r})}return r},function(e){SYNC_INFLIGHT=null;throw e});
  return SYNC_INFLIGHT}
 function maybeAuto(trigger){if(!getToken())return;var now=Date.now();
  if(trigger==='resume'&&now-SYNC_LAST_AUTO<15000)return;
  if(trigger==='online'&&!isDirty()&&now-SYNC_LAST_AUTO<15000)return;
  SYNC_LAST_AUTO=now;syncNow({trigger:trigger})}
-function bootSync(){renderSync();if(!getToken())return Promise.resolve();setSyncSt(null,'正在同步…');SYNC_LAST_AUTO=Date.now();return syncNow({trigger:'boot'}).then(function(){renderAll()})}
+function bootSync(){renderSync();ensureAppVer();if(!getToken())return Promise.resolve();setSyncSt(null,'正在同步…');SYNC_LAST_AUTO=Date.now();return syncNow({trigger:'boot'}).then(function(){renderAll()})}
 function bindSync(){if(!$('s_syncGo'))return;
  $('s_syncGo').onclick=function(){var inp=$('s_syncTok'),tok=((inp&&inp.value)||'').trim();
   if(tok){if(!looksLikeToken(tok)){setSyncSt(false,'请粘贴完整的同步钥匙（通常以 ghp_ 或 github_pat_ 开头）。');return}lsSet(LS_TOK,tok);if(inp)inp.value=''}
@@ -2000,7 +2046,7 @@ function bindPetCfg(){if(!$('pet_call'))return;var c=function(){return petC()};
  ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,petUnlock,{capture:true,passive:true})})}
 var _rDue=renderDue,_rFoc=renderFocus;renderDue=function(){_rDue();applyFold()};renderFocus=function(){_rFoc();applyFold()};
 window.XG={go:go,_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb};
-document.addEventListener('DOMContentLoaded',function(){init();
+document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}
  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
  renderPaperForm(null);$('p_save').onclick=savePaper;$('p_cancel').onclick=function(){editing=null;renderPaperForm(null)};
  $('p_filepick').onchange=function(){var f=$('p_filepick').files[0];if(f)$('p_file').value=f.name};
