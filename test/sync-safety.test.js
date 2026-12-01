@@ -134,7 +134,7 @@ function makeWorld(opts) {
     extractFn('sessionBlocksPull'), extractFn('loadSnaps'), extractFn('savePresyncSnap'),
     extractFn('safeApplyPack'),
     extractFn('parseWhen'), extractFn('fileAt'), extractFn('isoMax'), extractFn('unionMap'),
-    extractFn('mergeAns'), extractFn('paperKey'), extractFn('mergePapers'), extractFn('mergeRedo'),
+    extractFn('mergeAns'), extractFn('paperKey'), extractFn('mergePapers'), extractFn('normOnotes'), extractFn('mergeOnotes'), extractFn('mergeRedo'),
     extractFn('mergeMarks'), extractFn('mergeErrbooks'), extractFn('mergeMeta'), extractFn('mergeQedit'),
     extractFn('normSucai'), extractFn('mergeSucai'), extractFn('sucaiHasExtra'), extractFn('sucaiItems'), extractFn('sucaiLiveCount'),
     extractFn('vocabNorm'), extractFn('normVocabItem'), extractFn('normVocab'), extractFn('vocabItems'), extractFn('vocabLiveCount'), extractFn('mergeVocab'), extractFn('vocabHasExtra'),

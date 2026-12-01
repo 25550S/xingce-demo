@@ -43,6 +43,8 @@ const api = new Function(
   extractFn('mastered') +
   extractFn('remDue') +
   extractFn('mergeRedo') +
+  extractFn('normOnotes') +
+  extractFn('mergeOnotes') +
   extractFn('parseWhen') +
   extractFn('kdClean') +
   extractFn('kdAccAttempts') +
