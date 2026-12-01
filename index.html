@@ -409,6 +409,62 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   .ho-q .ho-ans{background:#f2f2f2}
   a{color:#000;text-decoration:none}
 }
+
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.ov-stat{padding:18px 20px}
+.ov-stat .sec-t{font-size:12px;letter-spacing:1px;color:var(--mut);margin:0 0 6px}
+.ov-stat .num{font-size:28px;font-weight:600;color:var(--acc);letter-spacing:-.5px;line-height:1.15}
+.ov-stat .num small{font-size:13px;color:var(--mut);font-weight:400;margin-left:4px}
+.ov-main{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.ov-right{display:flex;flex-direction:column;gap:20px}
+.ov-task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.ov-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex-shrink:0}
+.ov-task>div{flex:1;min-width:0}
+.ov-task .btn{width:auto;flex:none}
+.ov-task:last-of-type{border-bottom:none}
+.ov-task .name{font-weight:600;font-size:14px}
+.ov-task .sub{color:var(--mut);font-size:12px;margin-top:2px}
+.ov-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.ov-item:last-child{border-bottom:none;padding-bottom:0}
+.chip-due{display:inline-block;font-size:11px;padding:0 6px;line-height:18px;border-radius:3px;background:var(--warm-bg,#fbf6ec);border:1px solid var(--warm-bd,#e7d9bf);color:var(--warm-txt,#8a6320)}
+.ov-fold{margin-top:20px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:13px}
+#ovLower.hide{display:none}
+.vb-wrap,.fc-wrap{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.vb-side,.fc-side{padding:16px 14px}
+.vb-side button,.fc-side button{display:flex;justify-content:space-between;width:100%;background:none;border:none;border-radius:6px;padding:8px 10px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--txt);text-align:left}
+.vb-side button.on,.fc-side button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.vb-mix{background:var(--acc2);border-radius:10px;padding:0;margin-bottom:18px;border:1px solid var(--line)}
+.vb-mixhd{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 0}
+.vb-mixrow{display:grid;grid-template-columns:1fr 1fr}
+.vb-mix .col{padding:16px 18px 18px}
+.vb-mix .col + .col{border-left:1px solid var(--line)}
+.vb-word{font-size:20px;font-weight:600;color:var(--acc);margin-bottom:8px}
+.vb-sense{font-size:13.5px;line-height:1.7}
+.vb-item{padding:14px 0;border-bottom:1px solid var(--line2)}
+.vb-item:last-child{border-bottom:none}
+.vb-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.vb-form{padding:8px 0}
+.fc-prog{margin:0 0 14px}
+.fc-bar{height:6px;background:var(--line2);border-radius:4px;margin-top:6px;overflow:hidden}
+.fc-bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.fc-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fc-face{border:1px solid var(--line);border-radius:12px;padding:28px 24px;min-height:220px;cursor:pointer;background:var(--card)}
+.fc-face.back{background:var(--acc2)}
+.fc-q{font-size:20px;font-weight:600;text-align:center;margin-top:24px;line-height:1.6}
+.fc-acts{justify-content:flex-end;margin-top:16px;gap:8px}
+@media(max-width:720px){
+  .ov-stats{grid-template-columns:1fr 1fr}
+  .ov-main,.vb-wrap,.fc-wrap,.vb-mixrow,.fc-pair{grid-template-columns:1fr}
+  .vb-mix .col + .col{border-left:none;border-top:1px solid var(--line)}
+  header{flex-wrap:wrap;height:auto;padding:0 16px}
+  nav{flex-wrap:wrap;height:auto}
+  nav button{height:44px;padding:0 10px}
+}
+html[data-theme="dark"] .vb-mix,html[data-theme="dark"] .fc-face.back{background:var(--acc2);border-color:var(--line);color:var(--txt)}
+html[data-theme="dark"] .chip-due{background:var(--warm-bg);border-color:var(--warm-bd);color:var(--warm-txt)}
+html[data-theme="dark"] .fc-face{background:var(--card);border-color:var(--line);color:var(--txt)}
+html[data-theme="dark"] .vb-side button,html[data-theme="dark"] .fc-side button{color:var(--txt)}
+
 </style><script data-theme-boot>(function(){try{var P="xingce_rpg_",raw=localStorage.getItem(P+"settings"),s=raw?JSON.parse(raw):{},mode=s&&s.theme||"auto";function hm(t){var p=String(t||"").split(":");return(+p[0]||0)*60+(+p[1]||0)}function night(){var a=hm(s.themeFrom||"19:00"),b=hm(s.themeTo||"07:00"),n=new Date(),c=n.getHours()*60+n.getMinutes();if(a===b)return false;return a<b?(c>=a&&c<b):(c>=a||c<b)}var dark=mode==="dark"||(mode==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)||(mode!=="light"&&mode!=="system"&&night());if(dark)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme")}catch(e){}})();</script></head><body>
 <header>
   <h1>行测<span>成长记</span></h1>
@@ -417,6 +473,8 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
     <button data-t="papers">套卷</button>
     <button data-t="errs">错题统计</button>
     <button data-t="redo">错题重做</button>
+    <button data-t="vocab">积累</button>
+    <button data-t="cards">速记</button>
     <button data-t="sucai">申论素材</button>
     <button data-t="settings">设置</button>
     <button data-t="help">使用说明</button>
@@ -430,6 +488,9 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   <div id="backupBanner"></div>
   <div class="mut" id="syncBar" style="margin:8px 0 16px"></div>
   <div id="offlineBar"></div>
+  <div id="ovDash"></div>
+  <div class="card ov-fold" id="ovFoldBar"><span>当日任务时间轴、六维能力、总分走势和考前倒计时仍在本页下方。打开后不用先滚动就能看到今天最要紧的信息。</span><button type="button" class="btn sec sm" id="ov_foldBtn">收起下方图表</button></div>
+  <div id="ovLower">
   <div class="card fcard" data-fk="exam" id="examCard" style="margin-bottom:20px"></div>
   <div class="card fcard" data-fk="day" id="dtCard">
     <div class="row dt-head" id="dtHead"></div>
@@ -471,6 +532,7 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   <div class="card fcard" data-fk="trend" style="margin-top:20px"><h2>总分走势</h2><div id="trend"></div></div>
   <div class="card fcard" data-fk="prog" style="margin-top:20px"><h2>进步曲线 <span class="mut" style="font-weight:400">（每套卷登记时的六维分数）</span></h2><div id="progress"></div></div>
   <div class="fcard fwrap" data-fk="bd" style="margin-top:20px"><p class="sec-t">分项明细</p><div class="grid g3" id="breakdown"></div></div>
+  </div>
 </section>
 
 <section class="tab" id="t-papers">
@@ -503,7 +565,7 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   <div class="card">
     <h2>错题本导入</h2>
     <div class="seg" id="errModBtns"></div>
-    <p class="mut" style="margin-top:12px">先选模块，再选择 Excel 文件（可多选）或整个文件夹（如 OneDrive 的 1/言语）。程序读取「错题记录」工作表，识别 日期、来源、考点、错因、复盘笔记 列，以及选词填空的「词语」「成语」「释义」「易混词」（没有这些列也不影响导入）。同名文件再次导入会覆盖旧数据。</p>
+    <p class="mut" style="margin-top:12px">先选模块，再选择 Excel 文件（可多选）或整个文件夹（如 OneDrive 的 1/言语）。程序读取「错题记录」工作表，识别 日期、来源、考点、错因、复盘笔记 列，以及选词填空的「词语」「成语」「释义」「易混词」（没有这些列也不影响导入）。同名文件再次导入会覆盖旧数据，但你在积累本、速记卡里改过的释义不会被覆盖。</p>
     <div class="row">
       <input type="file" id="e_files" accept=".xlsx,.xls,.xlsm" multiple style="display:none">
       <input type="file" id="e_dir" webkitdirectory multiple style="display:none">
@@ -553,6 +615,32 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
   <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">已标记的错题</h2><div class="seg" id="r_markFilter"></div></div>
     <div id="r_marked"></div>
     <div class="row" style="margin-top:12px"><span id="r_markCount" class="mut"></span><button type="button" class="btn" id="r_goMark">按当前筛选组卷</button></div></div>
+</section>
+
+
+<section class="tab" id="t-vocab">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;font-size:18px;font-weight:600">言语积累本</h2></div>
+  <p class="mut" style="margin:0 0 16px">词语和成语来自选词填空错题本的「词语」「成语」列，也可以自己新增。释义、例句、易混词都可以直接改，你改过的不会被再次导入覆盖。</p>
+  <div class="vb-wrap">
+    <div class="card vb-side" id="vb_side"></div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap;margin-bottom:14px">
+        <input id="vb_q" placeholder="搜索词语、释义或来源" style="flex:1;min-width:180px">
+        <span class="seg" id="vb_filter"><button type="button" data-vf="all" class="on">全部</button><button type="button" data-vf="todo">待复习</button><button type="button" data-vf="done">已掌握</button></span>
+        <button type="button" class="btn" id="vb_add">新增词语</button>
+      </div>
+      <div id="vb_box"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-cards">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;font-size:18px;font-weight:600">常识速记卡</h2></div>
+  <p class="mut" style="margin:0 0 16px">卡片从政治理论和常识判断错题里的知识点（具体考点 + 复盘笔记 / 正确选项）自动生成，也可以自己补一条。点卡片翻转，再用「不熟 / 有印象 / 已掌握」安排下次复习。</p>
+  <div class="fc-wrap">
+    <div class="card fc-side" id="fc_side"></div>
+    <div class="card" id="fc_box"></div>
+  </div>
 </section>
 
 <section class="tab" id="t-sucai">
@@ -727,7 +815,7 @@ html[data-theme="dark"] .sw span{background:#3a3e45}
 <li>「断开同步」只是忘掉这台设备上保存的钥匙，不会删除本机数据，也不会删除云端备份。重新粘贴同一把钥匙即可继续同步。</li>
 <li>请同时保留「导出备份」。同步需要联网；用文件打开（file://）也可以，只要设备能访问 GitHub。</li>
 <li>如果同步后发现本机刚做的记录不见了，到「设置 → 云端自动同步」点「恢复同步前的数据」。这里会列出同步覆盖本机前自动保存的副本（最多 3 份），恢复后再和云端合并，两边的重做记录都会保留。</li><li>如果页面提示「当前页面不是最新版」，请先刷新再保存，以免旧页面里的数据覆盖新数据。</li></ul>
-<h3>11. 导出错题讲义</h3><ul><li>打开「错题统计」最下方的「导出错题讲义」，选模块或考点，点「预览并打印」。讲义包含题目、原题图、正确选项和复盘笔记，可用浏览器的打印功能存成 PDF 或直接打印。</li></ul><h3>12. 薄弱考点</h3><ul><li>总览的「薄弱考点」按错题次数加权，越近的错题权重越高（大约 21 天减半），已掌握的题不计入。点「开始练习」立即组卷，点「加入今日任务」会放到当日任务的待放置区。错题组卷任务会优先抽这些考点。</li></ul><h3>13. 做题用时</h3><ul><li>重做时每题和整场用时会自动记下，可在「错题重做」的记录和「重做表现」里查看。登记套卷时可填整套或各模块用时（分钟）。总览的「用时走势」可以看出是变快了还是还慢。</li></ul><h3>14. 离线使用</h3><ul><li>用网页版（https）打开过一次后，题库和图包会留在这台设备上，没网时也可以重做和看图。同步会在联网后自动补上。从文件打开（file://）不使用离线缓存。</li></ul>
+<h3>11. 导出错题讲义</h3><ul><li>打开「错题统计」最下方的「导出错题讲义」，选模块或考点，点「预览并打印」。讲义包含题目、原题图、正确选项和复盘笔记，可用浏览器的打印功能存成 PDF 或直接打印。</li></ul><h3>12. 薄弱考点</h3><ul><li>总览的「薄弱考点」按错题次数加权，越近的错题权重越高（大约 21 天减半），已掌握的题不计入。点「开始练习」立即组卷，点「加入今日任务」会放到当日任务的待放置区。错题组卷任务会优先抽这些考点。</li></ul><h3>13. 做题用时</h3><ul><li>重做时每题和整场用时会自动记下，可在「错题重做」的记录和「重做表现」里查看。登记套卷时可填整套或各模块用时（分钟）。总览的「用时走势」可以看出是变快了还是还慢。</li></ul><h3>14. 离线使用</h3><ul><li>用网页版（https）打开过一次后，题库和图包会留在这台设备上，没网时也可以重做和看图。同步会在联网后自动补上。从文件打开（file://）不使用离线缓存。</li></ul><h3>15. 总览一屏</h3><ul><li>打开总览先看到距考试、当前水平、今日待办和到期重做四个数字，以及今天该做什么、到期重做和薄弱考点。当日任务时间轴、六维图、走势和考前倒计时在下方，可以点「收起下方图表」先藏起来。</li></ul><h3>16. 言语积累本</h3><ul><li>打开「积累」。导入选词填空错题本时，填写了「词语」「成语」「释义」「易混词」的会自动收入。也可以点「新增词语」。释义、例句、易混词和掌握状态都可以直接改，和补全题一样，改完就保存在 app 里并同步。你改过的字段，再次导入同一份错题本不会覆盖。</li></ul><h3>17. 常识速记卡</h3><ul><li>打开「速记」。政治理论和常识判断错题里的考点会自动做成卡片，正面是问题，背面是复盘笔记或正确选项。点卡片翻转，再选不熟（明天再看）、有印象（3 天后再看）或已掌握。也可以自己新增或编辑卡片，编辑过的正面和背面不会被再次导入覆盖。</li></ul>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -848,7 +936,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120109;
+var APP_VER=2026120110;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -865,7 +953,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(k,d){try{var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}catch(e){return d}}
 var QUIET=false;
 function save(k,fast){localStorage.setItem(P+k,JSON.stringify(S[k]));if(!QUIET&&k!=='meta'&&typeof bumpSync==='function')bumpSync(!!fast)}
-function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai'].forEach(save)}
+function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'].forEach(save)}
 function normMarks(m){m=m&&typeof m==='object'?m:{};return{tags:ensureTags(m.tags),m:m.m&&typeof m.m==='object'?m.m:{}}}
 function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DEF_RULE);['recentN','threshold','perError','maxDeduct','zx','alias','rangeCheck','exclM'].forEach(function(k){if(o[k]!=null&&o[k]!=='')s[k]=o[k]});
  if(o.maxDeduct===15&&!o.v2)s.maxDeduct=10;
@@ -874,7 +962,7 @@ function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DE
 function normPapers(ps){if(!Array.isArray(ps))return[];return ps.filter(function(p){return p&&typeof p==='object'}).map(function(p){var av=num(p.avg);var q={id:p.id||uid(),name:String(p.name||'未命名'),date:p.date||'',note:p.note||'',file:p.file||'',avg:av,tm:p.tm!=null&&p.tm!==''&&isFinite(+p.tm)?+p.tm:null,mods:{}};
  MODS.forEach(function(m){var v=p.mods&&p.mods[m.k],tm;if(v){tm=v.tm!=null&&v.tm!==''&&isFinite(+v.tm)?+v.tm:null;q.mods[m.k]={t:+v.t||0,s:v.s!=null?+v.s:DEF_LAYOUT[m.k].s,man:v.man!=null?+v.man:(v.c!=null?+v.c:null),tm:tm}}else if(!p.mods||!Object.keys(p.mods).some(function(k){return p.mods[k]&&p.mods[k].c!=null})){q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}}else q.mods[m.k]={t:0,s:DEF_LAYOUT[m.k].s,man:null,tm:null}});return q})}
 function normEb(e){var o={};EBM.forEach(function(m){o[m.k]=(e&&e[m.k]&&typeof e[m.k]==='object')?e[m.k]:{}});return o}
-function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
+function init(){QUIET=true;S.settings=normSettings(load('settings',{}));S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
 function normObj(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
 function normQedit(m){var o={},k;m=m&&typeof m==='object'&&!Array.isArray(m)?m:{};for(k in m){if(!Object.prototype.hasOwnProperty.call(m,k))continue;var v=m[k];if(!v||typeof v!=='object')continue;var opts=Array.isArray(v.o)?v.o.slice(0,4):['','','',''];while(opts.length<4)opts.push('');o[k]={s:v.s!=null?String(v.s):'',o:opts.map(function(x){return x==null?'':String(x)}),at:v.at||''}}return o}
 function $(id){return document.getElementById(id)}
@@ -925,6 +1013,7 @@ function errRows(mk,filter){var out=[];var files=S.errbooks[mk]||{};Object.keys(
  f.rows.forEach(function(r,ri){var src=normName(r.src);var cls=classifyRow(src,r.q,mk);if(filter&&filter!=='all'&&cls!==filter)return;
   var kd=kdIdx.map(function(i){return r.v[i]}).filter(Boolean).join(' · ');
   var g=grpOf(mk,fn);out.push({key:(src&&r.q!=null&&cls!=='none')?src+'#'+r.q+'#'+mk:mk+'|'+fn+'|'+ri,oor:cls==='zx'&&classify(src)==='paper',mod:mk,file:fn,sub:g,grp:g,qt:r.qt||'',ans:r.ans||'',mine:r.mine||'',d:r.d,src:src||'',q:r.q,note:r.note||'',word:r.word||'',idiom:r.idiom||'',mean:r.mean||'',mix:r.mix||'',cls:cls,kd:kd||'（未填考点）',cause:cIdx>=0?(r.v[cIdx]||'（未填错因）'):'（无错因列）',type:tIdx>=0?r.v[tIdx]:''})})});return out}
+function parseVocab(hdr,row){hdr=hdr||[];row=row||[];var wordJ=hdr.findIndex(function(h){return /^(词语|词汇)(\/成语)?$/.test(h)||h==="词语或成语"});var idiomJ=hdr.findIndex(function(h){return /^成语$/.test(h)});var meanJ=hdr.findIndex(function(h){return /^释义$/.test(h)});var mixJ=hdr.findIndex(function(h){return /易混/.test(h)});return{word:wordJ>=0?cellStr(row[wordJ],80):"",idiom:idiomJ>=0?cellStr(row[idiomJ],80):"",mean:meanJ>=0?cellStr(row[meanJ],300):"",mix:mixJ>=0?cellStr(row[mixJ],200):""}}
 function vocabHtml(it){if(!it)return'';var parts=[];if(it.word)parts.push('<span class="tag">词语</span> '+esc(it.word));if(it.idiom)parts.push('<span class="tag">成语</span> '+esc(it.idiom));if(it.mean)parts.push('释义：'+esc(it.mean));if(it.mix)parts.push('易混词：'+esc(it.mix));return parts.length?'<div class="mut vocab" style="margin-top:4px">'+parts.join(' · ')+'</div>':''}
 function vocabList(mk){mk=mk||'yy';var out=[],seen={};errRows(mk,'all').forEach(function(r){function push(w,kind){String(w||'').split(/[、，,;；]+/).forEach(function(s){s=s.trim();if(!s)return;var k=kind+'\u0001'+s;if(seen[k])return;seen[k]=1;out.push({word:s,kind:kind,mean:r.mean||'',mix:r.mix||'',src:r.src,q:r.q,d:r.d,kd:r.kd,cause:r.cause,note:r.note,file:r.file,key:r.key})}) }if(r.idiom)push(r.idiom,'成语');if(r.word)push(r.word,'词语')});return out}
 function allPaperRows(){var o=[];EBM.forEach(function(m){o=o.concat(errRows(m.k,'paper'))});return o}
@@ -1144,8 +1233,163 @@ function bindSucai(){if(!$('sc_add')||$('sc_add')._tb)return;$('sc_add')._tb=1;
  if($('sc_theme'))$('sc_theme').addEventListener('change',function(){SC_THEME=$('sc_theme').value;renderSucai()});
  if($('sc_kind'))$('sc_kind').addEventListener('change',function(){SC_KIND=$('sc_kind').value;renderSucai()})}
 
+// ---------- 言语积累本 / 常识速记卡 / 总览一屏 ----------
+function vocabNorm(s){return String(s||'').trim().replace(/\s+/g,'')}
+function isConjWord(w){w=String(w||'');return /[…\.]{2,}|不仅|虽然|不但|与其|宁可|然而|但是|而且|即使|尽管|无论|或者|一方面|不是.+而是|与其.+不如/.test(w)}
+function vocabKindOf(src){if(!src)return'词语';if(src.kind==='成语'||src.kind==='idiom')return'成语';if(src.kind==='关联词'||src.kind==='conj'||isConjWord(src.word))return'关联词';if(src.kind==='易混'||src.kind==='mix'||(src.mix||src.mixWith))return'易混';return'词语'}
+function normVocabItem(x){if(!x||typeof x!=='object')return null;var kind=x.kind;if(kind==='idiom')kind='成语';else if(kind==='conj')kind='关联词';else if(kind==='mix')kind='易混';else if(kind==='word'||kind==='词语')kind='词语';if(kind!=='成语'&&kind!=='关联词'&&kind!=='易混')kind='词语';
+ var ov=x.ov&&typeof x.ov==='object'?x.ov:{};var it={id:x.id||uid(),word:vocabNorm(x.word||x.w||''),kind:kind,sense:String(x.sense!=null?x.sense:(x.mean||'')),ex:String(x.ex||x.example||''),mix:vocabNorm(x.mix||x.mixWith||''),mixSense:String(x.mixSense||''),mixEx:String(x.mixEx||''),tags:Array.isArray(x.tags)?x.tags.filter(Boolean):[],src:String(x.src||''),srcKey:x.srcKey||'',d:x.d||'',origin:x.origin||'manual',mastered:!!x.mastered,at:x.at||'',upd:x.upd||x.at||'',ov:ov};
+ if(x.del)it.del=true;return it.word?it:null}
+function normVocab(o){if(Array.isArray(o))o={items:o};o=o&&typeof o==='object'?o:{};var items=Array.isArray(o.items)?o.items:[],out=[];items.forEach(function(x){var it=normVocabItem(x);if(it)out.push(it)});return{items:out}}
+function vocabItems(all){var items=((all||(S&&S.vocab)||{}).items)||[];return items.filter(function(x){return x&&!x.del})}
+function vocabLiveCount(o){return vocabItems(o).length}
+function mergeVocab(a,b){a=normVocab(a);b=normVocab(b);var map={},order=[];b.items.concat(a.items).forEach(function(x){if(!x||!x.id)return;if(!map[x.id])order.push(x.id);var y=map[x.id];if(!y||parseWhen(x.upd||x.at)>=parseWhen(y.upd||y.at))map[x.id]=x});return{items:order.map(function(id){return map[id]})}}
+function vocabHasExtra(local,cloud){var a=(((local||{}).vocab)||{}).items||[],b=(((cloud||{}).vocab)||{}).items||[],bm={};b.forEach(function(x){if(x&&x.id)bm[x.id]=x});return a.some(function(x){if(!x||!x.id)return false;if(!bm[x.id])return !x.del;return parseWhen(x.upd||x.at)>parseWhen(bm[x.id].upd||bm[x.id].at)})}
+function vocabImpId(kind,word){return 'imp:'+(kind||'词语')+':'+vocabNorm(word)}
+function vocabFindByWord(items,word,kind){word=vocabNorm(word);var i,x,alt=null;for(i=0;i<items.length;i++){x=items[i];if(!x||vocabNorm(x.word)!==word)continue;if(kind&&x.kind===kind)return x;if(!alt)alt=x}return alt}
+function vocabApplyField(it,field,incoming){if(!incoming&&incoming!=='')return false;if(it.ov&&it.ov[field])return false;var cur=it[field]||'';if(String(cur)===String(incoming))return false;it[field]=incoming;return true}
+function ingestVocabFromErr(){S.vocab=normVocab(S.vocab);var list=typeof vocabList==='function'?vocabList('yy'):[],items=S.vocab.items,ch=false,now=new Date().toISOString();
+ list.forEach(function(src){var word=vocabNorm(src.word);if(!word)return;var kind=vocabKindOf(src);var srcLabel=(src.src||'')+(src.q!=null?(' 第'+src.q+'题'):'');var existing=vocabFindByWord(items,word,kind);if(existing&&existing.del)return;
+  if(!existing){items.push({id:vocabImpId(kind,word),word:word,kind:kind,sense:src.mean||'',ex:'',mix:vocabNorm(src.mix||''),mixSense:'',mixEx:'',tags:[],src:srcLabel,srcKey:src.key||'',d:src.d||'',origin:'import',mastered:false,at:now,upd:now,ov:{}});ch=true;return}
+  var hit=false;if(vocabApplyField(existing,'sense',src.mean||''))hit=true;if(vocabApplyField(existing,'mix',vocabNorm(src.mix||'')))hit=true;if(!existing.ov||!existing.ov.src){if(srcLabel&&existing.src!==srcLabel){existing.src=srcLabel;hit=true}}if(!(existing.ov&&existing.ov.kind)&&existing.kind!==kind&&kind!=='词语'){existing.kind=kind;hit=true}if(!existing.srcKey&&src.key)existing.srcKey=src.key;if(src.d&&!existing.d)existing.d=src.d;if(hit){existing.upd=now;ch=true}});
+ if(ch)save('vocab');return ch}
+function vbFillMixSense(it,items){if(!it||!it.mix)return it;if(it.mixSense)return it;var other=vocabFindByWord(items,it.mix);if(other&&other.sense)it=Object.assign({},it,{mixSense:other.sense,mixEx:it.mixEx||other.ex||''});return it}
+var VB_GRP='all',VB_FILTER='all',VB_Q='',VB_EDIT=null,VB_ADD=false;
+function vbGroups(items){var n={all:items.length,易混:0,成语:0,关联词:0,近日:0},from=addDays(today(),-6);items.forEach(function(x){if(x.kind==='易混'||x.mix)n['易混']++;if(x.kind==='成语')n['成语']++;if(x.kind==='关联词')n['关联词']++;var t=(x.at||x.upd||x.d||'').slice(0,10);if(t&&t>=from)n['近日']++});return n}
+function vbFilter(items){var q=String(VB_Q||'').trim().toLowerCase();return items.filter(function(x){if(VB_FILTER==='todo'&&x.mastered)return false;if(VB_FILTER==='done'&&!x.mastered)return false;if(VB_GRP==='易混'&&!(x.kind==='易混'||x.mix))return false;if(VB_GRP==='成语'&&x.kind!=='成语')return false;if(VB_GRP==='关联词'&&x.kind!=='关联词')return false;if(VB_GRP==='近日'){var t=(x.at||x.upd||x.d||'').slice(0,10);if(!t||t<addDays(today(),-6))return false}if(!q)return true;return(x.word||'').toLowerCase().indexOf(q)>=0||(x.sense||'').toLowerCase().indexOf(q)>=0||(x.mix||'').toLowerCase().indexOf(q)>=0||(x.src||'').toLowerCase().indexOf(q)>=0||(x.ex||'').toLowerCase().indexOf(q)>=0})}
+function vbSaveItem(it,fields,isNew){S.vocab=normVocab(S.vocab);it=normVocabItem(it);if(!it){toast('请填写词语');return}it.upd=new Date().toISOString();if(!it.at)it.at=it.upd;it.del=!!it.del;it.ov=it.ov||{};(fields||['sense','ex','mix','mixSense','mixEx','kind','tags','mastered','src','word']).forEach(function(f){it.ov[f]=1});
+ var list=S.vocab.items,i,found=false;for(i=0;i<list.length;i++)if(list[i].id===it.id){list[i]=it;found=true;break}if(!found)list.unshift(it);save('vocab');VB_EDIT=null;VB_ADD=false;renderVocab();toast(it.del?'已删除':'已保存')}
+function vbDel(id){S.vocab=normVocab(S.vocab);S.vocab.items.forEach(function(x){if(x.id===id){x.del=true;x.upd=new Date().toISOString();x.ov=x.ov||{};x.ov.del=1}});save('vocab');if(VB_EDIT===id)VB_EDIT=null;renderVocab();toast('已删除')}
+function vbFormHtml(it){it=it||{id:uid(),word:'',kind:'词语',sense:'',ex:'',mix:'',mixSense:'',mixEx:'',tags:[],src:'',origin:'manual',mastered:false,at:'',upd:'',ov:{}};
+ var kinds=[['词语','词语'],['易混','易混词'],['成语','成语'],['关联词','关联词']];
+ return'<div class="vb-form" data-vbf="'+esc(it.id)+'"><div class="form grid g2"><label>词语<input id="vb_word" value="'+esc(it.word)+'" placeholder="如 遏制"></label><label>分组<select id="vb_kind">'+kinds.map(function(k){return'<option value="'+k[0]+'"'+(it.kind===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></label><label>释义<textarea id="vb_sense" rows="2">'+esc(it.sense)+'</textarea></label><label>例句<textarea id="vb_ex" rows="2">'+esc(it.ex)+'</textarea></label><label>易混词<input id="vb_mix" value="'+esc(it.mix)+'" placeholder="对照的另一个词"></label><label>易混词释义<textarea id="vb_mixSense" rows="2">'+esc(it.mixSense)+'</textarea></label><label>易混词例句<textarea id="vb_mixEx" rows="2">'+esc(it.mixEx)+'</textarea></label><label>来源<input id="vb_src" value="'+esc(it.src)+'" placeholder="如 套题3 第18题"></label></div><label class="row" style="margin-top:10px"><input type="checkbox" id="vb_mast"'+(it.mastered?' checked':'')+'> 已掌握</label><div class="row" style="margin-top:10px"><button type="button" class="btn" id="vb_save">保存</button><button type="button" class="btn sec" id="vb_cancel">取消</button>'+(it.at?'<button type="button" class="btn red sm" id="vb_del">删除</button>':'')+'</div></div>'}
+function vbBindForm(it){var save=function(){var next=Object.assign({},it,{word:$('vb_word').value,kind:$('vb_kind').value,sense:$('vb_sense').value,ex:$('vb_ex').value,mix:$('vb_mix').value,mixSense:$('vb_mixSense').value,mixEx:$('vb_mixEx').value,src:$('vb_src').value,mastered:$('vb_mast').checked,origin:it.origin||'manual'});vbSaveItem(next)};
+ if($('vb_save'))$('vb_save').onclick=save;if($('vb_cancel'))$('vb_cancel').onclick=function(){VB_EDIT=null;VB_ADD=false;renderVocab()};if($('vb_del'))$('vb_del').onclick=function(){if(confirm('删除这个词？删除后会同步到其他设备，再次导入也不会自动加回来。'))vbDel(it.id)}}
+function renderVocab(){if(!$('t-vocab'))return;try{ingestVocabFromErr()}catch(e){}
+ var items=vocabItems().map(function(x){return vbFillMixSense(x,vocabItems())});
+ var n=vbGroups(items);var shown=vbFilter(items).slice().sort(function(a,b){if(!!a.mastered!==!!b.mastered)return a.mastered?1:-1;return parseWhen(b.upd||b.at)-parseWhen(a.upd||a.at)||nat(a.word,b.word)});
+ if($('vb_q')&&$('vb_q')!==document.activeElement)$('vb_q').value=VB_Q;
+ var side=$('vb_side');if(side){var rows=[['all','全部',n.all],['易混','易混词',n['易混']],['成语','成语',n['成语']],['关联词','关联词',n['关联词']],['近日','近日新收',n['近日']]];side.innerHTML='<div class="mut" style="font-size:12px;margin-bottom:8px">分组</div>'+rows.map(function(r){return'<button type="button" class="'+(VB_GRP===r[0]?'on':'')+'" data-vg="'+r[0]+'"><span>'+r[1]+'</span><span class="mut">'+r[2]+'</span></button>'}).join('')}
+ [].forEach.call(document.querySelectorAll('#vb_filter button'),function(b){b.classList.toggle('on',b.dataset.vf===VB_FILTER)});
+ var box=$('vb_box');if(!box)return;
+ var h='';
+ if(VB_ADD)h+=vbFormHtml(null);
+ var mixShow=shown.filter(function(x){return x.mix});
+ if(mixShow.length&&!VB_ADD){var x=mixShow[0];h+='<div class="vb-mix"><div class="vb-mixhd"><b>易混对比</b>'+(x.src?'<span class="tag warm">来自 '+esc(x.src)+'</span>':'')+'</div><div class="vb-mixrow"><div class="col"><div class="vb-word">'+esc(x.word)+'</div><div class="vb-sense">'+(x.sense?esc(x.sense):'<span class="mut">还没有释义，点编辑补上</span>')+'</div>'+(x.ex?'<div class="mut" style="margin-top:8px">例句：'+esc(x.ex)+'</div>':'')+'</div><div class="col"><div class="vb-word">'+esc(x.mix)+'</div><div class="vb-sense">'+(x.mixSense?esc(x.mixSense):'<span class="mut">还没有释义</span>')+'</div>'+(x.mixEx?'<div class="mut" style="margin-top:8px">例句：'+esc(x.mixEx)+'</div>':'')+'</div></div></div>'}
+ if(!items.length&&!VB_ADD){box.innerHTML=h+'<div class="empty">还没有词语。导入选词填空错题本（填写「词语」「成语」列）会自动收入，也可以点「新增词语」自己添加。释义可以当场改，你改过的不会被再次导入覆盖。</div>';if(VB_ADD)vbBindForm({id:uid(),word:'',kind:'词语',sense:'',ex:'',mix:'',mixSense:'',mixEx:'',tags:[],src:'',origin:'manual'});return}
+ if(!shown.length&&!VB_ADD){box.innerHTML=h+'<div class="empty">没有符合筛选条件的词语。</div>';return}
+ h+=shown.map(function(x){if(VB_EDIT===x.id)return'<div class="vb-item">'+vbFormHtml(x)+'</div>';
+  var tags='<span class="tag acc">'+esc(x.kind==='易混'?'易混':x.kind)+'</span>'+(x.mastered?'<span class="tag">已掌握</span>':'');
+  var sub=(x.sense?esc(x.sense):'<span class="mut">还没有释义</span>')+(x.mix?'。易混「'+esc(x.mix)+'」'+(x.mixSense?('（'+esc(x.mixSense)+'）'):''):'')+(x.src?'。来源：'+esc(x.src):'');
+  return'<div class="vb-item"><div class="vb-hd"><div><b>'+esc(x.word)+'</b> '+tags+'</div><div class="row"><button type="button" class="btn sec sm" data-vbe="'+esc(x.id)+'">编辑</button></div></div><div class="mut" style="margin-top:4px">'+sub+'</div></div>'}).join('');
+ box.innerHTML=h;
+ if(VB_ADD)vbBindForm({id:uid(),word:'',kind:VB_GRP==='all'||VB_GRP==='近日'?'词语':VB_GRP,sense:'',ex:'',mix:'',mixSense:'',mixEx:'',tags:[],src:'',origin:'manual'});
+ shown.forEach(function(x){if(VB_EDIT===x.id)vbBindForm(x)});
+ [].forEach.call(box.querySelectorAll('[data-vbe]'),function(b){b.onclick=function(){VB_EDIT=b.dataset.vbe;VB_ADD=false;renderVocab()}})}
+function bindVocab(){if(!$('vb_add')||$('vb_add')._tb)return;$('vb_add')._tb=1;
+ $('vb_add').onclick=function(){VB_ADD=true;VB_EDIT=null;renderVocab();if($('vb_word'))$('vb_word').focus()};
+ if($('vb_q'))$('vb_q').addEventListener('input',function(){VB_Q=$('vb_q').value;renderVocab()});
+ [].forEach.call(document.querySelectorAll('#vb_filter button'),function(b){b.onclick=function(){VB_FILTER=b.dataset.vf;renderVocab()}});
+ if($('vb_side'))$('vb_side').addEventListener('click',function(e){var b=e.target.closest('[data-vg]');if(!b)return;VB_GRP=b.dataset.vg;renderVocab()})}
+
+function csSubOf(r){var s=((r&&r.type)||'')+' '+((r&&r.kd)||'')+' '+((r&&r.file)||'')+' '+((r&&r.sub)||r&&r.grp||'');if(/法律|宪法|民法|刑法|行政法|诉讼法|立法法|法治|判决|条例/.test(s))return'法律';if(/科技|科学|物理|化学|生物|航天|信息技术|计算机|医学|航天|天文/.test(s))return'科技';if(/历史|文化|人文|文学|艺术|哲学/.test(s))return'人文';if(/经济|财政|金融|货币/.test(s))return'经济';var t=String((r&&(r.type||r.kd))||'').split(/[·/／、]/)[0].trim();if(!t||/^（/.test(t)||t==='（未填考点）')return'其他';return t}
+function cardFrontOf(r){var kd=(r.kd&&r.kd!=='（未填考点）')?r.kd:'';if(r.qt&&r.qt.length<90&&/[？?]$/.test(String(r.qt).trim()))return String(r.qt).trim();if(kd){if(/[？?]$/.test(kd))return kd;return kd+'是什么？'}return(r.qt||'知识点').replace(/\s+/g,' ').slice(0,80)}
+function cardBackOf(r){var parts=[];if(r.note)parts.push(r.note);if(r.ans)parts.push('正确选项：'+r.ans+(r.mine?'（当时选 '+r.mine+'）':''));if(!parts.length&&r.qt)parts.push(r.qt);return parts.join('\n')||'暂无复盘笔记'}
+function cardDeckOf(r){if(!r)return'manual';if(r.mod==='zz')return'zz';if(r.mod==='cs')return'cs:'+csSubOf(r);return r.mod||'manual'}
+function normCardItem(x){if(!x||typeof x!=='object')return null;var ov=x.ov&&typeof x.ov==='object'?x.ov:{};var it={id:x.id||uid(),front:String(x.front||'').trim(),back:String(x.back||'').trim(),deck:String(x.deck||'manual'),src:String(x.src||''),srcKey:x.srcKey||'',box:+x.box||0,due:x.due||'',revAt:x.revAt||'',mastered:!!x.mastered,origin:x.origin||'manual',at:x.at||'',upd:x.upd||x.at||'',ov:ov};if(x.del)it.del=true;return(it.front||it.back)?it:null}
+function normCards(o){if(Array.isArray(o))o={items:o};o=o&&typeof o==='object'?o:{};var items=Array.isArray(o.items)?o.items:[],out=[];items.forEach(function(x){var it=normCardItem(x);if(it)out.push(it)});return{items:out}}
+function cardItems(all){var items=((all||(S&&S.cards)||{}).items)||[];return items.filter(function(x){return x&&!x.del})}
+function cardsLiveCount(o){return cardItems(o).length}
+function mergeCards(a,b){a=normCards(a);b=normCards(b);var map={},order=[];b.items.concat(a.items).forEach(function(x){if(!x||!x.id)return;if(!map[x.id])order.push(x.id);var y=map[x.id];if(!y||parseWhen(x.upd||x.at)>=parseWhen(y.upd||y.at))map[x.id]=x});return{items:order.map(function(id){return map[id]})}}
+function cardsHasExtra(local,cloud){var a=(((local||{}).cards)||{}).items||[],b=(((cloud||{}).cards)||{}).items||[],bm={};b.forEach(function(x){if(x&&x.id)bm[x.id]=x});return a.some(function(x){if(!x||!x.id)return false;if(!bm[x.id])return !x.del;return parseWhen(x.upd||x.at)>parseWhen(bm[x.id].upd||bm[x.id].at)})}
+function ingestCardsFromErr(){S.cards=normCards(S.cards);var rows=[],ch=false,now=new Date().toISOString(),items=S.cards.items,byKey={};items.forEach(function(x){if(x.srcKey)byKey[x.srcKey]=x});
+ try{rows=errRows('zz','all').concat(errRows('cs','all'))}catch(e){return false}
+ rows.forEach(function(r){if(!r||!r.key)return;var front=cardFrontOf(r),back=cardBackOf(r);if(!front)return;var deck=cardDeckOf(r);var srcLabel=(r.src||'')+(r.q!=null?(' 第'+r.q+'题'):'')+' · '+(r.mod==='zz'?'政治理论':('常识判断'+(deck.indexOf('cs:')===0?' · '+deck.slice(3):'')));
+  var existing=byKey[r.key]||items.filter(function(x){return x.id==='imp:'+r.key})[0];if(existing&&existing.del)return;
+  if(!existing){var it={id:'imp:'+r.key,front:front,back:back,deck:deck,src:srcLabel,srcKey:r.key,box:0,due:today(),revAt:'',mastered:false,origin:'import',at:now,upd:now,ov:{}};items.push(it);byKey[r.key]=it;ch=true;return}
+  var hit=false;if(!(existing.ov&&existing.ov.front)&&existing.front!==front){existing.front=front;hit=true}if(!(existing.ov&&existing.ov.back)&&existing.back!==back){existing.back=back;hit=true}if(!(existing.ov&&existing.ov.deck)&&existing.deck!==deck){existing.deck=deck;hit=true}if(!existing.src)existing.src=srcLabel;if(hit){existing.upd=now;ch=true}});
+ if(ch)save('cards');return ch}
+function cardTodayQueue(items){items=items||cardItems();var t=today();return items.filter(function(x){if(x.mastered)return false;return!x.due||x.due<=t})}
+function cardDecks(items){items=items||cardItems();var t=today(),due=cardTodayQueue(items),mast=items.filter(function(x){return x.mastered}),map={};
+ items.forEach(function(x){if(x.mastered)return;var k=x.deck||'manual';map[k]=(map[k]||0)+1});
+ return{due:due.length,mast:mast.length,map:map,done:items.filter(function(x){return x.revAt===t}).length}}
+function cardRate(it,grade){if(!it)return;var t=today();it.revAt=t;it.upd=new Date().toISOString();it.ov=it.ov||{};if(grade==='bad'){it.box=0;it.due=addDays(t,1);it.mastered=false;it.ov.mastered=1}else if(grade==='ok'){it.box=Math.min((it.box||0)+1,4);it.due=addDays(t,3);it.mastered=false;it.ov.mastered=1}else{it.box=5;it.due=addDays(t,15);it.mastered=true;it.ov.mastered=1}S.cards=normCards(S.cards);var list=S.cards.items,i;for(i=0;i<list.length;i++)if(list[i].id===it.id){list[i]=it;break}save('cards')}
+function cardSaveItem(it,fields){S.cards=normCards(S.cards);it=normCardItem(it);if(!it||!it.front){toast('请填写正面');return}it.upd=new Date().toISOString();if(!it.at)it.at=it.upd;it.ov=it.ov||{};(fields||['front','back','deck','src','mastered']).forEach(function(f){it.ov[f]=1});if(!it.due)it.due=today();
+ var list=S.cards.items,i,found=false;for(i=0;i<list.length;i++)if(list[i].id===it.id){list[i]=it;found=true;break}if(!found)list.unshift(it);save('cards');FC_EDIT=false;FC_ADD=false;renderCards();toast('已保存')}
+function cardDel(id){S.cards=normCards(S.cards);S.cards.items.forEach(function(x){if(x.id===id){x.del=true;x.upd=new Date().toISOString();x.ov=x.ov||{};x.ov.del=1}});save('cards');FC_EDIT=false;renderCards();toast('已删除')}
+var FC_DECK='due',FC_I=0,FC_FLIP=false,FC_ADD=false,FC_EDIT=false;
+function fcDeckLabel(k){if(k==='due')return'今日待复习';if(k==='mast')return'已掌握';if(k==='zz')return'政治理论';if(k==='manual')return'我添加的';if(k&&k.indexOf('cs:')===0)return'常识判断 · '+k.slice(3);return k||'其他'}
+function fcList(){var items=cardItems();if(FC_DECK==='due')return cardTodayQueue(items);if(FC_DECK==='mast')return items.filter(function(x){return x.mastered});return items.filter(function(x){return !x.mastered&&(x.deck||'manual')===FC_DECK})}
+function renderCards(){if(!$('t-cards'))return;try{ingestCardsFromErr()}catch(e){}
+ var items=cardItems(),stats=cardDecks(items),list=fcList(),side=$('fc_side');
+ if(FC_I>=list.length)FC_I=Math.max(0,list.length-1);if(FC_I<0)FC_I=0;
+ if(side){var keys=['zz'].concat(Object.keys(stats.map).filter(function(k){return k!=='zz'}).sort(function(a,b){return nat(fcDeckLabel(a),fcDeckLabel(b))}));
+  var rows=[['due','今日待复习',stats.due]].concat(keys.map(function(k){return[k,fcDeckLabel(k),stats.map[k]||0]})).concat([['mast','已掌握',stats.mast]]);
+  side.innerHTML='<div class="mut" style="font-size:12px;margin-bottom:8px">卡组</div>'+rows.map(function(r){return'<button type="button" class="'+(FC_DECK===r[0]?'on':'')+'" data-fd="'+esc(r[0])+'"><span>'+esc(r[1])+'</span><span class="mut">'+r[2]+'</span></button>'}).join('')+'<p class="mut" style="font-size:12px;margin-top:14px;line-height:1.6">卡片从政治理论和常识判断错题里的知识点自动生成，也可以自己补一条。</p>'}
+ var box=$('fc_box');if(!box)return;
+ var h='<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button type="button" class="btn sm" id="fc_add">新增卡片</button></div>';
+ if(FC_ADD||FC_EDIT){var cur=FC_EDIT&&list[FC_I]?list[FC_I]:{id:uid(),front:'',back:'',deck:FC_DECK==='due'||FC_DECK==='mast'?'manual':FC_DECK,src:'',origin:'manual',mastered:false};
+  h+='<div class="card" style="padding:16px 18px;margin-bottom:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">'+(FC_EDIT?'编辑卡片':'新增卡片')+'</h2><button type="button" class="btn sec sm" id="fc_cancel">取消</button></div><div class="form grid g2" style="margin-top:10px"><label>正面（问题）<textarea id="fc_front" rows="3">'+esc(cur.front)+'</textarea></label><label>背面（答案）<textarea id="fc_back" rows="3">'+esc(cur.back)+'</textarea></label><label>卡组<select id="fc_deck"><option value="zz"'+(cur.deck==='zz'?' selected':'')+'>政治理论</option><option value="cs:法律"'+(cur.deck==='cs:法律'?' selected':'')+'>常识判断 · 法律</option><option value="cs:科技"'+(cur.deck==='cs:科技'?' selected':'')+'>常识判断 · 科技</option><option value="manual"'+(cur.deck==='manual'||!cur.deck?' selected':'')+'>我添加的</option></select></label><label>来源<input id="fc_src" value="'+esc(cur.src)+'"></label></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="fc_save">保存</button>'+(FC_EDIT?'<button type="button" class="btn red sm" id="fc_del">删除</button>':'')+'</div></div>'}
+ var t=today(),done=items.filter(function(x){return x.revAt===t}).length,remain=cardTodayQueue(items).length,total=done+remain,pct=total?Math.round(done/total*100):0;
+ if(FC_DECK==='due')h+='<div class="fc-prog"><div class="mut">今日待复习 '+done+' / '+(total||0)+'</div><div class="fc-bar"><i style="width:'+pct+'%"></i></div></div>';
+ if(!list.length&&!FC_ADD){box.innerHTML=h+'<div class="empty">'+(FC_DECK==='due'?'今天没有待复习的卡片。导入政治理论或常识判断错题本后会自动生成，也可以自己新增。':'这个卡组暂时是空的。')+'</div>';fcBind();return}
+ if(list.length){var it=list[FC_I]||list[0];
+  h+='<div class="fc-pair'+(FC_FLIP?' flip':'')+'" id="fc_pair"><div class="fc-face" data-flip="1"><div class="mut" style="text-align:center;font-size:12px">正面</div><div class="fc-q">'+esc(it.front)+'</div><div class="mut" style="text-align:center;margin-top:16px;font-size:12px">'+esc(it.src||((it.deck&&it.deck!=='manual')?fcDeckLabel(it.deck):''))+'</div></div><div class="fc-face back" data-flip="1"><div class="mut" style="text-align:center;font-size:12px">背面</div><div class="fc-q">'+(FC_FLIP?esc(it.back).replace(/\n/g,'<br>'):'<span class="mut" style="font-size:14px;font-weight:400">点卡片即可翻转</span>')+'</div></div></div>';
+  h+='<div class="row fc-acts"><button type="button" class="btn sec" id="fc_bad">不熟</button><button type="button" class="btn sec" id="fc_ok">有印象</button><button type="button" class="btn" id="fc_mast">已掌握</button><button type="button" class="btn sec sm" id="fc_edit">编辑</button></div>';
+  if(list.length>1)h+='<p class="mut" style="text-align:center;margin-top:8px">第 '+(FC_I+1)+' / '+list.length+' 张</p>'}
+ box.innerHTML=h;fcBind()}
+function fcBind(){if($('fc_side')&&!$('fc_side')._tb){$('fc_side')._tb=1;$('fc_side').addEventListener('click',function(e){var b=e.target.closest('[data-fd]');if(!b)return;FC_DECK=b.dataset.fd;FC_I=0;FC_FLIP=false;FC_EDIT=false;FC_ADD=false;renderCards()})}
+ if($('fc_add'))$('fc_add').onclick=function(){FC_ADD=true;FC_EDIT=false;renderCards()};
+ if($('fc_cancel'))$('fc_cancel').onclick=function(){FC_ADD=false;FC_EDIT=false;renderCards()};
+ if($('fc_save'))$('fc_save').onclick=function(){var cur=FC_EDIT&&fcList()[FC_I]?Object.assign({},fcList()[FC_I]):{id:uid(),origin:'manual',box:0,due:today(),revAt:'',mastered:false};cur.front=$('fc_front').value;cur.back=$('fc_back').value;cur.deck=$('fc_deck').value;cur.src=$('fc_src').value;cardSaveItem(cur)};
+ if($('fc_del'))$('fc_del').onclick=function(){var it=fcList()[FC_I];if(it&&confirm('删除这张卡片？删除后再次导入也不会自动加回来。'))cardDel(it.id)};
+ [].forEach.call(document.querySelectorAll('#fc_box [data-flip]'),function(el){el.onclick=function(){FC_FLIP=!FC_FLIP;renderCards()}});
+ function rate(g){var it=fcList()[FC_I];if(!it)return;if(!FC_FLIP){FC_FLIP=true;renderCards();return}cardRate(it,g);FC_FLIP=false;var left=fcList();if(FC_DECK==='due'){FC_I=0}else{FC_I=Math.min(FC_I,Math.max(0,left.length-1))}renderCards();renderOverview()}
+ if($('fc_bad'))$('fc_bad').onclick=function(){rate('bad')};if($('fc_ok'))$('fc_ok').onclick=function(){rate('ok')};if($('fc_mast'))$('fc_mast').onclick=function(){rate('mast')};
+ if($('fc_edit'))$('fc_edit').onclick=function(){FC_EDIT=true;FC_ADD=false;renderCards()}}
+function bindCards(){if($('fc_side')||$('fc_box'))renderCards()}
+
+function dueSplit(scope){var L=typeof dueList==='function'?dueList(scope||'paper'):[],n3=0,n7=0;L.forEach(function(x){if(x.k===7)n7++;else n3++});return{list:L,n:L.length,n3:n3,n7:n7}}
+function ovStudyDate(){try{if(typeof dtDates==='function')return dtDates().t}catch(e){}return today()}
+function ovTasks(){var date=ovStudyDate(),tasks=typeof dtList==='function'?dtList(date):[],due=dueSplit(),out=tasks.slice();
+ if(due.n){var has=tasks.some(function(t){return /重做|到期/.test(t.n||'')});if(!has){var by={};due.list.forEach(function(x){var m=x.r&&x.r.mod;if(m)by[m]=(by[m]||0)+1});var sub=Object.keys(by).map(function(m){return(typeof modName==='function'?modName(m):m)+' '+by[m]+' 题'}).join('，');out.push({id:'__due',n:'重做到期错题',virtual:'due',done:false,sub:sub||(due.n+' 题'),_due:due})}}
+ var done=out.filter(function(t){return t.done}).length;return{date:date,tasks:out,n:out.length,done:done,due:due}}
+function ovExamBits(){var s=(S&&S.settings)||{},days=typeof daysUntil==='function'?daysUntil(s.examDate,today()):null,lv=typeof level==='function'?level():null;return{days:days,examDate:s.examDate||'',target:s.targetScore!==''&&s.targetScore!=null?s.targetScore:null,lv:lv,ok:days!=null}}
+function renderOverview(){var el=$('ovDash');if(!el)return;
+ var exam=ovExamBits(),todo=ovTasks(),due=todo.due,lv=exam.lv;
+ var examNum=exam.ok?(exam.days<0?'已过':(exam.days===0?'今天':exam.days)):'—';
+ var examUnit=exam.ok&&exam.days>0?'天':'';
+ var examSub=exam.ok?(exam.target!=null?'目标分 '+exam.target:(exam.examDate||'已设考试日期')):'到设置里填写考试日期';
+ var lvNum=lv?lv.avg:'—',lvSub=lv?'<span class="tier">'+esc(lv.tier)+'</span>':'<span class="mut">登记套卷后显示</span>';
+ var dueSub=due.n?('3 天 '+due.n3+' 题 · 7 天 '+due.n7+' 题'):'今天没有到期错题';
+ var h='<div class="ov-stats">';
+ h+='<div class="card ov-stat"><p class="sec-t">距考试</p><div class="num">'+examNum+(examUnit?'<small>'+examUnit+'</small>':'')+'</div><div class="mut" style="margin-top:6px">'+esc(examSub)+'</div></div>';
+ h+='<div class="card ov-stat"><p class="sec-t">当前水平</p><div class="num">'+lvNum+'</div><div style="margin-top:6px">'+lvSub+'</div></div>';
+ h+='<div class="card ov-stat"><p class="sec-t">今日待办</p><div class="num">'+todo.n+'<small>项</small></div><div class="mut" style="margin-top:6px">'+(todo.n?('已完成 '+todo.done+' 项'):'还没有今日任务')+'</div></div>';
+ h+='<div class="card ov-stat"><p class="sec-t">到期重做</p><div class="num">'+due.n+'<small>题</small></div><div class="mut" style="margin-top:6px">'+dueSub+'</div></div></div>';
+ h+='<div class="ov-main"><div class="card"><h2>今天该做什么</h2>';
+ if(!todo.tasks.length)h+='<div class="empty">今天还没有任务。把要做的套卷或重做拖到下方时间轴，或点「开始今日重做」。</div>';
+ else h+=todo.tasks.map(function(t){var name=typeof dtName==='function'&&!t.virtual?dtName(t):t.n;var sub=t.sub||(t.done?'已完成':((t.dur?('计划 '+t.dur+' 分钟'):'')+(t.k==='hi'?' · 高强度':t.k==='lt'?' · 轻松':'')));
+  if(t.done)return'<div class="ov-task"><span class="ov-dot" style="background:var(--ok)"></span><div><div class="name">'+esc(name)+'</div><div class="sub">'+esc(sub||'已完成')+'</div></div><span class="mut">已完成</span></div>';
+  return'<div class="ov-task"><span class="ov-dot"></span><div><div class="name">'+esc(name)+'</div><div class="sub">'+esc(sub||'')+'</div></div><button type="button" class="btn sm" data-ov-go="'+esc(t.id)+'">开始</button></div>'}).join('');
+ h+='</div><div class="ov-right"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">到期重做</h2>'+(due.n?'<button type="button" class="btn sm" id="ov_dueGo">开始今日重做</button>':'')+'</div>';
+ if(!due.n)h+='<div class="empty">今天没有待重做的错题</div>';
+ else{var show=due.list.slice(0,3);h+=show.map(function(x){var r=x.r||{};return'<div class="ov-item"><span>'+esc(r.kd||'')+' · '+esc(r.src||'')+(r.q!=null?(' 第'+r.q+'题'):'')+' <span class="chip-due">'+x.k+'天到期</span></span><span class="mut">'+esc(typeof modName==='function'?modName(r.mod):r.mod||'')+'</span></div>'}).join('');if(due.n>show.length)h+='<div class="mut" style="padding-top:10px">还有 '+(due.n-show.length)+' 题，点开始后按到期顺序出题</div>'}
+ h+='</div><div class="card"><h2>薄弱考点</h2>';
+ var weak=(typeof weakKdRank==='function'?weakKdRank(typeof allPaperRows==='function'?allPaperRows():[]):[]).slice(0,4);
+ if(!weak.length)h+='<div class="empty">导入带日期的套卷错题后，这里会排出应优先练的考点</div>';
+ else{var mx=weak[0].score||1;h+=weak.map(function(x){return'<div class="hbar"><span class="t" title="'+esc(x.kd)+'">'+esc(x.kd)+'</span><span class="bg"><i class="b" style="width:'+Math.max(4,x.score/mx*100)+'%"></i></span><b>'+x.n+'</b></div>'}).join('');h+='<p class="mut" style="margin-top:8px;font-size:12px">按错过次数和近两周仍在错的题排序</p>'}
+ h+='</div></div></div>';
+ el.innerHTML=h;
+ [].forEach.call(el.querySelectorAll('[data-ov-go]'),function(b){b.onclick=function(){ovStartTask(b.dataset.ovGo)}});
+ if($('ov_dueGo'))$('ov_dueGo').onclick=function(){ovStartDue()}}
+function ovStartDue(){var L=dueSplit().list;if(!L.length){toast('今天没有待重做的错题');return}var rows=L.map(function(x){return x.r});if(typeof DUE_CAP==='number'&&DUE_CAP)rows=rows.slice(0,DUE_CAP);if(typeof startSession==='function')startSession(rows,'今日待重做 '+today().slice(5))}
+function ovStartTask(id){if(id==='__due'){ovStartDue();return}var date=ovStudyDate(),t=typeof dtFind==='function'?dtFind(date,id):null;if(!t)return;if(t.lk&&typeof dtGo==='function'){dtGo(date,id);return}if(typeof dtStart==='function'){var isT=true;try{isT=typeof dtStudyDate==='function'?dtStudyDate()===date:true}catch(e){}dtStart(date,id,isT);if($('ovLower')&&$('ovLower').classList.contains('hide')){S.ui=typeof normUi==='function'?normUi(S.ui): (S.ui||{});S.ui.ovHide=false;if(typeof save==='function')save('ui');applyOvFold()}toast('已开始计时，任务在下方时间轴')}}
+function applyOvFold(){var box=$('ovLower'),bar=$('ovFoldBar'),btn=$('ov_foldBtn');if(!box)return;var hide=!!(S.ui&&S.ui.ovHide);box.classList.toggle('hide',hide);if(bar)bar.style.display=hide?'flex':'flex';if(btn)btn.textContent=hide?'展开时间轴':'收起下方图表'}
+function bindOverview(){if($('ov_foldBtn')&&!$('ov_foldBtn')._tb){$('ov_foldBtn')._tb=1;$('ov_foldBtn').onclick=function(){S.ui=typeof normUi==='function'?normUi(S.ui):(S.ui||{});S.ui.ovHide=!S.ui.ovHide;S.ui.at=new Date().toISOString();save('ui');applyOvFold();if(!S.ui.ovHide&&typeof renderDay==='function')renderDay()}}}
+
 // ---------- 总览 ----------
-function renderHome(){var lv=level();
+function renderHome(){if(typeof renderOverview==='function')renderOverview();if(typeof applyOvFold==='function')applyOvFold();var lv=level();
  $('levelCard').innerHTML='<p class="sec-t">当前水平</p>'+(lv?'<div class="kpi">'+lv.avg+'<small>/ 100</small></div><div class="tier">'+esc(lv.tier)+'</div><p class="mut" style="margin-top:8px">'+levelNote(lv)+'</p>':'<div class="kpi" style="color:var(--mut);font-size:28px">暂无数据</div><p class="mut">登记并补全至少一套卷后显示。</p>')+
  '<div class="meta"><span class="mut">计算方式</span><b>最近 '+(lv?lv.n:0)+' 套校正后平均</b><span class="mut">已登记套卷</span><b>'+S.papers.length+' 套</b><span class="mut">待补全对题数</span><b>'+S.papers.filter(function(p){return!paperScore(p).complete}).length+' 套</b><span class="mut">已导入错题</span><b>'+EBM.reduce(function(a,m){return a+errRows(m.k,'all').length},0)+' 道</b></div>'+
  '<div class="row" style="margin-top:18px"><button class="btn sm" onclick="XG.go(\'papers\')">登记套卷</button><button class="btn sec sm" onclick="XG.go(\'errs\')">导入错题本</button></div>';
@@ -1271,7 +1515,7 @@ function importFiles(fileList){var files=[].slice.call(fileList).filter(function
  if(!files.length){toast('没有找到 Excel 文件');return Promise.resolve()}var msgs=[];$('e_msg').textContent='正在读取 '+files.length+' 个文件…';
  return Promise.all(files.map(function(f){return f.arrayBuffer().then(function(buf){try{var res=parseWorkbook(XLSX.read(new Uint8Array(buf),{type:'array'}),f.name);
    if(res.error){msgs.push('✕ '+f.name+'：'+res.error);return}var old=S.errbooks[curErrMod][f.name];if(old&&old.kd&&old.kd.every(function(h){return res.cols.indexOf(h)>=0}))res.kd=old.kd;if(old&&old.grp)res.grp=old.grp;
-   S.errbooks[curErrMod][f.name]=res;msgs.push('✓ '+f.name+'：'+res.rows.length+' 道错题'+(old?'（已覆盖旧数据）':'')+(res.hasSrc?'':'；没有「来源」列，无法关联套卷'))}catch(e){msgs.push('✕ '+f.name+'：读取失败 '+e.message)}})})).then(function(){save('errbooks',true);$('e_msg').innerHTML=msgs.map(esc).join('<br>');if(!editing)renderPaperForm(null);renderAll()})}
+   S.errbooks[curErrMod][f.name]=res;msgs.push('✓ '+f.name+'：'+res.rows.length+' 道错题'+(old?'（已覆盖旧数据）':'')+(res.hasSrc?'':'；没有「来源」列，无法关联套卷'));try{if(curErrMod==='yy'&&typeof ingestVocabFromErr==='function')ingestVocabFromErr();if((curErrMod==='zz'||curErrMod==='cs')&&typeof ingestCardsFromErr==='function')ingestCardsFromErr()}catch(e){}}catch(e){msgs.push('✕ '+f.name+'：读取失败 '+e.message)}})})).then(function(){save('errbooks',true);$('e_msg').innerHTML=msgs.map(esc).join('<br>');if(!editing)renderPaperForm(null);renderAll()})}
 function grpSel(fn){var cur=grpOf(curErrMod,fn);var f=S.errbooks[curErrMod][fn];var opts=curErrMod==='yy'?['中心理解','非中心理解','选词填空','其他']:[];if(opts.indexOf(cur)<0)opts.unshift(cur);
  return'<select class="grpSel" data-fn="'+esc(fn)+'"><option value="__auto">自动（'+esc(autoGrp(curErrMod,fn))+'）</option>'+opts.map(function(o){return'<option value="'+esc(o)+'"'+(f.grp===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'<option value="__custom">自定义…</option></select>'}
 var curGrp='__all';
@@ -1311,7 +1555,7 @@ function renderFormulaHelp(){var s=S.settings;$('formulaHelp').innerHTML=
  '<li><b>六维基础分</b>（政治理论、常识判断、数量关系、逻辑判断、资料分析、言语理解）= 最近 '+s.recentN+' 套含该模块的套卷正确率加权平均 × 100。最新一套权重 '+s.recentN+'，往前依次减 1。</li>'+
  '<li><b>错题扣分</b>（六个维度都扣）：只看这几套卷里、来源属于套卷的错题。同一考点错 ≥'+s.threshold+' 道，扣 '+s.perError+' ×（错题数 − '+s.threshold+' + 1）分；所有考点合计最多扣 '+s.maxDeduct+' 分。'+(s.exclM!==false?'已掌握的错题（连续 2 次重做做对且没看答案，或手动标记）不计入扣分。':'已掌握的错题也照常计入扣分。')+'最终分 = 基础分 − 错题扣分，不低于 0。</li>'+
  '<li>专项练习（如片段刷题、600题）的错题只在错题统计里显示，不影响分数。没有数据时显示「暂无数据」。</li>'}
-function doExport(){var data={app:'行测成长记',version:3,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai};
+function doExport(){var data={app:'行测成长记',version:3,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards};
  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='行测成长记备份_'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
  S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「行测成长记备份_'+today()+'.json」，请拖进 OneDrive')}
 function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
@@ -1325,7 +1569,7 @@ function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recen
  $('s_export').onclick=function(){doExport()};
  $('s_import').onclick=function(){$('s_importFile').click()};
  $('s_importFile').onchange=function(){var f=$('s_importFile').files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(d.app!=='行测成长记')throw new Error('不是行测成长记的备份文件');if(!confirm('导入会覆盖当前所有数据，确定吗？'))return;
-  S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);saveAll();if(typeof bumpSync==='function')bumpSync(true);renderAll();toast('导入成功')}).catch(function(e){alert('导入失败：'+e.message)});$('s_importFile').value=''};
+  S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);saveAll();if(typeof bumpSync==='function')bumpSync(true);renderAll();toast('导入成功')}).catch(function(e){alert('导入失败：'+e.message)});$('s_importFile').value=''};
  $('s_clear').onclick=function(){if(!confirm('确定清空全部数据？建议先导出备份。'))return;if(prompt('请输入「清空」两个字确认')!=='清空')return;var tok=null,gid=null;try{tok=localStorage.getItem(P+'gh_token');gid=localStorage.getItem(P+'gh_gist_id')}catch(e){}Object.keys(localStorage).forEach(function(k){if(k.indexOf(P)===0)localStorage.removeItem(k)});try{if(tok)localStorage.setItem(P+'gh_token',tok);if(gid)localStorage.setItem(P+'gh_gist_id',gid)}catch(e){}SYNC_ST={msg:'',ok:null,at:''};qbClear();init();detailId=null;editing=null;renderPaperForm(null);renderAll();toast(tok?'已清空本机数据。云端备份还在，点「立即同步」可以拉回来。':'已清空')}}
 
 // ---------- 题库（IndexedDB）与答案 ----------
@@ -1898,7 +2142,7 @@ function renderTips(){var el=$('s_tips');if(!el)return;var t=S.settings.tips||DE
 
 // ---------- 总控 ----------
 function go(t){if(t==='papers'&&!editing)renderPaperForm(null);[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderAll();window.scrollTo(0,0)}
-function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold()}
+function renderAll(){renderHome();renderExam();renderWeek();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}try{renderTimeTrend()}catch(e){}try{renderHandout()}catch(e){}renderEnCfg();renderPetCfg();renderSync();renderPapers();renderErrs();renderSettings();renderFormulaHelp();renderRedoTab();if(typeof renderSucai==='function')renderSucai();if(typeof renderVocab==='function')renderVocab();if(typeof renderCards==='function')renderCards();if(typeof applyTheme==='function')applyTheme();if(!editing)updForm();applyFold()}
 
 function isHttp(){return location.protocol==='http:'||location.protocol==='https:'}
 var TIKU_REPO='25550S/xingce-demo';
@@ -1986,6 +2230,8 @@ function localHasExtra(local,cloud){if(!local||!hasUserData(local))return false;
  if(extraKeys(local.mood,cloud.mood))return true;
  if(dayHasExtra(local.day,cloud.day))return true;
  if(typeof sucaiHasExtra==='function'&&sucaiHasExtra(local,cloud))return true;
+ if(typeof vocabHasExtra==='function'&&vocabHasExtra(local,cloud))return true;
+ if(typeof cardsHasExtra==='function'&&cardsHasExtra(local,cloud))return true;
  return false}
 function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),cloudN=dataScore(pack),sameAt=!!(pack&&pack.updatedAt&&pack.updatedAt===((local&&local.updatedAt)||localUpdatedAt()));
  if(!localAny&&cloudN>0)return'down';
@@ -1997,13 +2243,13 @@ function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),c
  return canPush?'up':'merge'}
 function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast)}
 function scheduleSync(fast){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()){try{renderOfflineHint()}catch(e){}return}if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
-function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
-function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}return n}
-function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;return false}
-function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
+function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
+function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}return n}
+function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;return false}
+function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),vocab:rd('vocab',{}),cards:rd('cards',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
 function combineLocal(a,b){if(!hasUserData(a))return b||a;if(!hasUserData(b))return a||b;return mergePack(a,b)}
 function captureLocal(startPack){return combineLocal(combineLocal(startPack,syncPack()),lsUserPack())}
-function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
+function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
 var SYNC_DEFER=false;
 function sessionBlocksPull(){return !!(SES&&!SES.done)}
 function loadSnaps(){try{var v=JSON.parse(lsGet(LS_SNAP)||'[]');return Array.isArray(v)?v.filter(function(x){return x&&x.pack&&typeof x.pack==='object'}):[]}catch(e){return []}}
@@ -2039,7 +2285,7 @@ function mergeQedit(a,b){a=normQedit(a);b=normQedit(b);var o={},keys={};Object.k
 function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if(cloudPack)migrateGkPack(cloudPack);var lt=localPack&&localPack.updatedAt||'',ct=cloudPack&&cloudPack.updatedAt||'';
  var newer,older;if(ct&&(!lt||ct>lt)){newer=cloudPack;older=localPack}else{newer=localPack;older=cloudPack}
  newer=newer||{};older=older||{};
- return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),meta:mergeMeta(newer.meta,older.meta)}}
+ return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),vocab:mergeVocab(localPack&&localPack.vocab,cloudPack&&cloudPack.vocab),cards:mergeCards(localPack&&localPack.cards,cloudPack&&cloudPack.cards),meta:mergeMeta(newer.meta,older.meta)}}
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
@@ -2511,7 +2757,7 @@ function bindPetCfg(){if(!$('pet_call'))return;var c=function(){return petC()};
  try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){renderPetCfg()}}catch(e){}
  ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,petUnlock,{capture:true,passive:true})})}
 var _rDue=renderDue,_rFoc=renderFocus,_rWk=renderWeak,_rTm=renderTimeTrend;renderDue=function(){_rDue();applyFold()};renderFocus=function(){_rFoc();applyFold()};renderWeak=function(){_rWk();applyFold()};renderTimeTrend=function(){_rTm();applyFold()};
-window.XG={go:go,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout};
+window.XG={go:go,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout};
 document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}try{renderOfflineHint()}catch(e){}try{bootSw()}catch(e){}
  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
  renderPaperForm(null);$('p_save').onclick=savePaper;$('p_cancel').onclick=function(){editing=null;renderPaperForm(null)};
@@ -2520,7 +2766,7 @@ document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer(
  $('e_files').onchange=function(){importFiles($('e_files').files).then(function(){$('e_files').value=''})};
  $('e_dir').onchange=function(){importFiles($('e_dir').files).then(function(){$('e_dir').value=''})};
  [].forEach.call(document.querySelectorAll('#e_filter button'),function(b){b.onclick=function(){curFilter=b.dataset.f;renderErrs()}});
- bindSettings();bindRedo();bindSync();bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();renderAll();try{petBoot()}catch(e){}qbLoad().then(function(){return migrateGkQb()}).then(function(){renderAll();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll()});if(typeof XLSX==='undefined')console.error('XLSX missing');
+ bindSettings();bindRedo();bindSync();bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();bindVocab();bindCards();bindOverview();renderAll();try{petBoot()}catch(e){}qbLoad().then(function(){return migrateGkQb()}).then(function(){renderAll();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll()});if(typeof XLSX==='undefined')console.error('XLSX missing');
 });
 })();
 </script>

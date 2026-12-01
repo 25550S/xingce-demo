@@ -87,7 +87,7 @@ function makeWorld(opts) {
   const location = {protocol: 'https:', host: '25550s.github.io', href: 'https://25550s.github.io/xingce-demo/', reload: function () { location.reloaded = true; }};
   const S = {
     settings: {}, papers: [], errbooks: {}, ans: {}, redo: [], marks: {tags: ['易混', '再看'], m: {}},
-    mast: {}, qedit: {}, day: {}, ui: {}, pet: null, mood: {}, sucai: {items: []}, meta: {},
+    mast: {}, qedit: {}, day: {}, ui: {}, pet: null, mood: {}, sucai: {items: []}, vocab: {items: []}, cards: {items: []}, meta: {},
   };
   Object.assign(S, opts.S || {});
   const code = [
@@ -122,7 +122,7 @@ function makeWorld(opts) {
     'function save(k){try{localStorage.setItem(P+k,JSON.stringify(S[k]))}catch(e){}if(!QUIET&&k!=="meta"&&typeof bumpSync==="function")bumpSync(false)}',
     'function uid(){return "u"+Math.random().toString(36).slice(2)}',
     'var SC_KINDS={word:"好词",sent:"好句",case:"案例"};',
-    'function saveAll(){["settings","papers","errbooks","meta","ans","redo","marks","mast","qedit","day","ui","pet","mood","sucai"].forEach(save)}',
+    'function saveAll(){["settings","papers","errbooks","meta","ans","redo","marks","mast","qedit","day","ui","pet","mood","sucai","vocab","cards"].forEach(save)}',
     extractFn('lsGet'), extractFn('lsSet'),
     extractFn('getToken'), extractFn('getGistId'), extractFn('getCloudAt'),
     extractFn('isDirty'), extractFn('setDirty'), extractFn('setCloudAt'),
@@ -137,6 +137,8 @@ function makeWorld(opts) {
     extractFn('mergeAns'), extractFn('paperKey'), extractFn('mergePapers'), extractFn('mergeRedo'),
     extractFn('mergeMarks'), extractFn('mergeErrbooks'), extractFn('mergeMeta'), extractFn('mergeQedit'),
     extractFn('normSucai'), extractFn('mergeSucai'), extractFn('sucaiHasExtra'), extractFn('sucaiItems'), extractFn('sucaiLiveCount'),
+    extractFn('vocabNorm'), extractFn('normVocabItem'), extractFn('normVocab'), extractFn('vocabItems'), extractFn('vocabLiveCount'), extractFn('mergeVocab'), extractFn('vocabHasExtra'),
+    extractFn('normCardItem'), extractFn('normCards'), extractFn('cardItems'), extractFn('cardsLiveCount'), extractFn('mergeCards'), extractFn('cardsHasExtra'),
     extractFn('mergePack'),
     extractFn('fmtSyncTime'), extractFn('setSyncSt'), extractFn('syncStHtml'), extractFn('syncBarHtml'),
     extractFn('bindSyncBar'), extractFn('renderSync'),
