@@ -1271,7 +1271,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120121;
+var APP_VER=2026120301;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1344,7 +1344,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -1356,7 +1356,13 @@ function isBackupPack(d){return!!(d&&typeof d==='object'&&d.app==='行测成长�
 
 function modName(k){for(var i=0;i<MODS.length;i++)if(MODS[i].k===k)return MODS[i].n;return''}
 function zxWords(){return String(S.settings.zx||'').split(/[,，、\s]+/).filter(Boolean)}
-function layoutOf(name){var b=name&&QB[name];return(b&&b.layout)?b.layout:S.settings.layout}
+function deriveLayout(paper){if(!paper||!paper.qs)return null;var acc={},n,q,m,num,a,L=null,def;
+ for(n in paper.qs){if(!Object.prototype.hasOwnProperty.call(paper.qs,n))continue;q=paper.qs[n];m=q&&q.m;num=+n;if(!m||!isFinite(num))continue;a=acc[m]||(acc[m]={min:num,max:num,t:0});a.t++;if(num<a.min)a.min=num;if(num>a.max)a.max=num}
+ if(!Object.keys(acc).length)return null;
+ (MODS||[]).forEach(function(mod){a=acc[mod.k];if(!a)return;def=(DEF_LAYOUT&&DEF_LAYOUT[mod.k])||{};L=L||{};L[mod.k]={t:a.t,s:def.s,r:a.min+'-'+a.max}});
+ return L}
+function layoutOf(name){var b=name&&QB[name],d;if(b&&b.layout)return b.layout;if(b&&(d=deriveLayout(b)))return d;return S.settings.layout}
+
 function modRange(mod,name){var L=(layoutOf(name)||S.settings.layout)[mod];var m=L&&String(L.r||'').match(/(\d+)\s*[-–~～至]\s*(\d+)/);return m?[+m[1],+m[2]]:null}
 function outOfRange(mod,q,name){if(q==null||S.settings.rangeCheck===false)return false;var r=modRange(mod,name);return!!r&&(q<r[0]||q>r[1])}
 function aliasList(){return String(S.settings.alias||'').split(/[,，\n]+/).map(function(x){var p=x.split(/=>|＝>|→/);return p.length===2?[p[0].trim(),p[1].trim()]:null}).filter(function(x){return x&&x[0]})}
@@ -2438,7 +2444,7 @@ function parsePaperTxt(text,fname){var m=String(fname||'').match(/^[（(]\s*(\d+
   var nx=lastO?String.fromCharCode(lastO.charCodeAt(0)+1):'A';var on=line.match(/^\s*([A-D])([\u4e00-\u9fa5“].*)$/);if(on&&on[1]===nx&&nx<='D'&&(lastO||cur.s.length)){cur.o[nx]=on[2];lastO=nx;return}
   if(!line.trim())return;if(lastO){cur.o[lastO]+=line.trim();return}cur.s.push(line)});
  var out={};Object.keys(qs).forEach(function(n){var x=qs[n];['B','C','D'].forEach(function(L,ix){var P0=['A','B','C'][ix];if(!x.o[L]&&x.o[P0]){var re=new RegExp('^(.*[^A-Za-z])'+L+'\\s*[.．、]?\\s*([\\u4e00-\\u9fa5“（(0-9].*)$');var mm=x.o[P0].match(re);if(mm&&mm[1].length>1){x.o[P0]=mm[1].trim();x.o[L]=mm[2].trim()}}});out[n]={m:x.m,s:x.s.join('\n').trim(),o:['A','B','C','D'].map(function(k){return x.o[k]||''}),f:x.f,mi:x.mi}});
- return{name:name,file:fname,qs:out,mats:mats.map(function(a){return a.join('\n').trim()}),count:Object.keys(out).length,figs:figs,at:new Date().toLocaleString('zh-CN')}}
+ return{name:name,file:fname,qs:out,mats:mats.map(function(a){return a.join('\n').trim()}),count:Object.keys(out).length,figs:figs,at:new Date().toLocaleString('zh-CN'),layout:typeof deriveLayout==='function'?deriveLayout({qs:out}):null}}
 function parseAnsTxt(text){var res={},n=0;String(text).split(/\r?\n/).forEach(function(l){var m=l.match(/(\S*?套题\s*\d+)\s*第\s*(\d+)\s*题\s*[：:]\s*([A-Da-d])/);if(m){var p=m[1].replace(/\s+/g,'').replace(/^.*?(套题\d+)$/,'$1');(res[p]=res[p]||{})[m[2]]=m[3].toUpperCase();n++}});return{map:res,n:n}}
 function absQ(mod,q){return q}
 function ansOf(paper,q,row){if(!paper||q==null)return row&&row.ans||'';var a=S.ans[paper]&&S.ans[paper][q];if(a)return a;var e=EMB_ANS[paper];if(e&&e.charAt(q-1)&&e.charAt(q-1)!=='-')return e.charAt(q-1);return row&&row.ans||''}
