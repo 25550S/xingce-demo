@@ -25,11 +25,11 @@ function extractVar(name) {
 
 function make() {
   const src =
-    'var S={ui:null};var saved=[];function save(k){saved.push(k)}' +
+    'var S={ui:null};var saved=[];function save(k){saved.push(k)}function toast(){}' +
     extractFn('parseWhen') +
     extractVar('OV_TOP') + extractVar('OV_GROUPS') +
     ['ovKnownTop', 'ovModDefault', 'ovDefaultLayout', 'normOv', 'ovLayout', 'ovTopItems', 'ovMode', 'ovMoveTop',
-      'ovSetTopOn', 'ovSetMode', 'ovSetGroupOpen', 'ovCommit', 'ovFolded', 'ovReset', 'normUi', 'mergeUi'].map(extractFn).join('') +
+      'ovSetTopOn', 'ovSetMode', 'ovSetGroupOpen', 'ovSaveUi', 'ovCommit', 'ovFolded', 'ovReset', 'normUi', 'mergeUi'].map(extractFn).join('') +
     'return{S:S,saved:saved,OV_TOP:OV_TOP,OV_GROUPS:OV_GROUPS,normOv:normOv,ovLayout:ovLayout,ovTopItems:ovTopItems,ovMode:ovMode,' +
     'ovMoveTop:ovMoveTop,ovSetTopOn:ovSetTopOn,ovSetMode:ovSetMode,ovSetGroupOpen:ovSetGroupOpen,ovCommit:ovCommit,ovFolded:ovFolded,' +
     'ovReset:ovReset,normUi:normUi,mergeUi:mergeUi,ovDefaultLayout:ovDefaultLayout};';
@@ -150,7 +150,7 @@ test('page structure: 当日任务 is the first thing in the overview, groups an
   assert.ok(home.includes('id="h_more"') && home.includes('id="h_menu"'));
   assert.ok(home.indexOf('id="h_menu"') < home.indexOf('id="h_copy"') && home.indexOf('id="h_copy"') < home.indexOf('id="h_pkg"') && home.indexOf('id="h_pkg"') < home.indexOf('id="ovDash"'));
   assert.ok(home.includes('id="bookCard"') && home.includes('id="examCard"') && home.includes('id="dueCard"') && home.includes('id="weakCard"'));
-  assert.ok(html.includes('id="ovCfgCard"') && html.includes('id="ovcfg_reset"') && html.includes('id="set_overview"'));
+  assert.ok(html.includes('id="ovCfgCard"') && html.includes('id="ovcfg_reset"') && html.includes('id="set_layout"'));
   assert.ok(!html.includes('id="ovFoldBar"'));
 });
 
@@ -170,7 +170,8 @@ test('duplicates: 薄弱考点 / 到期重做 short lists are gone from the top;
 });
 
 test('version and changelog', () => {
-  assert.equal(appVer.appVer, 2026120306);
-  assert.match(html, /var APP_VER=2026120306;/);
+  assert.equal(appVer.appVer, 2026120307);
+  assert.match(html, /var APP_VER=2026120307;/);
   assert.match(html, /\{ver:2026120306,items:\[/);
+  assert.match(html, /\{ver:2026120307,items:\[/);
 });
