@@ -46,9 +46,10 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120313 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120313);
-  assert.match(html, /var APP_VER=2026120313;/);
+test('APP_VER is 2026120314 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120314);
+  assert.match(html, /var APP_VER=2026120314;/);
+  assert.match(html, /\{ver:2026120314,items:\[/);
   assert.match(html, /\{ver:2026120313,items:\[/);
 });
 
@@ -136,7 +137,7 @@ test('preset pack covers 夏商周秦汉, keeps Tang, and marks 碎叶 李白 as
   });
   const boot = A.csmapBoot(null);
   assert.equal(boot.seeded, true);
-  assert.equal(boot.seedVer, 2);
+  assert.equal(boot.seedVer, 3);
   assert.equal(boot.year, -221);
   assert.equal(A.csmapLivePoints(boot).length, p.points.length);
   const cleared = A.normCsmap({
@@ -163,7 +164,7 @@ test('seed merge adds history points without restoring deleted Tang pins', () =>
       : x)
   });
   const merged = A.csmapBoot(old);
-  assert.equal(merged.seedVer, 2);
+  assert.equal(merged.seedVer, 3);
   assert.equal(merged.year, 750, 'do not reset an existing user year');
   assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changping'));
   assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changan'));
@@ -200,8 +201,8 @@ test('era filter, layers, and link lookup', () => {
   s.layers.battle = false;
   s.layers.person = true;
   const personOnly = A.csmapVisible(s).map((x) => x.id);
-  assert.ok(personOnly.includes('p_bo') && personOnly.includes('p_yinxu'));
-  assert.ok(!personOnly.includes('p_muye'));
+  assert.ok(personOnly.includes('p_tang') && personOnly.includes('p_yiyin') && personOnly.includes('p_fuhao'));
+  assert.ok(!personOnly.includes('p_bo') && !personOnly.includes('p_yinxu') && !personOnly.includes('p_muye'));
   s.layers = A.csmapDefLayers();
   Object.keys(s.layers).forEach((k) => { s.layers[k] = false; });
   assert.equal(A.csmapVisible(s).length, 0, 'all layers off hides every tagged point');
@@ -458,4 +459,51 @@ test('panel linkifies other place names and lists user points in the era chronic
   assert.equal(mine[0].place, '毫邑纪事');
   const xia = A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0];
   assert.equal(boot.userPoints(xia, pack).length, 0);
+});
+
+test('layer filter uses kind only, so capitals and people no longer appear together', () => {
+  const A = make();
+  const s = A.csmapBoot(null);
+  s.eraOnly = false;
+  s.layers = A.csmapDefLayers();
+  Object.keys(s.layers).forEach((k) => { s.layers[k] = (k === 'person'); });
+  const person = A.csmapVisible(s);
+  const names = person.map((p) => p.place);
+  assert.ok(names.includes('管仲') && names.includes('齐桓公'));
+  assert.ok(!names.includes('临淄') && !names.includes('亳') && !names.includes('殷墟'));
+  assert.ok(person.every((p) => A.csmapKindOf(p) === 'person'));
+  Object.keys(s.layers).forEach((k) => { s.layers[k] = (k === 'capital'); });
+  const caps = A.csmapVisible(s);
+  const cn = caps.map((p) => p.place);
+  assert.ok(cn.includes('临淄') && cn.includes('亳'));
+  assert.ok(!cn.includes('管仲') && !cn.includes('齐桓公'));
+  assert.ok(caps.every((p) => A.csmapKindOf(p) === 'capital'));
+  s.points.push({id: 'stale_cap', place: '临淄旧数据', period: '春秋', y: -679, kind: 'capital', layers: ['capital', 'person'], lat: 36.8, lng: 118.3});
+  s.layers = {person: true, capital: false, event: false, landmark: false, battle: false};
+  assert.ok(!A.csmapVisible(s).some((p) => p.id === 'stale_cap'), 'stale multi-tag capital stays hidden on 人物');
+  s.layers.person = false;
+  s.layers.capital = true;
+  assert.ok(A.csmapVisible(s).some((p) => p.id === 'stale_cap'), 'stale multi-tag capital still shows on 都城 by kind');
+});
+
+test('春秋五霸 are independent person points with both traditional lists chained', () => {
+  const A = make();
+  const s = A.csmapBoot(null);
+  const by = Object.fromEntries(s.points.map((p) => [p.id, p]));
+  ['p_huan', 'p_xiang', 'p_wen', 'p_mu', 'p_zhuang', 'p_helu', 'p_goujian'].forEach((id) => {
+    assert.ok(by[id] && by[id].kind === 'person' && A.csmapKindOf(by[id]) === 'person', id);
+  });
+  function has(a, b) {
+    return s.links.some((l) => !l.del && l.a === a && l.b === b && l.kind === 'seq');
+  }
+  assert.ok(has('p_huan', 'p_xiang') && has('p_xiang', 'p_wen') && has('p_wen', 'p_mu') && has('p_mu', 'p_zhuang'), '说法一 time order');
+  assert.ok(has('p_huan', 'p_wen') && has('p_wen', 'p_zhuang') && has('p_zhuang', 'p_helu') && has('p_helu', 'p_goujian'), '说法二');
+  const ofHuan = A.csmapLinksOf('p_huan', s).filter((l) => !l.del && l.kind === 'seq');
+  const next = ofHuan.map((l) => A.csmapOther(l, 'p_huan')).sort();
+  assert.deepEqual(next, ['p_wen', 'p_xiang']);
+  assert.ok(s.links.some((l) => l.a === 'p_xinzheng' && l.b === 'p_handan'), '秦灭六国 starts 韩→赵');
+  const pack = JSON.parse(fs.readFileSync(path.join(root, 'csmap-presets.json'), 'utf8'));
+  pack.points.forEach((pt) => {
+    assert.deepEqual(pt.layers, [pt.kind], pt.place);
+  });
 });
