@@ -201,12 +201,12 @@ test('sucai norm, merge by id (newer wins), soft delete, filter', function () {
 });
 
 test('backup and gist sync payload include sucai; merge keys updated', function () {
-  assert.match(html, /function doExport\(\)\{var data=\{app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date\(\)\.toISOString\(\),settings:S\.settings,papers:S\.papers,errbooks:S\.errbooks,ans:S\.ans,redo:S\.redo,marks:S\.marks,mast:S\.mast,qedit:S\.qedit,day:S\.day,ui:S\.ui,pet:S\.pet,mood:S\.mood,sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?\}/);
-  assert.match(html, /sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?,meta:\{lastBackup:/);
-  assert.match(html, /sucai:rd\('sucai',\{\}\),vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}(?:,zzrecite:rd\('zzrecite',\{\}\))?/);
-  assert.match(html, /sucai:mergeSucai\(localPack&&localPack\.sucai,cloudPack&&cloudPack\.sucai\),vocab:mergeVocab\(localPack&&localPack\.vocab,cloudPack&&cloudPack\.vocab\),cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)(?:,zzrecite:mergeZz\(localPack&&localPack\.zzrecite,cloudPack&&cloudPack\.zzrecite\))?/);
+  assert.match(html, /function doExport\(\)\{var data=\{app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date\(\)\.toISOString\(\),settings:S\.settings,papers:S\.papers,errbooks:S\.errbooks,ans:S\.ans,redo:S\.redo,marks:S\.marks,mast:S\.mast,qedit:S\.qedit,day:S\.day,ui:S\.ui,pet:S\.pet,mood:S\.mood,sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?(?:,csmap:S\.csmap)?\}/);
+  assert.match(html, /sucai:S\.sucai,vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?(?:,csmap:S\.csmap)?,meta:\{lastBackup:/);
+  assert.match(html, /sucai:rd\('sucai',\{\}\),vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}(?:,zzrecite:rd\('zzrecite',\{\}\))?(?:,csmap:rd\('csmap',\{\}\))?/);
+  assert.match(html, /sucai:mergeSucai\(localPack&&localPack\.sucai,cloudPack&&cloudPack\.sucai\),vocab:mergeVocab\(localPack&&localPack\.vocab,cloudPack&&cloudPack\.vocab\),cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)(?:,zzrecite:mergeZz\(localPack&&localPack\.zzrecite,cloudPack&&cloudPack\.zzrecite\))?(?:,csmap:mergeCsmap\(localPack&&localPack\.csmap,cloudPack&&cloudPack\.csmap\))?/);
   assert.match(html, /sucaiHasExtra\(local,cloud\)/);
   assert.match(html, /vocabHasExtra\(local,cloud\)/);
   assert.match(html, /cardsHasExtra\(local,cloud\)/);
-  assert.match(html, /\['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'(?:,'zzrecite')?\]/);
+  assert.match(html, /\['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'(?:,'zzrecite')?(?:,'csmap')?\]/);
 });
