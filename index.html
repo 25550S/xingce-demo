@@ -1271,7 +1271,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120301;
+var APP_VER=2026120304;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1344,7 +1344,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -3231,6 +3231,9 @@ function loadBuiltinTiku(){if(!isHttp())return Promise.resolve({ok:false,reason:
 var SYNC_TIMER=null,SYNC_ST={msg:'',ok:null,at:''},SYNC_INFLIGHT=null,SYNC_QUEUED=false,SYNC_LAST_AUTO=0,SYNC_FAST=false,SYNC_GEN=0,APP_STALE=false,APP_VER_OK=false,APP_REMOTE_VER=0,APP_VER_P=null,SYNC_TEST=null;
 var GH_FILE='xingce-growth-sync.json';
 var GH_DESC='行测成长记云端同步（私有数据，请勿公开）';
+var SYNC_JSON_MAX=800000;
+function utf8Bytes(s){s=s==null?'':String(s);try{if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(s).length}catch(e){}try{if(typeof Blob!=='undefined')return new Blob([s]).size}catch(e2){}return s.length}
+function packJsonSize(pack){try{return utf8Bytes(JSON.stringify(pack))}catch(e){return 0}}
 var GH_API='https://api.github.com/gists';
 var LS_TOK=P+'gh_token',LS_GIST=P+'gh_gist_id',LS_CLOUD=P+'gh_cloud_at',LS_DIRTY=P+'gh_dirty',LS_SNAP=P+'presync_snap';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -3346,7 +3349,7 @@ function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
-function syncFailNext(msg){msg=String(msg||'');if(/网络暂不可用/.test(msg))return'请检查网络，连上后再点「立即同步」。数据还在这台设备上，不会丢。';if(/不是最新版|请刷新/.test(msg))return'请刷新页面后再保存或同步，以免旧数据覆盖新数据。';if(/钥匙无效|已过期|复制完整/.test(msg))return'请到「设置 → 同步」重新粘贴完整的同步钥匙，或重新生成一把。';if(/请先粘贴/.test(msg))return'打开「设置 → 同步」，粘贴钥匙后点「连接并开启自动同步」。';if(/权限不足|gist 权限/.test(msg))return'请重新生成同步钥匙，并确认勾选了 gist 权限。';if(/太频繁/.test(msg))return'请过几分钟再点「立即同步」。';return'请稍后点「立即同步」重试。数据已保存在本机。'}
+function syncFailNext(msg){msg=String(msg||'');if(/网络暂不可用/.test(msg))return'请检查网络，连上后再点「立即同步」。数据还在这台设备上，不会丢。';if(/不是最新版|请刷新/.test(msg))return'请刷新页面后再保存或同步，以免旧数据覆盖新数据。';if(/钥匙无效|已过期|复制完整/.test(msg))return'请到「设置 → 同步」重新粘贴完整的同步钥匙，或重新生成一把。';if(/请先粘贴/.test(msg))return'打开「设置 → 同步」，粘贴钥匙后点「连接并开启自动同步」。';if(/权限不足|gist 权限/.test(msg))return'请重新生成同步钥匙，并确认勾选了 gist 权限。';if(/太频繁/.test(msg))return'请过几分钟再点「立即同步」。';if(/体积过大/.test(msg))return'数据仍在这台设备上。请稍后重试；若仍失败，可先导出一份备份。';if(/程序出错|跨域|读 raw 文件|读主文件/.test(msg))return'请稍后点「立即同步」重试。数据已保存在本机。';return'请稍后点「立即同步」重试。数据已保存在本机。'}
 function syncFailHtml(msg){return'<div class="sync-fail"><b>同步没有成功</b><div>原因：'+esc(msg)+'</div><div>下一步：'+esc(syncFailNext(msg))+'</div></div>'}
 function syncStHtml(){if(SYNC_ST.msg)return SYNC_ST.ok===false?syncFailHtml(SYNC_ST.msg):'<span class="'+(SYNC_ST.ok?'okc':'mut')+'">'+esc(SYNC_ST.msg)+'</span>';
  if(getToken())return'<span class="mut">同步钥匙已保存在本机浏览器。打开页面或回到前台时会自动同步。</span>';
@@ -3358,28 +3361,40 @@ function bindSyncBar(){if(!$('syncBar'))return;[].forEach.call(document.querySel
  [].forEach.call(document.querySelectorAll('#syncBar [data-sync]'),function(b){b.onclick=function(){setSyncSt(null,'正在同步…');syncNow({trigger:'manual'})}})}
 function renderSync(){if($('syncBar'))$('syncBar').innerHTML=syncBarHtml();if($('s_syncSt'))$('s_syncSt').innerHTML=syncStHtml();bindSyncBar();try{renderOfflineHint()}catch(e){}}
 function ghHeaders(json){var h={Authorization:'Bearer '+getToken(),Accept:'application/vnd.github+json'};if(json)h['Content-Type']='application/json';return h}
-function ghFetch(url,opts){opts=opts||{};var o={method:opts.method||'GET',headers:ghHeaders(!!opts.body),cache:'no-store'};if(opts.body!=null)o.body=typeof opts.body==='string'?opts.body:JSON.stringify(opts.body);
- return fetch(url,o).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return{ok:r.ok,status:r.status,j:j,t:t}})})}
-function classifyGhErr(res,net){if(net)return'网络暂不可用，数据已保存在本机，连网后会自动再同步。';
- var st=res&&res.status,msg=(res&&res.j&&(res.j.message||res.j.error))||'';
+function attachSyncErr(e,step,file){if(e&&typeof e==='object'){if(!e.step)e.step=step;if(!e.file)e.file=file;return e}return{message:String(e==null?'':e),step:step,file:file}}
+function ghFetch(url,opts){opts=opts||{};var method=opts.method||'GET',step=opts.step||(method==='PATCH'||method==='POST'?'PATCH':'读主文件'),file=opts.file||GH_FILE;
+ var o={method:method,headers:ghHeaders(!!opts.body),cache:'no-store'};if(opts.body!=null)o.body=typeof opts.body==='string'?opts.body:JSON.stringify(opts.body);
+ return fetch(url,o).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return{ok:r.ok,status:r.status,j:j,t:t,step:step,file:file}})},function(e){throw attachSyncErr(e,step,file)})}
+function syncErrText(res){if(res==null)return'';if(typeof res==='string')return res;return String((res.j&&(res.j.message||res.j.error))||res.message||res.err||'')}
+function isFetchFail(res){var t=syncErrText(res),n=res&&res.name||'';return/failed to fetch|networkerror when attempting to fetch|load failed|network request failed|err_connection|err_internet|err_name_not_resolved|err_timed_out|err_network|net::err/i.test(t)||(n==='TypeError'&&/fetch|network/i.test(t))}
+function isCodeErr(res){if(!res||res.status)return false;if(isFetchFail(res))return false;var n=res.name||'';return/TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError/.test(n)||(n==='Error'&&!!syncErrText(res))}
+function isOfflineNow(){try{if(typeof netOnline==='function')return!netOnline();return typeof navigator!=='undefined'&&navigator&&navigator.onLine===false}catch(e){return false}}
+function classifyGhErr(res,net){var st=res&&res.status,msg=syncErrText(res),file=(res&&res.file)||'',step=(res&&res.step)||'',where=(step||'同步')+(file?'「'+file+'」':'');
+ if(st===413||st===422||/too large|size limit|cannot be larger|payload|entity too large/i.test(msg)){var n=+((res&&res.bytes)||0);return'同步数据体积过大'+(n?'（约 '+Math.round(n/1000)+' KB）':'')+'，未能写入云端。数据已保存在本机。'}
  if(st===401)return'同步钥匙无效或已过期，请检查是否复制完整（或重新生成）。';
  if(st===403&&/rate\s*limit/i.test(msg))return'请求太频繁，请稍后再试。';
  if(st===403)return'权限不足，请确认生成钥匙时勾选了 gist 权限。';
+ if(isCodeErr(res))return'同步时程序出错，数据已保存在本机。请稍后重试。';
+ if(isOfflineNow())return'网络暂不可用，数据已保存在本机，连网后会自动再同步。';
+ if(isFetchFail(res)||(!st&&net)){if(step==='读 raw 文件')return where+'未能完成。若网络正常，可能是跨域被拦截。数据已保存在本机，请稍后重试。';if(step==='PATCH'||step==='POST')return where+'未能完成。若网络正常，可能是数据包太大被中断。数据已保存在本机，请稍后重试。';if(step==='读主文件')return where+'未能完成。若网络正常，请稍后重试。数据已保存在本机。';return where+'未能完成。若网络正常，请稍后重试。数据已保存在本机。'}
  return'同步失败'+(st?'（'+st+'）':'')+'，请稍后重试。'}
 function gistFile(g){return g&&g.files&&(g.files[GH_FILE]||null)}
 function parsePackText(text){if(!text)return null;var p=JSON.parse(text);if(!p||typeof p!=='object')return null;return p}
+function fetchGistRaw(url,file){return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw{status:r.status,j:null,step:'读 raw 文件',file:file||GH_FILE};return r.text()},function(e){throw attachSyncErr(e,'读 raw 文件',file||GH_FILE)})}
 function readGistPack(g){var f=gistFile(g);if(!f)return Promise.resolve({gist:g,pack:null,stamp:g&&g.updated_at||''});
  var go=function(text){var pack=null;try{pack=parsePackText(text)}catch(e){pack=null}return{gist:g,pack:pack,stamp:(pack&&pack.updatedAt)||(g&&g.updated_at)||''}};
- if(f.truncated&&f.raw_url)return fetch(f.raw_url,{headers:ghHeaders(false),cache:'no-store'}).then(function(r){if(!r.ok)throw {status:r.status,j:null};return r.text()}).then(go);
+ if(f.truncated&&f.raw_url)return fetchGistRaw(f.raw_url,f.filename||GH_FILE).then(go);
  return Promise.resolve(go(f.content))}
 function searchGists(){function page(n,best){if(n>3)return Promise.resolve(best);return ghFetch(GH_API+'?per_page=100&page='+n).then(function(res){if(!res.ok)throw res;var arr=Array.isArray(res.j)?res.j:[];arr.forEach(function(g){if(gistFile(g)&&(!best||(g.updated_at||'')>(best.updated_at||'')))best=g});if(arr.length<100)return best;return page(n+1,best)})}return page(1,null)}
 function loadCloud(){if(SYNC_TEST&&SYNC_TEST.loadCloud)return SYNC_TEST.loadCloud();var id=getGistId();
  function afterList(g){if(!g)return{gist:null,pack:null,stamp:''};lsSet(LS_GIST,g.id);return ghFetch(GH_API+'/'+g.id).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return loadCloud()}if(!res.ok)throw res;return readGistPack(res.j)})}
  if(id)return ghFetch(GH_API+'/'+id).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return searchGists().then(afterList)}if(!res.ok)throw res;return readGistPack(res.j)});
  return searchGists().then(afterList)}
-function pushPack(pack,gist){if(SYNC_TEST&&SYNC_TEST.pushPack)return SYNC_TEST.pushPack(pack,gist);var body={description:GH_DESC,files:{}};body.files[GH_FILE]={content:JSON.stringify(pack)};
- if(gist&&gist.id)return ghFetch(GH_API+'/'+gist.id,{method:'PATCH',body:body}).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return pushPack(pack,null)}if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j});
- body.public=false;return ghFetch(GH_API,{method:'POST',body:body}).then(function(res){if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j})}
+function pushPack(pack,gist){if(SYNC_TEST&&SYNC_TEST.pushPack)return SYNC_TEST.pushPack(pack,gist);var raw=JSON.stringify(pack),bytes=typeof utf8Bytes==='function'?utf8Bytes(raw):raw.length;
+ if(typeof SYNC_JSON_MAX==='number'&&bytes>SYNC_JSON_MAX)return Promise.reject({status:413,j:{message:'too large'},bytes:bytes,step:'PATCH',file:GH_FILE});
+ var body={description:GH_DESC,files:{}};body.files[GH_FILE]={content:raw};
+ if(gist&&gist.id)return ghFetch(GH_API+'/'+gist.id,{method:'PATCH',body:body,step:'PATCH',file:GH_FILE}).then(function(res){if(res.status===404){lsSet(LS_GIST,'');return pushPack(pack,null)}if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j});
+ body.public=false;return ghFetch(GH_API,{method:'POST',body:body,step:'PATCH',file:GH_FILE}).then(function(res){if(!res.ok)throw res;lsSet(LS_GIST,res.j.id);return res.j})}
 function okMsg(kind,stamp){var t=fmtSyncTime(stamp||new Date().toISOString());
  if(kind==='up')return'已同步到云端'+(t?'（'+t+'）':'');
  if(kind==='down')return'已从云端同步'+(t?'（'+t+'）':'');
