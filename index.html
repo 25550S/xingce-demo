@@ -96,11 +96,9 @@ button.btn:disabled{opacity:.45;cursor:default}
 .q-mat{margin:0}
 .prwrap.wide{max-width:1120px}
 .q-zl{display:flex;flex-direction:column;gap:12px}
-.q-zl .q-qcol{order:1}
-.q-zl .q-matcol{order:2}
+.q-zl .q-mat{max-height:none;overflow:visible}
 @media(min-width:900px){
-  .q-zl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);gap:16px 24px;align-items:start}
-  .q-zl .q-qcol,.q-zl .q-matcol{order:0}
+  .q-zl{gap:16px}
   .q-zl .q-mat{max-height:none;overflow:visible}
 }
 #bookCard{margin:0 0 20px}
@@ -115,7 +113,7 @@ button.btn:disabled{opacity:.45;cursor:default}
 .bc-acc b.okc{color:var(--ok)}
 .bc-due b.on{color:var(--bad)}
 
-.mat{border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:10px 0;background:#fafaf8;max-height:360px;overflow:auto}.mat summary{cursor:pointer;color:var(--acc)}
+.mat{border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:10px 0;background:#fafaf8;max-height:none;overflow:visible}.mat .q-seglab{margin:0 0 8px}
 .fig{background:var(--banner-bg);border:1px solid var(--banner-bd);color:var(--banner-txt);border-radius:6px;padding:6px 12px;margin:10px 0;font-size:13px}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;font-family:inherit;color:var(--txt);line-height:1.6}
@@ -1383,8 +1381,8 @@ function figQHtml(it,q,fi,textHtml){if(!fi||!fi.q)return textHtml;
  var extra=q&&q.ed&&q.s?'<div class="stem pre q-stem">'+figEsc(q.s)+'</div>':(q&&q.s?'<details class="qfig-txt"><summary>文字版题干</summary><div class="pre">'+figEsc(q.s)+'</div></details>':'');
  return'<div class="qfigw"><div class="q-seglab">原题图</div>'+figBox(fi.p,'q',fi.n,fi.q)+'<div class="qfig-alt">'+textHtml+'</div>'+extra+'</div>'}
 function figMatHtml(it,q,fi,key,open){if(!fi||!fi.m)return null;var txt=q&&q.mat?'<div class="qfig-alt"><div class="pre">'+figEsc(q.mat)+'</div></div>':'<div class="qfig-alt mut">材料图暂时没加载出来，请看原卷。</div>';
- var attr=(key?' data-matkey="'+figEsc(key)+'"':'')+(open?' open':'');
- return'<details class="mat matimg qfigw q-mat"'+attr+'><summary>材料（原题图，点击展开）</summary>'+figBox(fi.p,'m',fi.mk,fi.m,'mfig')+txt+'</details>'}
+ var attr=key?' data-matkey="'+figEsc(key)+'"':'';
+ return'<div class="mat matimg qfigw q-mat"'+attr+'><div class="q-seglab">材料</div>'+figBox(fi.p,'m',fi.mk,fi.m,'mfig')+txt+'</div>'}
 (function(){function obs(){var pr=document.getElementById('practice');if(!pr||!window.MutationObserver)return;new MutationObserver(function(){figHydrate(pr)}).observe(pr,{childList:true,subtree:true})}
  function boot(){obs();function later(fn){if(typeof requestAnimationFrame==="function")requestAnimationFrame(function(){setTimeout(fn,0)});else setTimeout(fn,0)}later(function(){figUserBoot()})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()})();
@@ -1401,7 +1399,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120307;
+var APP_VER=2026120308;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1474,7 +1472,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120305,items:['新增专用数据库同步：邮箱登录后，记录按类同步，私有套卷和图包会自动传到另一台设备']},{ver:2026120306,items:['总览最上面放「当日任务」，其余内容分成三组，默认收起','设置新增「布局」：可调总览顶部顺序，每个模块可显示、默认折叠或隐藏，也能恢复默认','手机总览首屏更紧凑：四项摘要排成一行，复制摘要和发给助手收进「更多」','没有数据的卡片不再占位，重复的数字只在展开时再出现']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签（「设置」始终显示），也可以一键恢复默认','总览的显示设置并入「布局」；浏览器存储空间满时点 ↑ ↓ 也会立即看到变化，并提示']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120305,items:['新增专用数据库同步：邮箱登录后，记录按类同步，私有套卷和图包会自动传到另一台设备']},{ver:2026120306,items:['总览最上面放「当日任务」，其余内容分成三组，默认收起','设置新增「布局」：可调总览顶部顺序，每个模块可显示、默认折叠或隐藏，也能恢复默认','手机总览首屏更紧凑：四项摘要排成一行，复制摘要和发给助手收进「更多」','没有数据的卡片不再占位，重复的数字只在展开时再出现']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签（「设置」始终显示），也可以一键恢复默认','总览的显示设置并入「布局」；浏览器存储空间满时点 ↑ ↓ 也会立即看到变化，并提示']},{ver:2026120308,items:['错题里的资料直接展开，不再点击才打开','资料放在选项上面，先看材料再看选项']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -2871,7 +2869,7 @@ function matIsOpen(key,defOpen){if(!key)return!!defOpen;
  return!!defOpen}
 function matSetOpen(key,on){if(!key)return;on=!!on;MAT_OPEN[key]=on;if(typeof SES!=='undefined'&&SES){SES.matOpen=SES.matOpen||{};SES.matOpen[key]=on}}
 function bindMatToggle(){if(typeof document==='undefined')return;[].forEach.call(document.querySelectorAll('#practice details.q-mat[data-matkey]'),function(d){d.addEventListener('toggle',function(){matSetOpen(d.getAttribute('data-matkey'),d.open)})})}
-function qMatWrap(inner,key,open,fig){return'<details class="mat'+(fig?' matimg qfigw':'')+' q-mat" data-matkey="'+esc(key)+'"'+(open?' open':'')+'><summary>'+(fig?'材料（原题图，点击展开）':'材料（点击展开）')+'</summary>'+inner+'</details>'}
+function qMatWrap(inner,key,open,fig){return'<div class="mat'+(fig?' matimg qfigw':'')+' q-mat" data-matkey="'+esc(key)+'"><div class="q-seglab">'+(fig?'材料（原题图）':'材料')+'</div>'+inner+'</div>'}
 function qBody(it,q,optsHtml){optsHtml=optsHtml||'';
  var fi=typeof figInfo==='function'?figInfo(it):null,zl=!!(it&&it.mod==='zl');
  var wide=typeof window!=='undefined'&&window.innerWidth>=900;
@@ -2886,8 +2884,8 @@ function qBody(it,q,optsHtml){optsHtml=optsHtml||'';
  var qcol='<div class="q-qcol">'+(fi?figQHtml(it,q,fi,t):t)+optsHtml+'</div>';
  var cls='q-layout'+(zl&&matHtml?' q-zl':'')+(matHtml?' q-hasmat':'');
  var h='<div class="'+cls+'">';
- if(zl&&matHtml)h+='<div class="q-matcol">'+matHtml+'</div>'+qcol;
- else h+=qcol+(matHtml?'<div class="q-matcol">'+matHtml+'</div>':'');
+ if(matHtml)h+='<div class="q-matcol">'+matHtml+'</div>';
+ h+=qcol;
  if(q&&q.src==='错题本')h+='<p class="mut">题目来自错题本「错题题目」列</p>';
  return h+'</div>'}
 function qLabel(it){if(it.q==null)return'';var aq=it.aq!=null?it.aq:absQ(it.mod,it.q);return' 第 '+it.q+' 题'+(aq!==it.q?'（卷内第 '+aq+' 题）':'')}

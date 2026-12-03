@@ -126,8 +126,8 @@ test('settings page: one 布局 section with nav first, then the overview blocks
 });
 
 test('version', () => {
-  assert.equal(appVer.appVer, 2026120307);
-  assert.match(html, /var APP_VER=2026120307;/);
+  assert.ok(appVer.appVer >= 2026120307);
+  assert.match(html, new RegExp('var APP_VER=' + appVer.appVer + ';'));
 });
 
 // ---------- real browser: real mouse clicks ----------

@@ -122,7 +122,7 @@ test('material collapse state defaults closed and is remembered, including share
   assert.equal(api.matIsOpen('mat:套题1:80:other'), false);
 });
 
-test('qBody puts the question first, collapses long material, and uses 资料 side-by-side class', function () {
+test('qBody always expands material and places it above options', function () {
   api.reset();
   const passage = '有个观点认为，城市治理既要看得见的设施，也要看不见的规则。公共服务、交通组织与邻里关系需要一起设计，才能让居民真正有获得感。这段讨论还提到社区议事、数字平台，以及如何把治理规则写进日常服务里。';
   const yy = api.qBody(
@@ -131,22 +131,16 @@ test('qBody puts the question first, collapses long material, and uses 资料 si
     '<div class="opts">opts</div>'
   );
   assert.match(yy, /class="q-layout q-hasmat"/);
-  assert.match(yy, /<details class="mat q-mat" data-matkey="/);
-  assert.doesNotMatch(yy, /<details[^>]* open/);
+  assert.match(yy, /<div class="mat q-mat" data-matkey="/);
+  assert.match(yy, /<div class="q-seglab">材料<\/div>/);
+  assert.doesNotMatch(yy, /<details/);
+  assert.doesNotMatch(yy, /点击展开/);
   assert.match(yy, /<div class="stem pre q-stem">这段文字意在表达：<\/div>/);
   assert.match(yy, /城市治理/);
   assert.match(yy, /class="opts"/);
-  // question column appears before material column for 言语
-  assert.ok(yy.indexOf('q-qcol') < yy.indexOf('q-matcol'));
-
-  const key = (yy.match(/data-matkey="([^"]+)"/) || [])[1];
-  assert.ok(key);
-  api.matSetOpen(key, true);
-  const yyOpen = api.qBody(
-    {paper: '套题3', mod: 'yy', q: 55, key: '套题3#55#yy'},
-    {s: passage + '\n这段文字意在表达：', o: ['A', 'B', 'C', 'D']}
-  );
-  assert.match(yyOpen, /data-matkey="[^"]+" open/);
+  // material appears above the question / options column
+  assert.ok(yy.indexOf('q-matcol') < yy.indexOf('q-qcol'));
+  assert.ok(yy.indexOf('城市治理') < yy.indexOf('class="opts"'));
 
   const zl = api.qBody(
     {paper: '套题1', mod: 'zl', q: 111, key: '套题1#111#zl'},
@@ -158,8 +152,9 @@ test('qBody puts the question first, collapses long material, and uses 资料 si
   assert.match(zl, /q-qcol/);
   assert.match(zl, /占比最高的一项是：/);
   assert.match(zl, /工业六大行业/);
-  // 资料: material column is first in DOM (left on desktop); CSS order shows question first on phone
+  assert.doesNotMatch(zl, /<details/);
   assert.ok(zl.indexOf('q-matcol') < zl.indexOf('q-qcol'));
+  assert.ok(zl.indexOf('工业六大行业') < zl.indexOf('class="opts"'));
 });
 
 // ---- 错题本对照 ----

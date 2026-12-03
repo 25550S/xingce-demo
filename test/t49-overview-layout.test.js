@@ -170,8 +170,8 @@ test('duplicates: 薄弱考点 / 到期重做 short lists are gone from the top;
 });
 
 test('version and changelog', () => {
-  assert.equal(appVer.appVer, 2026120307);
-  assert.match(html, /var APP_VER=2026120307;/);
+  assert.ok(appVer.appVer >= 2026120307);
+  assert.match(html, new RegExp('var APP_VER=' + appVer.appVer + ';'));
   assert.match(html, /\{ver:2026120306,items:\[/);
   assert.match(html, /\{ver:2026120307,items:\[/);
 });
