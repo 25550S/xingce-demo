@@ -252,19 +252,19 @@ test('daily task start, pause, resume, complete, persist, and sync fields', asyn
     fs.mkdirSync('/tmp/xingce-shots', {recursive: true});
     fs.writeFileSync('/tmp/xingce-shots/day-task-states.png', Buffer.from(shot.data, 'base64'));
 
+    await cdp.send('Runtime.evaluate', {expression: 'window.__oldDoc = true', returnByValue: true});
     await cdp.send('Page.reload', {ignoreCache: true});
-    const ready2 = await cdp.send('Runtime.evaluate', {
-      expression: `new Promise((resolve) => {
-        const tick = () => {
-          if (window.XG && document.getElementById('dtCols') && window.XG._S().day) resolve(true);
-          else setTimeout(tick, 50);
-        };
-        tick();
-        setTimeout(() => resolve(false), 20000);
-      })`,
-      awaitPromise: true,
-      returnByValue: true
-    });
+    const ready2 = {result: {value: false}};
+    for (let n = 0; n < 400 && !ready2.result.value; n++) {
+      try {
+        const r = await cdp.send('Runtime.evaluate', {
+          expression: `!window.__oldDoc && !!window.XG && !!document.getElementById('dtCols') && !!window.XG._S().day`,
+          returnByValue: true
+        });
+        if (r.result && r.result.value === true) ready2.result.value = true;
+      } catch (e) { /* the page is still navigating */ }
+      if (!ready2.result.value) await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     assert.equal(ready2.result.value, true, 'reload did not become ready');
     const persisted = await cdp.send('Runtime.evaluate', {
       expression: `(function () {
