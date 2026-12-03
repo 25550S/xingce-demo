@@ -1,0 +1,52 @@
+/* 常识地图 */
+#t-csmap{display:none}
+#t-csmap.on{display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
+.cs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cs-head h2{margin:0;font-size:18px;font-weight:600}
+.cs-head .row{gap:8px;flex-wrap:wrap}
+.cs-stage{position:relative;flex:1 1 auto;min-height:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#e4e6ea}
+#cs_map{position:absolute;inset:0;z-index:0;background:#e4e6ea}
+#cs_map.leaflet-container{font-family:inherit;background:#e4e6ea}
+.cs-tools{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 24px));pointer-events:none}
+.cs-tools>*{pointer-events:auto}
+.cs-layers{display:flex;flex-wrap:wrap;gap:6px}
+.cs-layers button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
+.cs-layers button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.cs-hint{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
+.cs-card{position:absolute;top:10px;right:10px;width:min(320px,46%);max-height:calc(100% - 20px);overflow:auto;z-index:3;padding:14px 16px}
+.cs-card> .row:first-child{flex-wrap:nowrap;align-items:flex-start}
+.cs-card h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--txt);flex:1;min-width:0}
+.cs-card .cs-k{margin:10px 0 0;font-size:12px;color:var(--mut);letter-spacing:.4px}
+.cs-card .cs-v{margin:2px 0 0;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.cs-card .row{margin-top:12px;gap:8px;flex-wrap:wrap}
+.cs-rel{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cs-rel button{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:12.5px;color:var(--txt);cursor:pointer}
+.cs-rel button:hover{border-color:var(--acc);color:var(--acc)}
+.cs-era{display:flex;flex-direction:column;gap:4px;padding:8px 4px 0}
+.cs-era-lab{font-size:13px}
+.cs-era-lab b{font-weight:600}
+.cs-era input[type=range]{width:100%;margin:0;min-height:28px;accent-color:var(--acc)}
+.cs-era-ticks{display:flex;justify-content:space-between;gap:0;overflow:hidden;min-height:18px}
+.cs-era-ticks span{flex:1 1 0;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cs-era-ticks span.maj{color:var(--txt)}
+.cs-pin{background:transparent;border:none}
+.cs-pin i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(31,35,40,.25),0 1px 3px rgba(20,20,30,.25)}
+.cs-pin.on i{width:18px;height:18px;box-shadow:0 0 0 2px var(--acc),0 1px 4px rgba(20,20,30,.3)}
+.cs-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.cs-form input,.cs-form select,.cs-form textarea{font:inherit;font-size:14px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+.cs-form textarea{min-height:64px;resize:vertical}
+.cs-checks{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:2px;color:var(--txt);font-size:13px}
+.cs-checks label{flex-direction:row;align-items:center;gap:6px;color:var(--txt);font-size:13px}
+#cs_pickBar{display:none}
+#cs_pickBar.on{display:block}
+html[data-theme="dark"] .cs-stage,#t-csmap #cs_map.leaflet-container{background:#1c1e22}
+html[data-theme="dark"] .cs-pin i{border-color:#1f2328}
+html[data-theme="dark"] .cs-layers button,html[data-theme="dark"] .cs-hint,html[data-theme="dark"] .cs-rel button{background:var(--card);border-color:var(--line);color:var(--txt)}
+@media(max-width:720px){
+  #t-csmap.on{min-height:calc(100vh - 150px)}
+  .cs-stage{min-height:380px}
+  .cs-card{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:46%;padding:12px 14px}
+  .cs-tools{max-width:calc(100% - 20px)}
+  .cs-era-ticks span.min{display:none}
+  .cs-era-ticks span{font-size:10px}
+}

@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const htmlFile = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const uiFile = fs.readFileSync(path.join(root, 'csmap-ui.js'), 'utf8');
+const html = htmlFile + '\n' + uiFile;
 const appVer = JSON.parse(fs.readFileSync(path.join(root, 'app-ver.json'), 'utf8'));
 
 function extractFn(name) {
@@ -167,4 +169,16 @@ test('UI has add / era slider below the map / layer toggles, and form does not a
   assert.doesNotMatch(extractFn('csmapFormHtml'), /经度|纬度|longitude|latitude|lng" placeholder/i);
   assert.match(extractFn('csmapDel'), /confirm\(/);
   assert.match(html, /相关真题（选填）/);
+});
+
+test('index stays under OneDrive 1MB; map skin and card templates load on demand', () => {
+  const bytes = fs.statSync(path.join(root, 'index.html')).size;
+  assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes, over the 1MB OneDrive cap');
+  assert.ok(fs.existsSync(path.join(root, 'csmap.css')));
+  assert.ok(fs.existsSync(path.join(root, 'csmap-ui.js')));
+  assert.match(htmlFile, /csmap\.css/);
+  assert.match(htmlFile, /csmap-ui\.js/);
+  assert.doesNotMatch(htmlFile, /function csmapFormHtml/);
+  assert.match(uiFile, /function csmapFormHtml/);
+  assert.match(uiFile, /function csmapCardHtml/);
 });
