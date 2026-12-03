@@ -40,15 +40,16 @@ function make(pack) {
       'csmapUpgradePoint', 'csmapApplySeed', 'normCsmap', 'csmapBoot',
       'mergeCsmap', 'csmapLivePoints', 'csmapLiveLinks', 'csmapLiveCount', 'csmapHasExtra',
       'csmapVisible', 'csmapLinksOf', 'csmapOther', 'csmapPinColor',
-      'csmapKindFields', 'csmapFieldHtml', 'csmapCardFields', 'csmapFormHtml', 'csmapCardHtml'].map(extractFn).join('') +
-    'return {CSMAP_LAYERS:CSMAP_LAYERS,CSMAP_ERAS:CSMAP_ERAS,CSMAP_Y0:CSMAP_Y0,CSMAP_DEF_Y:CSMAP_DEF_Y,CSMAP_SEED:CSMAP_SEED,csmapEraOf:csmapEraOf,csmapClampY:csmapClampY,csmapKindOf:csmapKindOf,csmapPresets:csmapPresets,normCsmap:normCsmap,csmapBoot:csmapBoot,csmapApplySeed:csmapApplySeed,mergeCsmap:mergeCsmap,csmapLivePoints:csmapLivePoints,csmapLiveLinks:csmapLiveLinks,csmapLiveCount:csmapLiveCount,csmapHasExtra:csmapHasExtra,csmapVisible:csmapVisible,csmapLinksOf:csmapLinksOf,csmapOther:csmapOther,csmapPinColor:csmapPinColor,csmapNormPoint:csmapNormPoint,csmapDefLayers:csmapDefLayers,csmapKindFields:csmapKindFields,csmapFormHtml:csmapFormHtml,csmapLayerSet:csmapLayerSet};';
+      'csmapKindFields', 'csmapFieldHtml', 'csmapCardFields', 'csmapFormHtml', 'csmapCardHtml',
+      'csmapPeriodEra', 'csmapInEra', 'csmapTickHtml', 'csmapClose', 'csmapOnMarkerClick'].map(extractFn).join('') +
+    'return {CSMAP_LAYERS:CSMAP_LAYERS,CSMAP_ERAS:CSMAP_ERAS,CSMAP_Y0:CSMAP_Y0,CSMAP_Y1:CSMAP_Y1,CSMAP_DEF_Y:CSMAP_DEF_Y,CSMAP_SEED:CSMAP_SEED,csmapEraOf:csmapEraOf,csmapClampY:csmapClampY,csmapKindOf:csmapKindOf,csmapPresets:csmapPresets,normCsmap:normCsmap,csmapBoot:csmapBoot,csmapApplySeed:csmapApplySeed,mergeCsmap:mergeCsmap,csmapLivePoints:csmapLivePoints,csmapLiveLinks:csmapLiveLinks,csmapLiveCount:csmapLiveCount,csmapHasExtra:csmapHasExtra,csmapVisible:csmapVisible,csmapPeriodEra:csmapPeriodEra,csmapInEra:csmapInEra,csmapTickHtml:csmapTickHtml,csmapOnMarkerClick:csmapOnMarkerClick,csmapLinksOf:csmapLinksOf,csmapOther:csmapOther,csmapPinColor:csmapPinColor,csmapNormPoint:csmapNormPoint,csmapDefLayers:csmapDefLayers,csmapKindFields:csmapKindFields,csmapFormHtml:csmapFormHtml,csmapCardHtml:csmapCardHtml,csmapLayerSet:csmapLayerSet};';
   return new Function(src)();
 }
 
-test('APP_VER is 2026120311 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120311);
-  assert.match(html, /var APP_VER=2026120311;/);
-  assert.match(html, /\{ver:2026120311,items:\[/);
+test('APP_VER is 2026120312 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120312);
+  assert.match(html, /var APP_VER=2026120312;/);
+  assert.match(html, /\{ver:2026120312,items:\[/);
 });
 
 test('nav includes 常识 as csmap, between 申论素材 and 设置', () => {
@@ -196,6 +197,56 @@ test('era filter, layers, and link lookup', () => {
   const rel = A.csmapLinksOf('p_changan', s);
   assert.ok(rel.length >= 2);
   assert.equal(A.csmapOther(rel[0], 'p_changan').length > 0, true);
+  s.eraOnly = true;
+  s.layers = A.csmapDefLayers();
+  s.year = -1310;
+  assert.equal(A.csmapEraOf(s.year).n, '商');
+  const shang = A.csmapVisible(s).map((x) => x.id);
+  assert.ok(shang.includes('p_bo') && shang.includes('p_yinxu') && shang.includes('p_muye'));
+  assert.ok(!shang.includes('p_mingtiao'), '鸣条 is 夏, not mixed into 商');
+  s.year = -1700;
+  const xia = A.csmapVisible(s).map((x) => x.id);
+  assert.ok(xia.includes('p_mingtiao') && xia.includes('p_yangcheng'));
+  assert.ok(!xia.includes('p_bo') && !xia.includes('p_yinxu'));
+  s.year = -900;
+  const xz = A.csmapVisible(s).map((x) => x.id);
+  assert.ok(xz.includes('p_hao'));
+  assert.ok(!xz.includes('p_muye'), '牧野 stays in 商 even if year sits on 西周 boundary');
+});
+
+test('timeline ticks sit on the year scale and follow the current era', () => {
+  const A = make();
+  const y0 = A.CSMAP_Y0, y1 = A.CSMAP_Y1, span = y1 - y0;
+  const htmlTicks = A.csmapTickHtml({year: -1310});
+  const shang = A.CSMAP_ERAS.filter((e) => e.k === 'shang')[0];
+  const xia = A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0];
+  const wantShang = ((shang.y0 - y0) / span * 100).toFixed(2);
+  const wantXia = ((xia.y0 - y0) / span * 100).toFixed(2);
+  assert.match(htmlTicks, new RegExp('left:' + wantShang + '%'));
+  assert.match(htmlTicks, new RegExp('left:' + wantXia + '%'));
+  assert.ok(Math.abs(+wantShang - +wantXia) > 5, '夏 and 商 are not equally spaced');
+  assert.match(htmlTicks, /class="[^"]*on[^"]*"[^>]*>商/);
+  assert.match(htmlTicks, /data-y="-1600"/);
+  assert.match(htmlTicks, /data-y="-1046"/);
+  const atQin = A.csmapTickHtml({year: -221});
+  assert.match(atQin, />秦</);
+  assert.doesNotMatch(atQin, />汉</);
+  const atHan = A.csmapTickHtml({year: 100});
+  assert.match(atHan, />汉</);
+  assert.doesNotMatch(atHan, />秦</);
+});
+
+test('detail card can be closed from the button, a blank map click, or the same point again', () => {
+  assert.match(extractFn('csmapDrawCard'), /csmapClose/);
+  assert.match(extractFn('csmapDrawCard'), /csmapGuardLayer/);
+  assert.match(extractFn('csmapOnMarkerClick'), /CS_SEL===id&&!CS_LINK_ON/);
+  assert.match(extractFn('csmapClose'), /csmapSelect\(null\)/);
+  assert.match(html, /if\(CS_SEL\|\|CS_EDIT\|\|CS_LINK_ON\)csmapClose\(\)/);
+  assert.match(extractFn('csmapCardHtml'), /cs-card-hd/);
+  assert.match(extractFn('csmapCardHtml'), /cs-card-bd/);
+  assert.match(extractFn('csmapFormHtml'), /cs-card-hd/);
+  assert.match(html, /z-index:20/);
+  assert.match(html, /#cs_cardClose,#cs_formCancel\{min-width:44px/);
 });
 
 test('merge by id keeps newer edits and extra local points for sync', () => {
