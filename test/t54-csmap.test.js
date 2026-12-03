@@ -46,10 +46,10 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120312 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120312);
-  assert.match(html, /var APP_VER=2026120312;/);
-  assert.match(html, /\{ver:2026120312,items:\[/);
+test('APP_VER is 2026120313 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120313);
+  assert.match(html, /var APP_VER=2026120313;/);
+  assert.match(html, /\{ver:2026120313,items:\[/);
 });
 
 test('nav includes 常识 as csmap, between 申论素材 and 设置', () => {
@@ -187,6 +187,24 @@ test('era filter, layers, and link lookup', () => {
   s.layers.landmark = true;
   assert.ok(A.csmapVisible(s).some((x) => x.id === 'p_suye'));
   assert.ok(A.csmapVisible(s).some((x) => x.id === 'p_yangzhou'));
+  s.year = -1310;
+  s.eraOnly = true;
+  s.layers = A.csmapDefLayers();
+  const shangAll = A.csmapVisible(s).map((x) => x.id);
+  assert.ok(shangAll.includes('p_bo') && shangAll.includes('p_yinxu') && shangAll.includes('p_muye'));
+  s.layers.person = false;
+  s.layers.capital = false;
+  s.layers.landmark = false;
+  const battleOnly = A.csmapVisible(s).map((x) => x.id);
+  assert.deepEqual(battleOnly.sort(), ['p_muye']);
+  s.layers.battle = false;
+  s.layers.person = true;
+  const personOnly = A.csmapVisible(s).map((x) => x.id);
+  assert.ok(personOnly.includes('p_bo') && personOnly.includes('p_yinxu'));
+  assert.ok(!personOnly.includes('p_muye'));
+  s.layers = A.csmapDefLayers();
+  Object.keys(s.layers).forEach((k) => { s.layers[k] = false; });
+  assert.equal(A.csmapVisible(s).length, 0, 'all layers off hides every tagged point');
   s.year = 100;
   s.layers = A.csmapDefLayers();
   const han = A.csmapVisible(s);
@@ -317,6 +335,14 @@ test('UI has add / era slider below the map / layer toggles, name labels and arr
   assert.match(extractFn('csmapIcon'), /cs-lab/);
   assert.match(extractFn('csmapRefreshMap'), /csmapAddLinkLine|csmapAddArrow/);
   assert.match(html, /function csmapAddArrow/);
+  assert.match(extractFn('csmapDrawChrome'), /aria-pressed/);
+  assert.match(extractFn('csmapDrawChrome'), /cs-layers-lab/);
+  assert.match(extractFn('csmapBindUi'), /data-cs-layer/);
+  assert.match(extractFn('csmapBindUi'), /s\.layers\[k\]=!s\.layers\[k\]/);
+  assert.match(extractFn('csmapRefreshMap'), /!ids\[oid\]/);
+  const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
+  assert.match(css, /html\[data-theme="dark"\] \.cs-layers button\.on/);
+  assert.match(css, /\.cs-layers button\.on\{background:var\(--acc\)/);
 });
 
 test('each era has an event chronicle drawn from the study notes', () => {
@@ -368,4 +394,68 @@ test('add flow is self-contained in the single file and stays under OneDrive 1MB
   assert.match(html, /csmap-presets\.json/);
   assert.match(html, /function csmapWarmPresets/);
   assert.ok(fs.existsSync(path.join(root, 'csmap-presets.json')));
+});
+
+test('0313 ships a companion panel for the period list, era zoom, and jump links', () => {
+  const panelPath = path.join(root, 'csmap-panel.js');
+  assert.ok(fs.existsSync(panelPath));
+  const panel = fs.readFileSync(panelPath, 'utf8');
+  assert.match(html, /function csmapLoadPanel/);
+  assert.match(html, /csmap-panel\.js/);
+  assert.match(extractFn('csmapEnter'), /csmapLoadPanel\(\)/);
+  assert.match(html, /所属朝代/);
+  assert.match(extractFn('csmapFormHtml'), /cs_f_period/);
+  assert.match(extractFn('csmapBlank'), /period:era\?era\.n:''/);
+  const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
+  assert.match(css, /\.cs-list\{/);
+  assert.match(css, /\.cs-golink/);
+  assert.match(css, /#t-csmap\.cs-list-open \.cs-list/);
+  assert.match(css, /#cs_listTog\{display:inline-flex\}/);
+  assert.match(html, /滑朝缩放/);
+  assert.match(html, /自加点写入事件记/);
+  assert.doesNotMatch(html, /真题对接错题本/);
+  assert.doesNotMatch(panel, /startSession|matchErr|data-cs-q|打开错题/);
+});
+
+test('panel linkifies other place names and lists user points in the era chronicle', () => {
+  const A = make();
+  const pack = A.csmapBoot(null);
+  const panel = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
+  const boot = new Function('pack',
+    'function $(id){return null}' +
+    'function esc(s){return String(s==null?"":s)}' +
+    'function csmapGet(){return S.csmap}' +
+    'function csmapLivePoints(o){return ((o||S.csmap).points||[]).filter(function(p){return p&&!p.del})}' +
+    'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)best=e}return best}' +
+    'function csmapVisible(s){return csmapLivePoints(s)}' +
+    'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
+    'function csmapSelect(){}function csmapDrawChrome(){}function csmapDrawCard(){}function csmapEnter(){}' +
+    'function csmapEnsureMap(){return Promise.resolve()}' +
+    'var CS_SEL=null,CS_EDIT=null,CS_LINK_ON=false,CS_MAP=null,csmapPanelBoot=null,S={csmap:pack},CSMAP_LAYERS=' + JSON.stringify(A.CSMAP_LAYERS) + ',CSMAP_ERAS=' + JSON.stringify(A.CSMAP_ERAS) + ';' +
+    panel +
+    ';return csmapPanelBoot;'
+  )(pack);
+  assert.equal(typeof boot, 'function');
+  assert.equal(typeof boot.linkify, 'function');
+  const yin = pack.points.filter((p) => p.place === '殷墟')[0];
+  const ming = pack.points.filter((p) => p.place === '鸣条')[0];
+  const bo = pack.points.filter((p) => p.place === '亳')[0];
+  const idx = {map: {'殷墟': yin, '鸣条': ming, '亳': bo}, names: ['殷墟', '鸣条', '亳']};
+  const htmlNote = boot.linkify('盘庚迁殷墟，商汤都亳，又提到鸣条之战', idx);
+  assert.match(htmlNote, /data-cs-go="[^"]+"[^>]*>殷墟</);
+  assert.match(htmlNote, /data-cs-go="[^"]+"[^>]*>亳</);
+  assert.match(htmlNote, /data-cs-go="[^"]+"[^>]*>鸣条</);
+  const self = boot.linkify('殷墟出土甲骨文', idx, yin.id);
+  assert.doesNotMatch(self, /data-cs-go/);
+  assert.match(self, /殷墟出土甲骨文/);
+  const shang = A.CSMAP_ERAS.filter((e) => e.k === 'shang')[0];
+  assert.equal(boot.userPoints(shang, pack).length, 0);
+  pack.points.push({id: 'u_demo', place: '毫邑纪事', period: '商', y: -1500, layers: ['event'], kind: 'event', lat: 34.7, lng: 113.6, del: false});
+  const mine = boot.userPoints(shang, pack);
+  assert.equal(mine.length, 1);
+  assert.equal(mine[0].place, '毫邑纪事');
+  const xia = A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0];
+  assert.equal(boot.userPoints(xia, pack).length, 0);
 });
