@@ -259,7 +259,7 @@
 <div class="cs-head">
 <div>
 <h2>常识</h2>
-<p class="mut" style="margin:4px 0 0">按年代查看知识点。地图上直接显示名称，点击看详情。预置内容可改可删，并随云端同步。</p>
+<p class="mut" style="margin:4px 0 0">按年代查看知识点。地图上直接显示名称，点击看详情。滑到某一时期，下方可见该朝事件记。预置内容可改可删，并随云端同步。</p>
 </div>
 <div class="row">
 <span class="mut" id="cs_count"></span>
@@ -283,6 +283,7 @@
 <input type="range" id="cs_year" min="-3000" max="2026" value="-221" aria-label="年代轴">
 <div class="cs-era-ticks" id="cs_eraTicks"></div>
 </div>
+<div class="cs-era-note card" id="cs_eraNote"></div>
 </section>
 <section class="tab" id="t-settings">
 
@@ -728,7 +729,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120306,items:['总览最上面放「当日任务」，设置新增「布局」']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签']},{ver:2026120308,items:['错题里的资料直接展开，资料放在选项上面']},{ver:2026120309,items:['新增「常识」地图：按年代查看知识点和连线']},{ver:2026120310,items:['修复常识地图无法添加知识点','底图改为中文注记的 OpenStreetMap']},{ver:2026120312,items:['修复常识地图点开详情后关不掉','时间轴刻度与滑条、本时期筛选对齐']},
+var CHANGELOG=[{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120306,items:['总览最上面放「当日任务」，设置新增「布局」']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签']},{ver:2026120308,items:['错题里的资料直接展开，资料放在选项上面']},{ver:2026120309,items:['新增「常识」地图：按年代查看知识点和连线']},{ver:2026120310,items:['修复常识地图无法添加知识点','底图改为中文注记的 OpenStreetMap']},{ver:2026120312,items:['修复常识地图点开详情后关不掉','时间轴刻度与滑条、本时期筛选对齐','各时期增加事件记与重要事件概述']},
 {ver:2026120311,items:['常识地图时间轴从三皇五帝起，预置夏商周秦汉知识点','地图直接显示名称，选中后连线带箭头','图层改为人物、事件、标志建筑、战役、都城，添加按类型填表']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
@@ -2667,7 +2668,7 @@ el.innerHTML='<table><thead><tr><th style="width:160px">错因关键词</th><th>
 var CSMAP_LAYERS=[{k:'person',n:'人物',c:'#6b4ea0'},{k:'event',n:'事件',c:'#c47a16'},{k:'landmark',n:'标志建筑',c:'#2f7a56'},{k:'battle',n:'战役',c:'#b4433b'},{k:'capital',n:'都城',c:'#2f3e8f'}];
 var CSMAP_ERAS=[{k:'sanhuang',n:'三皇五帝',short:'三皇',y0:-3000,y1:-2071},{k:'xia',n:'夏',y0:-2070,y1:-1601},{k:'shang',n:'商',y0:-1600,y1:-1047},{k:'xizhou',n:'西周',y0:-1046,y1:-771},{k:'chunqiu',n:'春秋',y0:-770,y1:-476},{k:'zhanguo',n:'战国',y0:-475,y1:-222},{k:'qin',n:'秦',y0:-221,y1:-207},{k:'han',n:'汉',y0:-206,y1:220},{k:'weijin',n:'魏晋南北朝',short:'魏晋',y0:220,y1:589},{k:'suitang',n:'隋唐',y0:581,y1:907},{k:'wudai',n:'五代',y0:907,y1:960},{k:'song',n:'宋',y0:960,y1:1279},{k:'yuan',n:'元',y0:1271,y1:1368},{k:'ming',n:'明',y0:1368,y1:1644},{k:'qing',n:'清',y0:1644,y1:1912},{k:'modern',n:'近现代',short:'近代',y0:1912,y1:1949},{k:'prc',n:'当代',y0:1949,y1:2100}];
 var CSMAP_Y0=-3000,CSMAP_Y1=2026,CSMAP_DEF_Y=-221,CSMAP_SEED=2;
-var CS_MAP=null,CS_LAYER=null,CS_LINES=null,CS_LEAFLET_P=null,CS_PICK=false,CS_SEL=null,CS_EDIT=null,CS_FORM_LL=null,CS_LINK_ON=false,CS_BASE_DARK=null,CS_TILES=[],CS_MAP_P=null,CS_PRESET_PACK=null,CS_PRESET_P=null,CS_ADD_KIND='capital';
+var CS_MAP=null,CS_LAYER=null,CS_LINES=null,CS_LEAFLET_P=null,CS_PICK=false,CS_SEL=null,CS_EDIT=null,CS_FORM_LL=null,CS_LINK_ON=false,CS_BASE_DARK=null,CS_TILES=[],CS_MAP_P=null,CS_PRESET_PACK=null,CS_PRESET_P=null,CS_ERA_NOTES=null,CS_ERA_NOTES_P=null,CS_ADD_KIND='capital';
 function csmapNow(){return new Date().toISOString()}
 function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)return e;if(Math.abs((e.y0+e.y1)/2-y)<Math.abs((best.y0+best.y1)/2-y))best=e}return best}
 function csmapClampY(y){y=+y;if(!isFinite(y))return CSMAP_DEF_Y;return Math.max(CSMAP_Y0,Math.min(CSMAP_Y1,Math.round(y)))}
@@ -2682,12 +2683,21 @@ if(x.preset)it.preset=true;if(x.del)it.del=true;if(!it.period){var e=csmapEraOf(
 function csmapNormLink(x){if(!x||typeof x!=='object'||!x.a||!x.b||x.a===x.b)return null;var it={id:String(x.id||uid()),a:String(x.a),b:String(x.b),note:String(x.note||'').trim(),kind:x.kind==='seq'?'seq':'rel',at:x.at||'',upd:x.upd||x.at||''};if(x.del)it.del=true;return it}
 function csmapMergeById(a,b){var map={},order=[];(b||[]).concat(a||[]).forEach(function(x){if(!x||!x.id)return;if(!map[x.id])order.push(x.id);var y=map[x.id];if(!y||parseWhen(x.upd||x.at)>=parseWhen(y.upd||y.at))map[x.id]=x});return order.map(function(id){return map[id]})}
 function csmapPresets(){return csmapUnpack(CS_PRESET_PACK)}
-function csmapPresetUrls(){return['csmap-presets.json','https://cdn.jsdelivr.net/gh/25550S/xingce-demo@main/csmap-presets.json','https://raw.githack.com/25550S/xingce-demo/main/csmap-presets.json']}
+function csmapAssetUrls(name){return[name,'https://cdn.jsdelivr.net/gh/25550S/xingce-demo@main/'+name,'https://raw.githack.com/25550S/xingce-demo/main/'+name]}
+function csmapWarmEraNotes(){if(CS_ERA_NOTES)return Promise.resolve(CS_ERA_NOTES);if(CS_ERA_NOTES_P)return CS_ERA_NOTES_P;function first(list,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('事件记暂时无法加载'));return fetch(list[i],{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()}).catch(function(){return first(list,i+1)})}CS_ERA_NOTES_P=first(csmapAssetUrls('csmap-era-notes.json')).then(function(pack){CS_ERA_NOTES=pack||{};try{if(typeof CUR_TAB!=='undefined'&&CUR_TAB==='csmap')csmapDrawChrome()}catch(e){}return CS_ERA_NOTES}).catch(function(e){CS_ERA_NOTES_P=null;throw e});return CS_ERA_NOTES_P}
+function csmapEraYearSpan(era){function f(y){y=+y;return y<0?'公元前'+Math.abs(y)+'年':y+'年'}return era?f(era.y0)+'～'+f(Math.min(era.y1,CSMAP_Y1)):''}
+function csmapEraTlHtml(name,arr){if(!arr||!arr.length)return'';return'<div class="cs-note-k">'+esc(name)+'</div><div class="cs-tl">'+arr.map(function(x,i){return(i?'<i></i>':'')+'<span>'+esc(x)+'</span>'}).join('')+'</div>'}
+function csmapEraNoteHtml(era){if(!era)return'';var n=(CS_ERA_NOTES||{})[era.k]||{},title=n.title||(era.n+'（'+csmapEraYearSpan(era)+'）'),h='<h3>'+esc(title)+'</h3>';
+if(n.tls)n.tls.forEach(function(b){h+=csmapEraTlHtml(b.n,b.tl)});else h+=csmapEraTlHtml(n.tlName||(era.n+'事件记'),n.tl);
+if(n.ev&&n.ev.length){h+='<div class="cs-note-k">重要事件</div><div class="cs-note-ev">';n.ev.forEach(function(x){h+=typeof x==='string'?'<p>'+esc(x)+'</p>':'<div class="cs-note-item"><b>'+esc(x.h||'')+'</b><p>'+esc(x.t||'')+'</p></div>'});h+='</div>'}
+if(n.todo)h+='<p class="mut cs-note-todo">本时期详细条目待补，先据学习资料列出已知线索。</p>';
+if(!CS_ERA_NOTES)h+='<p class="mut">正在载入事件记…</p>';
+return h}
 function csmapUnpack(pack){pack=pack&&typeof pack==='object'?pack:{};var t=csmapNow(),pts=[],lks=[];(pack.points||[]).forEach(function(x){var o={},k;for(k in x)if(Object.prototype.hasOwnProperty.call(x,k))o[k]=x[k];o.preset=true;if(!o.at)o.at=t;if(!o.upd)o.upd=t;var it=csmapNormPoint(o);if(it)pts.push(it)});(pack.links||[]).forEach(function(x){var o={},k;for(k in x)if(Object.prototype.hasOwnProperty.call(x,k))o[k]=x[k];if(!o.at)o.at=t;if(!o.upd)o.upd=t;var it=csmapNormLink(o);if(it)lks.push(it)});return{points:pts,links:lks,seedVer:pack.seedVer||CSMAP_SEED}}
 function csmapSeedMerge(cur,pres){var have={};(cur||[]).forEach(function(x){if(x&&x.id)have[x.id]=1});var out=(cur||[]).slice();(pres||[]).forEach(function(x){if(x&&x.id&&!have[x.id])out.push(x)});return out}
 function csmapUpgradePoint(old,neu){if(!old||old.del)return old;var it=csmapNormPoint(old);if(!it)return old;if(!it.kind&&neu&&neu.kind){it.kind=neu.kind;if(!it.layers.length&&neu.layers)it.layers=neu.layers.slice()}if(neu&&(!it.layers||!it.layers.length)&&neu.layers&&neu.layers.length)it.layers=neu.layers.slice();['role','ev','sides','result','nowloc'].forEach(function(k){if(!it[k]&&neu&&neu[k])it[k]=neu[k]});return it}
 function csmapApplySeed(s,p){if(!p||!p.points||!p.points.length)return s;if(!s.seeded&&!s.points.length){s.points=p.points;s.links=p.links;s.seeded=true;s.seedVer=CSMAP_SEED;s.year=CSMAP_DEF_Y;if(!s.at)s.at=csmapNow();return s}if((s.seedVer||0)<CSMAP_SEED){var pm={};(p.points||[]).forEach(function(x){if(x&&x.id)pm[x.id]=x});s.points=(s.points||[]).map(function(x){return pm[x.id]?csmapUpgradePoint(x,pm[x.id]):x});s.points=csmapSeedMerge(s.points,p.points);s.links=csmapSeedMerge(s.links,p.links);s.seeded=true;s.seedVer=CSMAP_SEED}return s}
-function csmapWarmPresets(){if(CS_PRESET_PACK)return Promise.resolve(CS_PRESET_PACK);if(CS_PRESET_P)return CS_PRESET_P;function first(list,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('预置知识点暂时无法加载'));return fetch(list[i],{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()}).catch(function(){return first(list,i+1)})}CS_PRESET_P=first(csmapPresetUrls()).then(function(pack){CS_PRESET_PACK=pack;if(typeof S!=='undefined'&&S){var before=(S.csmap&&S.csmap.seedVer)||0;S.csmap=csmapApplySeed(normCsmap(S.csmap),csmapUnpack(pack));if((S.csmap.seedVer||0)!==before){try{if(typeof QUIET!=='undefined'&&QUIET){if(typeof save==='function')save('csmap',true)}else csmapSave(true)}catch(e){}}try{if(typeof CUR_TAB!=='undefined'&&CUR_TAB==='csmap'){csmapDrawChrome();csmapRefreshMap();csmapDrawCard()}}catch(e){}}return pack}).catch(function(e){CS_PRESET_P=null;throw e});return CS_PRESET_P}
+function csmapWarmPresets(){if(CS_PRESET_PACK)return Promise.resolve(CS_PRESET_PACK);if(CS_PRESET_P)return CS_PRESET_P;function first(list,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('预置知识点暂时无法加载'));return fetch(list[i],{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()}).catch(function(){return first(list,i+1)})}CS_PRESET_P=first(csmapAssetUrls('csmap-presets.json')).then(function(pack){CS_PRESET_PACK=pack;if(typeof S!=='undefined'&&S){var before=(S.csmap&&S.csmap.seedVer)||0;S.csmap=csmapApplySeed(normCsmap(S.csmap),csmapUnpack(pack));if((S.csmap.seedVer||0)!==before){try{if(typeof QUIET!=='undefined'&&QUIET){if(typeof save==='function')save('csmap',true)}else csmapSave(true)}catch(e){}}try{if(typeof CUR_TAB!=='undefined'&&CUR_TAB==='csmap'){csmapDrawChrome();csmapRefreshMap();csmapDrawCard()}}catch(e){}}return pack}).catch(function(e){CS_PRESET_P=null;throw e});return CS_PRESET_P}
 function normCsmap(o){o=o&&typeof o==='object'&&!Array.isArray(o)?o:{};var pts=[],lks=[];(Array.isArray(o.points)?o.points:[]).forEach(function(x){var it=csmapNormPoint(x);if(it)pts.push(it)});(Array.isArray(o.links)?o.links:[]).forEach(function(x){var it=csmapNormLink(x);if(it)lks.push(it)});
 return{seeded:!!o.seeded,seedVer:+o.seedVer||0,at:o.at||'',year:csmapClampY(o.year!=null?o.year:CSMAP_DEF_Y),eraOnly:o.eraOnly!==false,layers:csmapNormLayers(o.layers),points:pts,links:lks}}
 function csmapBoot(o){return csmapApplySeed(normCsmap(o),csmapPresets())}
@@ -2707,13 +2717,12 @@ return csmapLivePoints(state).filter(function(p){if(state.eraOnly!==false&&era&&
 function csmapLinksOf(id,state){state=state||csmapGet();return csmapLiveLinks(state).filter(function(l){return l.a===id||l.b===id})}
 function csmapOther(link,id){return link.a===id?link.b:link.a}
 function csmapPinColor(p){var k=csmapKindOf(p),i;if(k){for(i=0;i<CSMAP_LAYERS.length;i++)if(CSMAP_LAYERS[i].k===k)return CSMAP_LAYERS[i].c}if(p&&p.layers){for(i=0;i<CSMAP_LAYERS.length;i++)if(p.layers.indexOf(CSMAP_LAYERS[i].k)>=0)return CSMAP_LAYERS[i].c}return'#2f3e8f'}
-function csmapAppCssUrls(){return['csmap.css','https://cdn.jsdelivr.net/gh/25550S/xingce-demo@main/csmap.css','https://raw.githack.com/25550S/xingce-demo/main/csmap.css']}
 function csmapLeafletUrls(){return{css:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],js:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js']}}
 function csmapLoadScript(url){return new Promise(function(res,rej){var s=document.createElement('script');s.src=url;s.async=true;s.onload=function(){res()};s.onerror=function(){rej(new Error('load '+url))};document.head.appendChild(s)})}
 function csmapLoadCss(url,mark){return new Promise(function(res,rej){var sel='link['+mark+']';if(document.querySelector(sel)){res();return}var l=document.createElement('link');l.rel='stylesheet';l.href=url;l.setAttribute(mark,'1');l.onload=function(){res()};l.onerror=function(){rej(new Error('css '+url))};document.head.appendChild(l)})}
 function csmapEnsureLeaflet(){if(typeof L!=='undefined'&&L&&L.map)return Promise.resolve(L);if(CS_LEAFLET_P)return CS_LEAFLET_P;var u=csmapLeafletUrls();
 function first(list,load,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('地图库暂时无法加载'));return load(list[i]).catch(function(){return first(list,load,i+1)})}
-CS_LEAFLET_P=first(csmapAppCssUrls(),function(x){return csmapLoadCss(x,'data-cs-app')}).catch(function(){return null}).then(function(){return first(u.css,function(x){return csmapLoadCss(x,'data-cs-leaflet')})}).then(function(){return first(u.js,csmapLoadScript)}).then(function(){if(typeof L==='undefined')throw new Error('地图库未就绪');return L}).catch(function(e){CS_LEAFLET_P=null;throw e});
+CS_LEAFLET_P=first(csmapAssetUrls('csmap.css'),function(x){return csmapLoadCss(x,'data-cs-app')}).catch(function(){return null}).then(function(){return first(u.css,function(x){return csmapLoadCss(x,'data-cs-leaflet')})}).then(function(){return first(u.js,csmapLoadScript)}).then(function(){if(typeof L==='undefined')throw new Error('地图库未就绪');return L}).catch(function(e){CS_LEAFLET_P=null;throw e});
 return CS_LEAFLET_P}
 function csmapTileUrls(){return['https://tile.openstreetmap.org/{z}/{x}/{y}.png','https://tile.openstreetmap.de/{z}/{x}/{y}.png']}
 function csmapBasemap(map){(CS_TILES||[]).forEach(function(ly){try{map.removeLayer(ly)}catch(e){}});CS_TILES=[];
@@ -2828,7 +2837,7 @@ if(ticks){ticks.innerHTML=csmapTickHtml(s);ticks.onclick=function(e){var sp=e.ta
 if(ly)ly.innerHTML=CSMAP_LAYERS.map(function(x){return'<button type="button" data-cs-layer="'+x.k+'" class="'+(s.layers[x.k]?'on':'')+'">'+esc(x.n)+'</button>'}).join('');
 if(n){var vis=csmapVisible(s).length,all=csmapLivePoints(s).length;n.textContent='本时期 '+vis+' 个点 · 共 '+all+' 个'}
 var ak=$('cs_addKinds');if(ak)ak.innerHTML=CSMAP_LAYERS.map(function(x){return'<button type="button" data-cs-add-kind="'+x.k+'" class="'+(CS_ADD_KIND===x.k?'on':'')+'">'+esc(x.n)+'</button>'}).join('');
-var only=$('cs_eraOnly');if(only)only.classList.toggle('on',s.eraOnly!==false)}
+var only=$('cs_eraOnly');if(only)only.classList.toggle('on',s.eraOnly!==false);var note=$('cs_eraNote');if(note)note.innerHTML=csmapEraNoteHtml(era)}
 function csmapBindUi(){var root=$('t-csmap');if(!root||root._csBound)return;root._csBound=1;
 if($('cs_add'))$('cs_add').onclick=function(){CS_LINK_ON=false;csmapBeginPick(csmapBlank())};
 if($('cs_home'))$('cs_home').onclick=function(){csmapChinaView()};
@@ -2843,7 +2852,7 @@ function csmapClose(){CS_LINK_ON=false;CS_PICK=false;if($('cs_pickBar'))$('cs_pi
 function csmapOnMarkerClick(id){if(CS_LINK_ON&&CS_SEL&&id&&id!==CS_SEL){var note=window.prompt('连接说明（可空，如：齐桓公→管仲）','');if(note===null){CS_LINK_ON=false;csmapDrawCard();return}csmapAddLink(CS_SEL,id,String(note).trim());return}if(CS_SEL===id&&!CS_LINK_ON){csmapClose();return}CS_LINK_ON=false;csmapSelect(id)}
 function csmapSyncTiles(){if(!CS_MAP||typeof L==='undefined')return;var dark=typeof isDarkTheme==='function'&&isDarkTheme();if(CS_BASE_DARK===dark)return;csmapBasemap(CS_MAP)}
 function csmapEnter(){csmapBindUi();csmapGet();csmapDrawChrome();csmapDrawCard();csmapGuardLayer($('cs_card'));csmapGuardLayer(document.querySelector('.cs-tools'));
-if(typeof csmapWarmPresets==='function')csmapWarmPresets().catch(function(){});
+if(typeof csmapWarmPresets==='function')csmapWarmPresets().catch(function(){});if(typeof csmapWarmEraNotes==='function')csmapWarmEraNotes().catch(function(){});
 csmapEnsureMap().then(function(){csmapSyncTiles();csmapRefreshMap();try{CS_MAP.invalidateSize()}catch(e){}}).catch(function(e){toast((e&&e.message)||'地图暂时无法加载，请检查网络后重试')})}
 function renderPane(t,force){t=t||CUR_TAB||'home';
 if(t==='home'){if(force)HOME_CHARTS=true;renderHome();renderExam();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}if(!HOME_CHARTS){if(typeof scheduleHomeCharts==='function')scheduleHomeCharts()}else{try{renderWeek()}catch(e){}try{renderCal()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}}}
