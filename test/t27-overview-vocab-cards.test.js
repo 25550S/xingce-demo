@@ -41,7 +41,7 @@ test('UI entry points: 积累 / 速记 tabs and overview dashboard', function ()
   assert.match(html, /今天该做什么/);
   assert.match(html, /开始今日重做/);
   assert.match(html, /html\[data-theme="dark"\] \.vb-mix/);
-  assert.match(html, /@media\(max-width:720px\)\{[^}]*ov-stats\{grid-template-columns:1fr 1fr\}/s);
+  assert.match(html, /@media\(max-width:720px\)\{[^}]*ov-stats\{grid-template-columns:repeat\(4,1fr\)\}/s);
 });
 
 test('CAT_EXCL skips 词语/成语/释义/易混 so they are not 考点 columns', function () {
