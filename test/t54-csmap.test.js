@@ -46,9 +46,10 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120314 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120314);
-  assert.match(html, /var APP_VER=2026120314;/);
+test('APP_VER is 2026120315 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120315);
+  assert.match(html, /var APP_VER=2026120315;/);
+  assert.match(html, /\{ver:2026120315,items:\[/);
   assert.match(html, /\{ver:2026120314,items:\[/);
   assert.match(html, /\{ver:2026120313,items:\[/);
 });
@@ -506,4 +507,126 @@ test('春秋五霸 are independent person points with both traditional lists cha
   pack.points.forEach((pt) => {
     assert.deepEqual(pt.layers, [pt.kind], pt.place);
   });
+});
+
+
+function loadPanel(A, pack) {
+  const panel = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
+  const notes = JSON.parse(fs.readFileSync(path.join(root, 'csmap-era-notes.json'), 'utf8'));
+  return new Function('pack', 'notes',
+    'function $(id){return null}' +
+    'function esc(s){return String(s==null?"":s)}' +
+    'function csmapGet(){return S.csmap}' +
+    'function csmapLivePoints(o){return ((o||S.csmap).points||[]).filter(function(p){return p&&!p.del})}' +
+    'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)best=e}return best}' +
+    'function csmapVisible(s){return csmapLivePoints(s)}' +
+    'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
+    'function csmapSelect(){}function csmapDrawChrome(){}function csmapDrawCard(){}function csmapEnter(){}' +
+    'function csmapEnsureMap(){return Promise.resolve()}' +
+    'var CS_SEL=null,CS_EDIT=null,CS_LINK_ON=false,CS_MAP=null,csmapPanelBoot=null,CS_ERA_NOTES=notes,S={csmap:pack},CSMAP_LAYERS=' + JSON.stringify(A.CSMAP_LAYERS) + ',CSMAP_ERAS=' + JSON.stringify(A.CSMAP_ERAS) + ';' +
+    panel +
+    ';return csmapPanelBoot;'
+  )(pack, notes);
+}
+
+test('sidebar list defaults to one type and can multi-select', () => {
+  const A = make();
+  const s = A.csmapBoot(null);
+  s.year = -650;
+  s.eraOnly = true;
+  const boot = loadPanel(A, s);
+  const def = boot.defListKinds();
+  assert.equal(def.person, true);
+  assert.equal(def.event, false);
+  assert.equal(def.capital, false);
+  const people = boot.listPoints(s, def);
+  assert.ok(people.length >= 6);
+  assert.ok(people.every((p) => A.csmapKindOf(p) === 'person'));
+  assert.ok(people.some((p) => p.place === '齐桓公'));
+  assert.ok(!people.some((p) => p.place === '临淄'), 'capitals stay out of the 人物 list');
+  const evChunqiu = boot.listPoints(s, {event: true});
+  assert.equal(evChunqiu.length, 0);
+  s.year = 750;
+  const evTang = boot.listPoints(s, {event: true});
+  assert.ok(evTang.length >= 1);
+  assert.ok(evTang.every((p) => A.csmapKindOf(p) === 'event'));
+  assert.ok(evTang.some((p) => p.place === '扬州' || p.place === '广州'));
+  const mix = boot.listPoints(s, {person: true, event: true});
+  assert.ok(mix.every((p) => p.kind === 'person' || p.kind === 'event'));
+  assert.ok(mix.some((p) => p.kind === 'event') && mix.some((p) => p.kind === 'person') || mix.length >= 1);
+  const panel = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
+  assert.match(panel, /cs_listKinds/);
+  assert.match(css, /\.cs-list-kinds/);
+  assert.match(panel, /请选择要查看的类型，可多选/);
+});
+
+test('nearby or identical points cluster then spider apart', () => {
+  const A = make();
+  const s = A.csmapBoot(null);
+  const boot = loadPanel(A, s);
+  const same = [{id: 'a', lat: 36.8, lng: 118.3}, {id: 'b', lat: 36.8, lng: 118.3}, {id: 'c', lat: 40, lng: 116}];
+  const g = boot.clusterByPx(same, function (p) { return {x: p.lng * 10, y: p.lat * 10}; }, 28);
+  const sizes = g.map((x) => x.pts.length).sort();
+  assert.deepEqual(sizes, [1, 2]);
+  const off = boot.spiderOffsets(3, false);
+  assert.equal(off.length, 3);
+  const keys = off.map((o) => o.x.toFixed(2) + ',' + o.y.toFixed(2));
+  assert.equal(new Set(keys).size, 3);
+  const d01 = Math.hypot(off[0].x - off[1].x, off[0].y - off[1].y);
+  const d12 = Math.hypot(off[1].x - off[2].x, off[1].y - off[2].y);
+  assert.ok(d01 > 30 && d12 > 30, 'spider arms stay clickably apart');
+  const two = boot.spiderOffsets(2, true);
+  assert.ok(Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) >= 52);
+  const panel = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
+  assert.match(panel, /decorateOverlap/);
+  assert.match(panel, /cs-cluster/);
+  assert.match(css, /\.cs-pin\.cs-cluster/);
+  assert.match(css, /\.cs-lab\.l/);
+});
+
+test('era chronicle edits persist on csmap state and leave presets intact', () => {
+  const A = make();
+  const notesPath = path.join(root, 'csmap-era-notes.json');
+  const before = fs.readFileSync(notesPath, 'utf8');
+  const s = A.csmapBoot(null);
+  s.notes = {xia: {at: '2026-12-04T02:50:00.000Z', title: '夏朝（我改过）', tlName: '夏朝事件记', tl: ['禹传启'], ev: [{h: '家天下', t: '我写的概述'}], todo: false}};
+  const n = A.normCsmap(s);
+  assert.equal(n.notes.xia.title, '夏朝（我改过）');
+  const cloud = A.normCsmap({seeded: true, at: '2026-12-04T02:40:00.000Z', notes: {qin: {at: '2026-12-04T02:40:00.000Z', title: '秦', ev: [{h: '统一', t: '云端'}]}}});
+  const m = A.mergeCsmap(n, cloud);
+  assert.equal(m.notes.xia.title, '夏朝（我改过）');
+  assert.equal(m.notes.qin.title, '秦');
+  const olderXia = A.normCsmap({at: '2026-12-04T03:00:00.000Z', notes: {xia: {at: '2026-12-04T03:00:00.000Z', title: '更新的夏', ev: []}}});
+  const m2 = A.mergeCsmap(n, olderXia);
+  assert.equal(m2.notes.xia.title, '更新的夏');
+  assert.equal(A.csmapHasExtra({csmap: n}, {csmap: cloud}), true);
+  assert.equal(A.csmapHasExtra({csmap: n}, {csmap: n}), false);
+  const boot = loadPanel(A, n);
+  const xia = A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0];
+  const eff = boot.effectiveNote(xia);
+  assert.equal(eff.title, '夏朝（我改过）');
+  assert.equal(eff.ev[0].t, '我写的概述');
+  assert.match(eff.tl.join(), /禹传启/);
+  const pre = boot.presetNote(xia);
+  assert.ok(pre.tl.includes('商汤灭夏（鸣条之战）'));
+  assert.notEqual(pre.title, eff.title);
+  const after = fs.readFileSync(notesPath, 'utf8');
+  assert.equal(after, before, 'preset file must stay untouched');
+  assert.match(before, /商汤灭夏（鸣条之战）/);
+  const reset = A.normCsmap({at: '2026-12-04T04:00:00.000Z', notes: {xia: {del: true, at: '2026-12-04T04:00:00.000Z'}}});
+  const m3 = A.mergeCsmap(n, reset);
+  assert.equal(m3.notes.xia.del, true);
+  n.notes.xia.del = true;
+  const boot2 = loadPanel(A, n);
+  const eff2 = boot2.effectiveNote(xia);
+  assert.ok(eff2.tl.includes('商汤灭夏（鸣条之战）'), 'restore falls back to preset');
+  const panel = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
+  assert.match(panel, /cs_noteEdit/);
+  assert.match(panel, /cs_noteSave/);
+  assert.match(panel, /恢复预置/);
+  assert.match(html, /notes:o\.notes&&typeof o\.notes/);
 });
