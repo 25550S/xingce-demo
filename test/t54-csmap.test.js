@@ -319,6 +319,43 @@ test('UI has add / era slider below the map / layer toggles, name labels and arr
   assert.match(html, /function csmapAddArrow/);
 });
 
+test('each era has an event chronicle drawn from the study notes', () => {
+  const notesPath = path.join(root, 'csmap-era-notes.json');
+  assert.ok(fs.existsSync(notesPath));
+  const notes = JSON.parse(fs.readFileSync(notesPath, 'utf8'));
+  const A = make();
+  A.CSMAP_ERAS.forEach((e) => {
+    assert.ok(notes[e.k], 'missing notes for ' + e.k);
+  });
+  assert.ok(notes.xia.tl.includes('商汤灭夏（鸣条之战）'));
+  assert.ok(notes.shang.tl.includes('盘庚迁殷') && notes.shang.tl.includes('武丁中兴'));
+  assert.ok(notes.shang.ev.some((x) => /伊尹/.test(x.h + x.t)));
+  assert.ok(notes.shang.ev.some((x) => /司母戊鼎/.test(x.t)));
+  assert.ok(!notes.shang.tl.join().includes('鸣条'), '鸣条 stays in 夏');
+  assert.ok(notes.qin.tl.includes('大泽乡起义') && notes.han.tls.length === 2);
+  assert.ok(notes.suitang.todo && notes.qing.todo);
+  assert.match(html, /id="cs_eraNote"/);
+  assert.match(html, /function csmapWarmEraNotes/);
+  assert.match(html, /csmap-era-notes\.json/);
+  assert.match(extractFn('csmapDrawChrome'), /csmapEraNoteHtml/);
+  const src =
+    'function esc(s){return String(s==null?"":s)}' +
+    'var CSMAP_Y1=2026,CS_ERA_NOTES=' + JSON.stringify(notes) + ';' +
+    extractFn('csmapEraYearSpan') + extractFn('csmapEraTlHtml') + extractFn('csmapEraNoteHtml') +
+    'return {html:function(era){return csmapEraNoteHtml(era)}};';
+  const R = new Function(src)();
+  const shang = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'shang')[0]);
+  assert.match(shang, /商（约公元前1600年～公元前1046年）/);
+  assert.match(shang, /商朝事件记/);
+  assert.match(shang, /盘庚迁殷/);
+  assert.doesNotMatch(shang, /鸣条/);
+  const xia = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0]);
+  assert.match(xia, /夏朝事件记/);
+  assert.match(xia, /鸣条之战/);
+  const tang = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'suitang')[0]);
+  assert.match(tang, /待补/);
+});
+
 test('add flow is self-contained in the single file and stays under OneDrive 1MB', () => {
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes, over the 1MB OneDrive cap');

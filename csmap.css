@@ -65,3 +65,19 @@ html[data-theme="dark"] .cs-layers button,html[data-theme="dark"] .cs-hint,html[
   .cs-era-ticks span{font-size:10px}
 }
 html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+
+.cs-era-note{margin:12px 4px 20px;padding:16px 18px 18px}
+.cs-era-note h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--txt);letter-spacing:.02em}
+.cs-note-k{margin:12px 0 8px;font-size:13px;font-weight:600;color:var(--acc)}
+.cs-tl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-size:13px;line-height:1.7;color:var(--txt)}
+.cs-tl span{font-weight:600}
+.cs-tl i{display:inline-block;width:1.6em;height:0;border-top:1px solid var(--acc);margin:0 6px;opacity:.7;vertical-align:middle}
+.cs-note-ev{display:flex;flex-direction:column;gap:10px}
+.cs-note-item b{display:block;font-size:13px;color:var(--txt);margin:0 0 2px}
+.cs-note-item p,.cs-note-ev>p{margin:0;font-size:13px;line-height:1.7;color:var(--txt)}
+.cs-note-todo{margin:10px 0 0}
+@media(max-width:720px){
+  .cs-era-note{margin:10px 0 24px;padding:14px 14px 16px}
+  .cs-era-note h3{font-size:15px}
+  .cs-tl{font-size:12.5px}
+}
