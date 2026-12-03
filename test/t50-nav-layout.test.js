@@ -41,7 +41,7 @@ function make() {
 test('nav defaults: every top tab in today\'s order, none hidden', () => {
   const A = make();
   const d = A.normNav(null);
-  assert.deepEqual(d.order, ['home', 'papers', 'errs', 'redo', 'vocab', 'cards', 'zz', 'sucai', 'settings', 'help']);
+  assert.deepEqual(d.order, ['home', 'papers', 'errs', 'redo', 'vocab', 'cards', 'zz', 'sucai', 'csmap', 'settings', 'help']);
   assert.deepEqual(d.off, {});
   assert.deepEqual(A.normNav('junk'), d);
   // the config covers exactly the buttons in the real top bar
@@ -74,7 +74,7 @@ test('nav hide and reorder are pure; 设置 can never be hidden', () => {
 test('nav merge: unknown keys dropped, missing tabs appended, stable, JSON-safe', () => {
   const A = make();
   const n = A.normNav({order: ['help', 'bogus', 'home', 'help'], off: {papers: 1, nope: 1, redo: 0}});
-  assert.deepEqual(n.order, ['help', 'home', 'papers', 'errs', 'redo', 'vocab', 'cards', 'zz', 'sucai', 'settings']);
+  assert.deepEqual(n.order, ['help', 'home', 'papers', 'errs', 'redo', 'vocab', 'cards', 'zz', 'sucai', 'csmap', 'settings']);
   assert.deepEqual(n.off, {papers: 1});
   assert.deepEqual(A.normNav(n), n);
   assert.deepEqual(A.normNav(JSON.parse(JSON.stringify(n))), n);
@@ -269,20 +269,20 @@ test('real clicks: when the browser store is full the row still moves and a noti
 test('real clicks: hide and reorder top tabs, 设置 stays, refresh keeps it, 恢复默认 restores', async () => {
   await withPage(async ({ev, click, load}) => {
     await click('nav button[data-t="settings"]');
-    assert.equal(await ev(barNames), '总览,套卷,错题统计,错题重做,积累,速记,政治理论,申论素材,设置,使用说明');
+    assert.equal(await ev(barNames), '总览,套卷,错题统计,错题重做,积累,速记,政治理论,申论素材,常识,设置,使用说明');
     assert.equal(await ev('document.querySelector(\'[data-nvon="settings"]\')'), null, '设置 has no hide switch');
     assert.match(await ev(listNames(0)), /设置/);
     await click('[data-nvon="papers"][data-on="0"]');
-    assert.equal(await ev(barNames), '总览,错题统计,错题重做,积累,速记,政治理论,申论素材,设置,使用说明', 'hidden tab leaves the top bar');
+    assert.equal(await ev(barNames), '总览,错题统计,错题重做,积累,速记,政治理论,申论素材,常识,设置,使用说明', 'hidden tab leaves the top bar');
     await click('[data-nvmv="vocab"][data-d="-1"]');
     await click('[data-nvmv="vocab"][data-d="-1"]');
-    assert.equal(await ev(barNames), '总览,积累,错题统计,错题重做,速记,政治理论,申论素材,设置,使用说明', 'reorder shows in the bar at once');
-    assert.equal(await ev(listNames(0)), '总览,套卷,积累,错题统计,错题重做,速记,政治理论,申论素材,设置,使用说明');
+    assert.equal(await ev(barNames), '总览,积累,错题统计,错题重做,速记,政治理论,申论素材,常识,设置,使用说明', 'reorder shows in the bar at once');
+    assert.equal(await ev(listNames(0)), '总览,套卷,积累,错题统计,错题重做,速记,政治理论,申论素材,常识,设置,使用说明');
     await load(true);
-    assert.equal(await ev(barNames), '总览,积累,错题统计,错题重做,速记,政治理论,申论素材,设置,使用说明', 'survives refresh');
+    assert.equal(await ev(barNames), '总览,积累,错题统计,错题重做,速记,政治理论,申论素材,常识,设置,使用说明', 'survives refresh');
     await click('nav button[data-t="settings"]');
     await click('#navcfg_reset');
-    assert.equal(await ev(barNames), '总览,套卷,错题统计,错题重做,积累,速记,政治理论,申论素材,设置,使用说明');
+    assert.equal(await ev(barNames), '总览,套卷,错题统计,错题重做,积累,速记,政治理论,申论素材,常识,设置,使用说明');
     assert.equal(await ev('JSON.stringify(JSON.parse(localStorage.getItem("xingce_rpg_ui")).nav.off)'), '{}');
   });
 });
