@@ -784,59 +784,6 @@ nav button.nav-off{display:none!important}
 #dtMascot{width:116px;height:124px}
 .pet-breath img{max-height:116px}
 }
-
-/* 常识地图 */
-#t-csmap{display:none}
-#t-csmap.on{display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
-.cs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.cs-head h2{margin:0;font-size:18px;font-weight:600}
-.cs-head .row{gap:8px;flex-wrap:wrap}
-.cs-stage{position:relative;flex:1 1 auto;min-height:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#e4e6ea}
-#cs_map{position:absolute;inset:0;z-index:0;background:#e4e6ea}
-#cs_map.leaflet-container{font-family:inherit;background:#e4e6ea}
-.cs-tools{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 24px));pointer-events:none}
-.cs-tools>*{pointer-events:auto}
-.cs-layers{display:flex;flex-wrap:wrap;gap:6px}
-.cs-layers button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
-.cs-layers button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
-.cs-hint{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
-.cs-card{position:absolute;top:10px;right:10px;width:min(320px,46%);max-height:calc(100% - 20px);overflow:auto;z-index:3;padding:14px 16px}
-.cs-card> .row:first-child{flex-wrap:nowrap;align-items:flex-start}
-.cs-card h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--txt);flex:1;min-width:0}
-.cs-card .cs-k{margin:10px 0 0;font-size:12px;color:var(--mut);letter-spacing:.4px}
-.cs-card .cs-v{margin:2px 0 0;font-size:13px;line-height:1.65;white-space:pre-wrap}
-.cs-card .row{margin-top:12px;gap:8px;flex-wrap:wrap}
-.cs-rel{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.cs-rel button{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:12.5px;color:var(--txt);cursor:pointer}
-.cs-rel button:hover{border-color:var(--acc);color:var(--acc)}
-.cs-era{display:flex;flex-direction:column;gap:4px;padding:8px 4px 0}
-.cs-era-lab{font-size:13px}
-.cs-era-lab b{font-weight:600}
-.cs-era input[type=range]{width:100%;margin:0;min-height:28px;accent-color:var(--acc)}
-.cs-era-ticks{display:flex;justify-content:space-between;gap:0;overflow:hidden;min-height:18px}
-.cs-era-ticks span{flex:1 1 0;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:clip}
-.cs-era-ticks span.maj{color:var(--txt)}
-.cs-pin{background:transparent;border:none}
-.cs-pin i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(31,35,40,.25),0 1px 3px rgba(20,20,30,.25)}
-.cs-pin.on i{width:18px;height:18px;box-shadow:0 0 0 2px var(--acc),0 1px 4px rgba(20,20,30,.3)}
-.cs-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
-.cs-form input,.cs-form select,.cs-form textarea{font:inherit;font-size:14px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
-.cs-form textarea{min-height:64px;resize:vertical}
-.cs-checks{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:2px;color:var(--txt);font-size:13px}
-.cs-checks label{flex-direction:row;align-items:center;gap:6px;color:var(--txt);font-size:13px}
-#cs_pickBar{display:none}
-#cs_pickBar.on{display:block}
-html[data-theme="dark"] .cs-stage,#t-csmap #cs_map.leaflet-container{background:#1c1e22}
-html[data-theme="dark"] .cs-pin i{border-color:#1f2328}
-html[data-theme="dark"] .cs-layers button,html[data-theme="dark"] .cs-hint,html[data-theme="dark"] .cs-rel button{background:var(--card);border-color:var(--line);color:var(--txt)}
-@media(max-width:720px){
-  #t-csmap.on{min-height:calc(100vh - 150px)}
-  .cs-stage{min-height:380px}
-  .cs-card{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:46%;padding:12px 14px}
-  .cs-tools{max-width:calc(100% - 20px)}
-  .cs-era-ticks span.min{display:none}
-  .cs-era-ticks span{font-size:10px}
-}
 </style><script data-theme-boot>(function(){try{var P="xingce_rpg_",raw=localStorage.getItem(P+"settings"),s=raw?JSON.parse(raw):{},mode=s&&s.theme||"auto";function hm(t){var p=String(t||"").split(":");return(+p[0]||0)*60+(+p[1]||0)}function night(){var a=hm(s.themeFrom||"19:00"),b=hm(s.themeTo||"07:00"),n=new Date(),c=n.getHours()*60+n.getMinutes();if(a===b)return false;return a<b?(c>=a&&c<b):(c>=a||c<b)}var dark=mode==="dark"||(mode==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)||(mode!=="light"&&mode!=="system"&&night());if(dark)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");var fs=(s&&s.fontSize)||"std";if(fs==="large"||fs==="xlarge")document.documentElement.setAttribute("data-font",fs);else document.documentElement.removeAttribute("data-font");if(s&&(s.contrast===true||s.contrast==="on"||s.contrast===1))document.documentElement.setAttribute("data-contrast","on");else document.documentElement.removeAttribute("data-contrast")}catch(e){}})();</script></head><body>
 
 <header>  <h1>行测<span>成长记</span></h1>
@@ -3546,12 +3493,14 @@ function csmapVisible(state){state=state||csmapGet();var era=csmapEraOf(state.ye
 function csmapLinksOf(id,state){state=state||csmapGet();return csmapLiveLinks(state).filter(function(l){return l.a===id||l.b===id})}
 function csmapOther(link,id){return link.a===id?link.b:link.a}
 function csmapPinColor(p){if(!p||!p.layers||!p.layers.length)return'#2f3e8f';var i;for(i=0;i<CSMAP_LAYERS.length;i++)if(p.layers.indexOf(CSMAP_LAYERS[i].k)>=0)return CSMAP_LAYERS[i].c;return'#2f3e8f'}
+function csmapAppCssUrls(){return['csmap.css','https://cdn.jsdelivr.net/gh/25550S/xingce-demo@main/csmap.css','https://raw.githack.com/25550S/xingce-demo/main/csmap.css']}
+function csmapUiUrls(){return['csmap-ui.js','https://cdn.jsdelivr.net/gh/25550S/xingce-demo@main/csmap-ui.js','https://raw.githack.com/25550S/xingce-demo/main/csmap-ui.js']}
 function csmapLeafletUrls(){return{css:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],js:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js']}}
 function csmapLoadScript(url){return new Promise(function(res,rej){var s=document.createElement('script');s.src=url;s.async=true;s.onload=function(){res()};s.onerror=function(){rej(new Error('load '+url))};document.head.appendChild(s)})}
-function csmapLoadCss(url){return new Promise(function(res,rej){if(document.querySelector('link[data-cs-leaflet]')){res();return}var l=document.createElement('link');l.rel='stylesheet';l.href=url;l.setAttribute('data-cs-leaflet','1');l.onload=function(){res()};l.onerror=function(){rej(new Error('css '+url))};document.head.appendChild(l)})}
+function csmapLoadCss(url,mark){return new Promise(function(res,rej){var sel='link['+mark+']';if(document.querySelector(sel)){res();return}var l=document.createElement('link');l.rel='stylesheet';l.href=url;l.setAttribute(mark,'1');l.onload=function(){res()};l.onerror=function(){rej(new Error('css '+url))};document.head.appendChild(l)})}
 function csmapEnsureLeaflet(){if(typeof L!=='undefined'&&L&&L.map)return Promise.resolve(L);if(CS_LEAFLET_P)return CS_LEAFLET_P;var u=csmapLeafletUrls();
  function first(list,load,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('地图库暂时无法加载'));return load(list[i]).catch(function(){return first(list,load,i+1)})}
- CS_LEAFLET_P=first(u.css,csmapLoadCss).then(function(){return first(u.js,csmapLoadScript)}).then(function(){if(typeof L==='undefined')throw new Error('地图库未就绪');return L}).catch(function(e){CS_LEAFLET_P=null;throw e});
+ CS_LEAFLET_P=Promise.all([first(csmapAppCssUrls(),function(x){return csmapLoadCss(x,'data-cs-app')}).catch(function(){return null}),first(csmapUiUrls(),csmapLoadScript),first(u.css,function(x){return csmapLoadCss(x,'data-cs-leaflet')}).then(function(){return first(u.js,csmapLoadScript)})]).then(function(){if(typeof L==='undefined')throw new Error('地图库未就绪');return L}).catch(function(e){CS_LEAFLET_P=null;throw e});
  return CS_LEAFLET_P}
 function csmapBasemap(map){var dark=typeof isDarkTheme==='function'&&isDarkTheme();
  (CS_TILES||[]).forEach(function(ly){try{map.removeLayer(ly)}catch(e){}});CS_TILES=[];
@@ -3587,37 +3536,7 @@ function csmapSelect(id,opts){opts=opts||{};var p=id?csmapPoint(id):null;if(p&&p
 function csmapBlank(){var era=csmapEraOf(csmapGet().year);return{id:uid(),place:'',people:'',intro:'',exam:'',memo:'',q:'',period:era?era.n:'',layers:[],y:csmapGet().year,at:'',upd:'',lat:null,lng:null}}
 function csmapTickHtml(){var y=csmapGet().year,era=csmapEraOf(y),major={xianqin:1,qinhan:1,suitang:1,song:1,qing:1,prc:1};
  return CSMAP_ERAS.map(function(e){var cls=major[e.k]?'maj':'min';return'<span class="'+cls+'">'+esc(e.short||e.n)+'</span>'}).join('')}
-function csmapCardHtml(p){if(!p)return'';var layers=p.layers.map(function(k){var x=CSMAP_LAYERS.filter(function(z){return z.k===k})[0];return x?x.n:k}).filter(Boolean).join('、');
- var rel=csmapLinksOf(p.id).map(function(l){var o=csmapPoint(csmapOther(l,p.id));if(!o||o.del)return'';return'<button type="button" data-cs-go="'+esc(o.id)+'"><b>'+esc(o.place||'未命名')+'</b>'+(l.note?'<div class="mut">'+esc(l.note)+'</div>':'')+'</button>'}).join('');
- var h='<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h3>'+esc(p.place||'未命名地点')+'</h3><button type="button" class="btn sec sm" id="cs_cardClose" aria-label="关闭">关闭</button></div>';
- h+='<div class="mut" style="margin-top:2px">'+esc((p.period||'')+(p.y!=null?' · '+(p.y<0?'前'+Math.abs(p.y):p.y)+' 年':''))+(layers?' · '+esc(layers):'')+'</div>';
- if(p.people){h+='<div class="cs-k">人物</div><div class="cs-v">'+esc(p.people)+'</div>'}
- if(p.intro){h+='<div class="cs-k">是什么</div><div class="cs-v">'+esc(p.intro)+'</div>'}
- if(p.exam){h+='<div class="cs-k">常考问法</div><div class="cs-v">'+esc(p.exam)+'</div>'}
- if(p.memo){h+='<div class="cs-k">口诀</div><div class="cs-v">'+esc(p.memo)+'</div>'}
- if(p.q){h+='<div class="cs-k">相关真题</div><div class="cs-v">'+esc(p.q)+'</div>'}
- if(rel){h+='<div class="cs-k">相关点</div><div class="cs-rel">'+rel+'</div>'}
- h+='<div class="row"><button type="button" class="btn sm" id="cs_cardEdit">编辑</button><button type="button" class="btn sec sm" id="cs_cardLink">'+(CS_LINK_ON?'点另一个点完成连接':'添加连接')+'</button><button type="button" class="btn sec sm" id="cs_cardDel">删除</button></div>';
- if(CS_LINK_ON)h+='<p class="mut" style="margin:8px 0 0">再点地图上另一个知识点，写下关系或次序说明。</p>';
- return h}
-function csmapFormHtml(it,ll){it=it||csmapBlank();ll=ll||CS_FORM_LL||((it.lat!=null&&it.lng!=null)?{lat:it.lat,lng:it.lng}:null);
- var eras=[''].concat(CSMAP_ERAS.map(function(e){return e.n}));if(it.period&&eras.indexOf(it.period)<0)eras.push(it.period);
- var per=eras.map(function(n){return'<option value="'+esc(n)+'"'+(n===it.period?' selected':'')+'>'+(n||'选择时期')+'</option>'}).join('');
- var ch=CSMAP_LAYERS.map(function(x){return'<label><input type="checkbox" data-cs-ly="'+x.k+'"'+(it.layers.indexOf(x.k)>=0?' checked':'')+'>'+esc(x.n)+'</label>'}).join('');
- var pos=ll?'已在地图上选定位置':'尚未选定，请先点地图选位';
- return'<div class="row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">'+(it.at||it.place?'编辑知识点':'添加知识点')+'</h3><button type="button" class="btn sec sm" id="cs_formCancel">取消</button></div>'+
-  '<p class="mut" id="cs_formPos" style="margin:8px 0 0">'+esc(pos)+' <button type="button" class="btn sec sm" id="cs_rePick">重选位置</button></p>'+
-  '<div class="cs-form form grid g2" style="margin-top:10px">'+
-  '<label>年代 / 时期<select id="cs_f_period">'+per+'</select></label>'+
-  '<label>年份（可改）<input id="cs_f_year" type="number" value="'+esc(it.y)+'"></label>'+
-  '<label style="grid-column:1/-1">地点名<input id="cs_f_place" value="'+esc(it.place)+'" placeholder="如：长安（今陕西西安）"></label>'+
-  '<label style="grid-column:1/-1">人物<input id="cs_f_people" value="'+esc(it.people)+'" placeholder="可空"></label>'+
-  '<label style="grid-column:1/-1">短介绍<textarea id="cs_f_intro" rows="3" placeholder="是什么，一两句即可">'+esc(it.intro)+'</textarea></label>'+
-  '<label style="grid-column:1/-1">常见考法<textarea id="cs_f_exam" rows="2" placeholder="常考怎么问">'+esc(it.exam)+'</textarea></label>'+
-  '<label style="grid-column:1/-1">口诀<input id="cs_f_memo" value="'+esc(it.memo)+'" placeholder="可空"></label>'+
-  '<label style="grid-column:1/-1">相关真题（选填）<textarea id="cs_f_q" rows="2" placeholder="可记下卷名、题号，不必链接">'+esc(it.q)+'</textarea></label>'+
-  '</div><div class="cs-k" style="margin-top:10px">图层分类</div><div class="cs-checks">'+ch+'</div>'+
-  '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="cs_formSave">保存</button></div>'}
+
 function csmapDrawCard(){var box=$('cs_card');if(!box)return;if(CS_EDIT){box.style.display='block';box.innerHTML=csmapFormHtml(CS_EDIT,CS_FORM_LL);csmapBindForm();csmapFitSel();return}
  if(!CS_SEL){box.style.display='none';box.innerHTML='';return}box.style.display='block';box.innerHTML=csmapCardHtml(csmapPoint(CS_SEL));
  if($('cs_cardClose'))$('cs_cardClose').onclick=function(){CS_LINK_ON=false;csmapSelect(null)};
