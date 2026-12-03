@@ -275,7 +275,7 @@ test('dueSplit partitions 3-day and 7-day; ovTasks adds virtual due item; exam b
 
 test('backup, gist payload, saveAll and merge keys include vocab and cards', function () {
   assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?\}/);
-  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?(?:,qbank:[^,]+)?,meta:\{lastBackup:/);
+  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?,meta:\{lastBackup:/);
   assert.match(html, /vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}(?:,zzrecite:rd\('zzrecite',\{\}\))?/);
   assert.match(html, /vocab:mergeVocab\(localPack&&localPack\.vocab,cloudPack&&cloudPack\.vocab\)/);
   assert.match(html, /cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)(?:,zzrecite:mergeZz\(localPack&&localPack\.zzrecite,cloudPack&&cloudPack\.zzrecite\))?/);

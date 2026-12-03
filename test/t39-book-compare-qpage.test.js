@@ -122,7 +122,7 @@ test('material collapse state defaults closed and is remembered, including share
   assert.equal(api.matIsOpen('mat:套题1:80:other'), false);
 });
 
-test('qBody puts material above options, and uses 资料 side-by-side class on a wide screen', function () {
+test('qBody puts the question first, collapses long material, and uses 资料 side-by-side class', function () {
   api.reset();
   const passage = '有个观点认为，城市治理既要看得见的设施，也要看不见的规则。公共服务、交通组织与邻里关系需要一起设计，才能让居民真正有获得感。这段讨论还提到社区议事、数字平台，以及如何把治理规则写进日常服务里。';
   const yy = api.qBody(
@@ -136,12 +136,8 @@ test('qBody puts material above options, and uses 资料 side-by-side class on a
   assert.match(yy, /<div class="stem pre q-stem">这段文字意在表达：<\/div>/);
   assert.match(yy, /城市治理/);
   assert.match(yy, /class="opts"/);
-  // 题干 → 材料 → 选项
-  assert.ok(yy.indexOf('q-stemcol') < yy.indexOf('q-matcol'));
-  assert.ok(yy.indexOf('q-matcol') < yy.indexOf('q-qcol'));
-  assert.ok(yy.indexOf('这段文字意在表达：') < yy.indexOf('q-matcol'));
-  assert.ok(yy.indexOf('城市治理') > yy.indexOf('q-matcol'));
-  assert.ok(yy.indexOf('class="opts"') > yy.indexOf('q-matcol'));
+  // question column appears before material column for 言语
+  assert.ok(yy.indexOf('q-qcol') < yy.indexOf('q-matcol'));
 
   const key = (yy.match(/data-matkey="([^"]+)"/) || [])[1];
   assert.ok(key);
@@ -157,33 +153,13 @@ test('qBody puts material above options, and uses 资料 side-by-side class on a
     {s: '以下四项中，2022年六大行业合计在工业企业合计中占比最高的一项是：', mat: '一、根据所给材料，回答111～115 题。\n表某市 2022 年工业六大行业主要经济指标', o: ['工业总产值', '利润', '产值', '企业数']},
     '<div class="opts">opts</div>'
   );
-  assert.match(zl, /class="q-layout q-hasmat"/);
-  assert.doesNotMatch(zl, /q-zl/);
+  assert.match(zl, /class="q-layout q-zl q-hasmat"/);
   assert.match(zl, /q-matcol/);
   assert.match(zl, /q-qcol/);
   assert.match(zl, /占比最高的一项是：/);
   assert.match(zl, /工业六大行业/);
-  assert.ok(zl.indexOf('q-stemcol') < zl.indexOf('q-matcol'));
+  // 资料: material column is first in DOM (left on desktop); CSS order shows question first on phone
   assert.ok(zl.indexOf('q-matcol') < zl.indexOf('q-qcol'));
-  assert.ok(zl.indexOf('占比最高的一项是：') < zl.indexOf('q-matcol'));
-  assert.ok(zl.indexOf('工业六大行业') > zl.indexOf('q-matcol'));
-  assert.ok(zl.indexOf('class="opts"') > zl.indexOf('q-matcol'));
-
-  const prev = global.window;
-  global.window = {innerWidth: 1200};
-  try {
-    const zlWide = api.qBody(
-      {paper: '套题1', mod: 'zl', q: 111, key: '套题1#111#zl'},
-      {s: '以下四项中，2022年六大行业合计在工业企业合计中占比最高的一项是：', mat: '一、根据所给材料，回答111～115 题。\n表某市 2022 年工业六大行业主要经济指标', o: ['工业总产值', '利润', '产值', '企业数']},
-      '<div class="opts">opts</div>'
-    );
-    assert.match(zlWide, /class="q-layout q-zl q-hasmat"/);
-    assert.ok(zlWide.indexOf('q-matcol') < zlWide.indexOf('q-qcol'));
-    assert.match(zlWide, /占比最高的一项是：/);
-  } finally {
-    if (prev === undefined) delete global.window;
-    else global.window = prev;
-  }
 });
 
 // ---- 错题本对照 ----
