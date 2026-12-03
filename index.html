@@ -7,7 +7,8 @@ html{font-size:14px}html[data-font="large"]{font-size:16px}html[data-font="xlarg
 header{display:flex;align-items:center;gap:32px;padding:0 32px;height:60px;background:var(--hdr);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.5px;white-space:nowrap}
 header h1 span{color:var(--acc)}
-nav{display:flex;gap:4px;height:100%}
+nav{display:flex;gap:4px;height:100%;flex:1 1 auto;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{height:0;display:none}
 nav button{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);padding:0 14px;cursor:pointer;font-size:14px;font-family:inherit;height:100%}
 nav button:hover{color:var(--txt)}
 nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
@@ -183,6 +184,13 @@ table.perf td,table.perf th{white-space:nowrap}table.perf td:first-child{white-s
 
 html,body{max-width:100%;overflow-x:hidden}
 button,a,.opt,nav button{touch-action:manipulation}
+@media(max-width:1100px){
+  header{flex-wrap:wrap;height:auto;padding:8px 20px 0;gap:4px 16px}
+  header h1{flex:0 0 auto;padding-bottom:4px}
+  .thm-btn{margin-left:auto;order:2;position:relative;z-index:2;background:var(--hdr)}
+  nav{order:3;width:100%;flex:1 0 100%;height:46px;overflow-x:auto;flex-wrap:nowrap}
+  nav button{height:46px;flex:0 0 auto;min-height:46px}
+}
 @media(max-width:720px){
   header{flex-wrap:wrap;height:auto;padding:8px 12px 0;gap:4px 12px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   header h1{font-size:16px;padding-bottom:4px;flex:0 0 auto}
@@ -471,7 +479,7 @@ html[data-theme="dark"] .dayrecap-mask{background:rgba(0,0,0,.55)}
 html[data-theme="dark"] .dayrecap-pop{background:var(--card);color:var(--txt);border-color:var(--line);box-shadow:0 16px 48px rgba(0,0,0,.45)}
 html[data-theme="dark"] .ov-dayrecap,html[data-theme="dark"] .ov-dayrecap-due,html[data-theme="dark"] .dayrecap-sec,html[data-theme="dark"] .dayrecap-list li{border-color:var(--line2);color:var(--txt)}
 html[data-theme="dark"] .sw span{background:#3a3e45}
-.thm-btn{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;height:32px}
+.thm-btn{margin-left:8px;flex:0 0 auto;z-index:2;background:var(--hdr);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;height:32px}
 .thm-btn:hover{color:var(--acc);border-color:var(--acc)}
 .sc-item{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 12px;background:var(--card)}
 .sc-item .sc-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -776,6 +784,59 @@ nav button.nav-off{display:none!important}
 #dtMascot{width:116px;height:124px}
 .pet-breath img{max-height:116px}
 }
+
+/* 常识地图 */
+#t-csmap{display:none}
+#t-csmap.on{display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
+.cs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cs-head h2{margin:0;font-size:18px;font-weight:600}
+.cs-head .row{gap:8px;flex-wrap:wrap}
+.cs-stage{position:relative;flex:1 1 auto;min-height:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#e4e6ea}
+#cs_map{position:absolute;inset:0;z-index:0;background:#e4e6ea}
+#cs_map.leaflet-container{font-family:inherit;background:#e4e6ea}
+.cs-tools{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 24px));pointer-events:none}
+.cs-tools>*{pointer-events:auto}
+.cs-layers{display:flex;flex-wrap:wrap;gap:6px}
+.cs-layers button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
+.cs-layers button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.cs-hint{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
+.cs-card{position:absolute;top:10px;right:10px;width:min(320px,46%);max-height:calc(100% - 20px);overflow:auto;z-index:3;padding:14px 16px}
+.cs-card> .row:first-child{flex-wrap:nowrap;align-items:flex-start}
+.cs-card h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--txt);flex:1;min-width:0}
+.cs-card .cs-k{margin:10px 0 0;font-size:12px;color:var(--mut);letter-spacing:.4px}
+.cs-card .cs-v{margin:2px 0 0;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.cs-card .row{margin-top:12px;gap:8px;flex-wrap:wrap}
+.cs-rel{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cs-rel button{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:12.5px;color:var(--txt);cursor:pointer}
+.cs-rel button:hover{border-color:var(--acc);color:var(--acc)}
+.cs-era{display:flex;flex-direction:column;gap:4px;padding:8px 4px 0}
+.cs-era-lab{font-size:13px}
+.cs-era-lab b{font-weight:600}
+.cs-era input[type=range]{width:100%;margin:0;min-height:28px;accent-color:var(--acc)}
+.cs-era-ticks{display:flex;justify-content:space-between;gap:0;overflow:hidden;min-height:18px}
+.cs-era-ticks span{flex:1 1 0;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cs-era-ticks span.maj{color:var(--txt)}
+.cs-pin{background:transparent;border:none}
+.cs-pin i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(31,35,40,.25),0 1px 3px rgba(20,20,30,.25)}
+.cs-pin.on i{width:18px;height:18px;box-shadow:0 0 0 2px var(--acc),0 1px 4px rgba(20,20,30,.3)}
+.cs-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.cs-form input,.cs-form select,.cs-form textarea{font:inherit;font-size:14px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+.cs-form textarea{min-height:64px;resize:vertical}
+.cs-checks{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:2px;color:var(--txt);font-size:13px}
+.cs-checks label{flex-direction:row;align-items:center;gap:6px;color:var(--txt);font-size:13px}
+#cs_pickBar{display:none}
+#cs_pickBar.on{display:block}
+html[data-theme="dark"] .cs-stage,#t-csmap #cs_map.leaflet-container{background:#1c1e22}
+html[data-theme="dark"] .cs-pin i{border-color:#1f2328}
+html[data-theme="dark"] .cs-layers button,html[data-theme="dark"] .cs-hint,html[data-theme="dark"] .cs-rel button{background:var(--card);border-color:var(--line);color:var(--txt)}
+@media(max-width:720px){
+  #t-csmap.on{min-height:calc(100vh - 150px)}
+  .cs-stage{min-height:380px}
+  .cs-card{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:46%;padding:12px 14px}
+  .cs-tools{max-width:calc(100% - 20px)}
+  .cs-era-ticks span.min{display:none}
+  .cs-era-ticks span{font-size:10px}
+}
 </style><script data-theme-boot>(function(){try{var P="xingce_rpg_",raw=localStorage.getItem(P+"settings"),s=raw?JSON.parse(raw):{},mode=s&&s.theme||"auto";function hm(t){var p=String(t||"").split(":");return(+p[0]||0)*60+(+p[1]||0)}function night(){var a=hm(s.themeFrom||"19:00"),b=hm(s.themeTo||"07:00"),n=new Date(),c=n.getHours()*60+n.getMinutes();if(a===b)return false;return a<b?(c>=a&&c<b):(c>=a||c<b)}var dark=mode==="dark"||(mode==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)||(mode!=="light"&&mode!=="system"&&night());if(dark)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");var fs=(s&&s.fontSize)||"std";if(fs==="large"||fs==="xlarge")document.documentElement.setAttribute("data-font",fs);else document.documentElement.removeAttribute("data-font");if(s&&(s.contrast===true||s.contrast==="on"||s.contrast===1))document.documentElement.setAttribute("data-contrast","on");else document.documentElement.removeAttribute("data-contrast")}catch(e){}})();</script></head><body>
 
 <header>  <h1>行测<span>成长记</span></h1>
@@ -788,6 +849,7 @@ nav button.nav-off{display:none!important}
     <button data-t="cards">速记</button>
     <button data-t="zz">政治理论</button>
     <button data-t="sucai">申论素材</button>
+    <button data-t="csmap">常识</button>
     <button data-t="settings">设置</button>
     <button data-t="help">使用说明</button>
   </nav>
@@ -1028,6 +1090,36 @@ nav button.nav-off{display:none!important}
   </div>
   <div class="card" style="margin-top:20px;display:none" id="scFormCard"></div>
   <div class="card" style="margin-top:20px"><h2>素材列表</h2><div id="sc_list"></div></div>
+</section>
+
+<section class="tab" id="t-csmap">
+  <div class="cs-head">
+    <div>
+      <h2>常识</h2>
+      <p class="mut" style="margin:4px 0 0">自己维护历史上的知识点和连线，按年代在地图上查看。预置了几条唐朝示例，可以改或删。内容会写入备份，并随云端同步到其他设备。</p>
+    </div>
+    <div class="row">
+      <span class="mut" id="cs_count"></span>
+      <button type="button" class="btn sec sm" id="cs_home">回到中国</button>
+      <button type="button" class="btn" id="cs_add">添加</button>
+    </div>
+  </div>
+  <div class="cs-stage" id="cs_stage">
+    <div id="cs_map" role="application" aria-label="常识地图"></div>
+    <div class="cs-tools">
+      <div class="cs-layers" id="cs_layers"></div>
+      <div class="cs-hint" id="cs_pickBar">在地图上点一下，选定位置 <button type="button" class="btn sec sm" id="cs_pickCancel">取消</button></div>
+    </div>
+    <div class="card cs-card" id="cs_card" style="display:none"></div>
+  </div>
+  <div class="cs-era">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="cs-era-lab" id="cs_eraLab"></div>
+      <button type="button" class="btn sec sm" id="cs_eraOnly">只看本时期</button>
+    </div>
+    <input type="range" id="cs_year" min="-800" max="2026" value="750" aria-label="年代轴">
+    <div class="cs-era-ticks" id="cs_eraTicks"></div>
+  </div>
 </section>
 <section class="tab" id="t-settings">
 
@@ -1276,6 +1368,7 @@ nav button.nav-off{display:none!important}
 <h3>34. 专注模式</h3><ul><li>做题、重做或套卷练习时，点「专注」会藏起总览、统计和多余按钮，只留题目、选项和剩余用时。再点一次或「退出专注」回到完整界面。设置里可勾选「做题时默认进入专注模式」，默认是关闭的。</li></ul>
 <h3>35. 政治理论与整段背诵</h3><ul><li>打开「政治理论」。左侧是手册的篇、章、节，右侧是这一节的知识点和易错点。点「开始背诵」进入整段背诵：先看或先隐藏再复述，也可以在默写框里写一遍，然后揭晓，并点「记住了」或「没记住」。没记住会在 1 天后再次出现，记住了则按 3 天、7 天推进。</li><li>「时政」按月份查看第二篇的时政条目。「错题本」显示你导入的政治理论错题本（OneDrive 的 1/政治理论/政治理论错题本.xlsx）的正确率、错因和错题。</li><li>「转速记卡」会把当前条目加入「速记」页，已加过的不会覆盖你改过的卡片。知识点可以像补全题一样直接修改，改过的内容会同步，并且再次导入手册时不会被覆盖。</li><li>手册正文放在独立的 tiku/zhengzhi.json 里，第一次用网页版打开时会下载并缓存在本机，之后没网也能背。从 OneDrive 直接打开本地 html 时，请改用网页版以便缓存手册。也可以点「导入手册」导入同一格式的 JSON；以后的挖空版会在条目上带上 blanks，即可使用逐空模式。</li></ul>
 <h3>36. 布局</h3><ul><li>点「设置 → 布局 → 顶部导航」可以调整页面最上面标签的顺序，把不用的标签隐藏；「设置」标签始终显示，不会被藏起来。「恢复默认」可以还原。</li><li>总览最上面是「当日任务」，往下是同步状态、四项摘要和今天该做什么，再往下是三个可展开的分组。</li><li>点「设置 → 布局」可以用 ↑ ↓ 调总览顶部的顺序，也可以把某一项隐藏；每个模块可选「显示」「默认折叠」「隐藏」，「恢复默认」会还原全部。</li><li>没有数据的卡片不会显示。这些设置会跟着同步到其他设备。</li></ul>
+<h3>37. 常识地图</h3><ul><li>打开顶部的「常识」。地图默认看到中国，可缩放拖动。下方年代轴按朝代切换视野里的点；也可以关掉「只看本时期」查看全部。图层可开关都城、战役、江河、丝绸之路。窄屏上年代刻度会少显示几项，以免挤在一起。</li><li>知识点由你自己维护：点「添加」后先在地图上选位置，再填写时期、地点、人物、短介绍、常见考法和口诀。选中一个点后，卡片里可以编辑、删除（删除会先确认），也可以添加与其他点的连接。默认只画出当前选中点的连线，避免地图过乱。预置了几条唐朝示例，都可以改或删。</li><li>这些点和连线会写入备份，并随 GitHub 同步和专用数据库同步到你的其他设备。</li><li>底图使用 Esri 浅色画布（夜间为深色画布），地图库在打开本页时按需加载；图上保留 Esri 署名。</li></ul>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -1399,7 +1492,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120308;
+var APP_VER=2026120309;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1416,7 +1509,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(k,d){try{var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}catch(e){return d}}
 var QUIET=false;
 function save(k,fast){localStorage.setItem(P+k,JSON.stringify(S[k]));if(!QUIET&&k!=='meta'&&typeof bumpSync==='function')bumpSync(!!fast)}
-function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite'].forEach(save)}
+function saveAll(){['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite','csmap'].forEach(save)}
 function normMarks(m){m=m&&typeof m==='object'?m:{};return{tags:ensureTags(m.tags),m:m.m&&typeof m.m==='object'?m.m:{}}}
 function normSettings(o){o=o&&typeof o==='object'?o:{};var s=Object.assign({},DEF_RULE);['recentN','threshold','perError','maxDeduct','zx','alias','rangeCheck','exclM'].forEach(function(k){if(o[k]!=null&&o[k]!=='')s[k]=o[k]});
  if(o.maxDeduct===15&&!o.v2)s.maxDeduct=10;
@@ -1441,7 +1534,7 @@ function bindReciteSearch(){var els=[];if($('rc_q'))els.push($('rc_q'));if($('be
  els.forEach(function(el){if(!el||el._seek)return;el._seek=1;el.classList.add('seek-q');if(el.getAttribute('type')!=='search')el.setAttribute('type','search');var saved=listFilterOf('recite');if(saved.q!=null&&el!==document.activeElement)el.value=saved.q;
   el.addEventListener('input',function(){rememberListFilter('recite',{q:el.value});if(typeof ZZ_Q!=='undefined'&&el.id==='zz_q')ZZ_Q=el.value;if(typeof renderZhengzhi==='function')renderZhengzhi();if(typeof renderRecite==='function')renderRecite();else if(typeof renderBeisong==='function')renderBeisong()})})}
 
-function init(){QUIET=true;S.settings=normSettings(load('settings',{}));try{if(typeof applyListFilters==='function')applyListFilters()}catch(e){}S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));S.zzrecite=normZz(load('zzrecite',{}));var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
+function init(){QUIET=true;S.settings=normSettings(load('settings',{}));try{if(typeof applyListFilters==='function')applyListFilters()}catch(e){}S.papers=normPapers(load('papers',[]));S.errbooks=normEb(load('errbooks',{}));S.meta=load('meta',{})||{};S.ans=load('ans',{})||{};S.redo=load('redo',[]);if(!Array.isArray(S.redo))S.redo=[];S.marks=normMarks(load('marks',null));S.mast=normObj(load('mast',{}));S.qedit=normQedit(load('qedit',{}));S.day=normDay(load('day',{}));S.ui=normUi(load('ui',{}));S.pet=normPet(load('pet',null));S.mood=normMood(load('mood',{}));S.sucai=normSucai(load('sucai',{}));S.vocab=normVocab(load('vocab',{}));S.cards=normCards(load('cards',{}));S.zzrecite=normZz(load('zzrecite',{}));S.csmap=typeof csmapBoot==='function'?csmapBoot(load('csmap',null)):load('csmap',{});var gk=migrateGkPack(S);saveAll();QUIET=false;if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}
 function normObj(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
 function normQedit(m){var o={},k;m=m&&typeof m==='object'&&!Array.isArray(m)?m:{};for(k in m){if(!Object.prototype.hasOwnProperty.call(m,k))continue;var v=m[k];if(!v||typeof v!=='object')continue;var opts=Array.isArray(v.o)?v.o.slice(0,4):['','','',''];while(opts.length<4)opts.push('');o[k]={s:v.s!=null?String(v.s):'',o:opts.map(function(x){return x==null?'':String(x)}),at:v.at||''}}return o}
 function $(id){return document.getElementById(id)}
@@ -1472,7 +1565,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120305,items:['新增专用数据库同步：邮箱登录后，记录按类同步，私有套卷和图包会自动传到另一台设备']},{ver:2026120306,items:['总览最上面放「当日任务」，其余内容分成三组，默认收起','设置新增「布局」：可调总览顶部顺序，每个模块可显示、默认折叠或隐藏，也能恢复默认','手机总览首屏更紧凑：四项摘要排成一行，复制摘要和发给助手收进「更多」','没有数据的卡片不再占位，重复的数字只在展开时再出现']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签（「设置」始终显示），也可以一键恢复默认','总览的显示设置并入「布局」；浏览器存储空间满时点 ↑ ↓ 也会立即看到变化，并提示']},{ver:2026120308,items:['错题里的资料直接展开，不再点击才打开','资料放在选项上面，先看材料再看选项']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120305,items:['新增专用数据库同步：邮箱登录后，记录按类同步，私有套卷和图包会自动传到另一台设备']},{ver:2026120306,items:['总览最上面放「当日任务」，其余内容分成三组，默认收起','设置新增「布局」：可调总览顶部顺序，每个模块可显示、默认折叠或隐藏，也能恢复默认','手机总览首屏更紧凑：四项摘要排成一行，复制摘要和发给助手收进「更多」','没有数据的卡片不再占位，重复的数字只在展开时再出现']},{ver:2026120307,items:['设置新增「布局」：顶部标签栏可以调顺序、隐藏不用的标签（「设置」始终显示），也可以一键恢复默认','总览的显示设置并入「布局」；浏览器存储空间满时点 ↑ ↓ 也会立即看到变化，并提示']},{ver:2026120308,items:['错题里的资料直接展开，不再点击才打开','资料放在选项上面，先看材料再看选项']},{ver:2026120309,items:['新增「常识」地图：按年代查看自己维护的知识点和连线','预置少量唐朝示例，可添加、编辑或删除，并随云端同步']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -2197,7 +2290,7 @@ function bindOvCfg(){var c=$('ovCfgCard');if(!c||c._tb)return;c._tb=1;c.addEvent
  else return;
  ovCommit(lay);ovCfgRefresh()})}
 // ---------- 布局：顶部导航（存在 S.ui.nav，随同步；「设置」始终显示） ----------
-var NAV_TABS=[{k:'home',n:'总览'},{k:'papers',n:'套卷'},{k:'errs',n:'错题统计'},{k:'redo',n:'错题重做'},{k:'vocab',n:'积累'},{k:'cards',n:'速记'},{k:'zz',n:'政治理论'},{k:'sucai',n:'申论素材'},{k:'settings',n:'设置'},{k:'help',n:'使用说明'}];
+var NAV_TABS=[{k:'home',n:'总览'},{k:'papers',n:'套卷'},{k:'errs',n:'错题统计'},{k:'redo',n:'错题重做'},{k:'vocab',n:'积累'},{k:'cards',n:'速记'},{k:'zz',n:'政治理论'},{k:'sucai',n:'申论素材'},{k:'csmap',n:'常识'},{k:'settings',n:'设置'},{k:'help',n:'使用说明'}];
 function navKnown(k){return NAV_TABS.some(function(x){return x.k===k})}
 function navDefault(){return{order:NAV_TABS.map(function(x){return x.k}),off:{}}}
 function normNav(o){var d=navDefault();if(!o||typeof o!=='object')return d;var seen={},order=[];
@@ -2624,10 +2717,10 @@ function renderFormulaHelp(){var s=S.settings;$('formulaHelp').innerHTML=
  '<li><b>错题扣分</b>（六个维度都扣）：只看这几套卷里、来源属于套卷的错题。同一考点错 ≥'+s.threshold+' 道，扣 '+s.perError+' ×（错题数 − '+s.threshold+' + 1）分；所有考点合计最多扣 '+s.maxDeduct+' 分。'+(s.exclM!==false?'已掌握的错题（连续 2 次重做做对且没看答案，或手动标记）不计入扣分。':'已掌握的错题也照常计入扣分。')+'最终分 = 基础分 − 错题扣分，不低于 0。</li>'+
  '<li>专项练习（如片段刷题、600题）的错题只在错题统计里显示，不影响分数。没有数据时显示「暂无数据」。</li>'}
 
-function importBackupData(d,needConfirm){if(!isBackupPack(d))throw new Error('不是行测成长记的备份文件');if(needConfirm!==false&&!confirm('导入会覆盖当前所有数据，确定吗？'))return false;var snap=typeof syncPack==='function'?JSON.parse(JSON.stringify(syncPack())):null;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);saveAll();if(typeof applyTheme==='function')applyTheme();if(typeof bumpSync==='function')bumpSync(true);renderAll();if(snap)offerUndo('已恢复备份',function(){importBackupData(snap,false)});else toast('导入成功');return true}
+function importBackupData(d,needConfirm){if(!isBackupPack(d))throw new Error('不是行测成长记的备份文件');if(needConfirm!==false&&!confirm('导入会覆盖当前所有数据，确定吗？'))return false;var snap=typeof syncPack==='function'?JSON.parse(JSON.stringify(syncPack())):null;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks);S.ans=d.ans||{};S.redo=d.redo||[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);S.csmap=typeof csmapBoot==='function'?csmapBoot(d.csmap):d.csmap||{};saveAll();if(typeof applyTheme==='function')applyTheme();if(typeof bumpSync==='function')bumpSync(true);renderAll();if(snap)offerUndo('已恢复备份',function(){importBackupData(snap,false)});else toast('导入成功');return true}
 function backupStamp(d,ver){d=d instanceof Date?d:new Date(d||Date.now());if(isNaN(d.getTime()))d=new Date();ver=ver==null?(typeof APP_VER!=='undefined'?APP_VER:0):ver;function p(n){return(n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'_v'+ver}
 function backupFileName(d,ver){return exportFileName('行测成长记备份','json',backupStamp(d,ver))}
-function doExport(){var data={app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite};
+function doExport(){var data={app:'行测成长记',version:3,appVer:APP_VER,exportedAt:new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,csmap:S.csmap};
  var name=backupFileName(new Date(),APP_VER);var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
  S.meta.lastBackup=today();save('meta');renderAll();toast('已下载「'+name+'」，请拖进 OneDrive')}function bindSettings(){$('s_save').onclick=function(){var s=S.settings;[['recentN',1,30],['threshold',1,50],['perError',0,20],['maxDeduct',0,100],['tipDays',1,365]].forEach(function(x){var v=num($('s_'+x[0]).value);if(v==null)v=x[0]==='tipDays'?30:DEF_RULE[x[0]];s[x[0]]=Math.max(x[1],Math.min(x[2],v))});
   s.zx=$('s_zx').value.trim();s.alias=$('s_alias').value.trim();s.rangeCheck=$('s_range').checked;s.exclM=$('s_exclM').checked;if($('s_examDate'))s.examDate=/^\d{4}-\d{2}-\d{2}$/.test($('s_examDate').value||'')?$('s_examDate').value:'';if($('s_sprintOn'))s.sprintOff=!$('s_sprintOn').checked;if($('s_targetScore')){var tsv=num($('s_targetScore').value);s.targetScore=(tsv!=null&&tsv>=0)?Math.min(100,tsv):''}var tiers=[];[].forEach.call(document.querySelectorAll('[data-ti][data-f="0"]'),function(inp){var i=inp.dataset.ti;var nm=document.querySelector('[data-ti="'+i+'"][data-f="1"]').value.trim();var v=num(inp.value);if(nm&&v!=null)tiers.push([v,nm])});if(tiers.length)s.tiers=tiers;
@@ -3407,6 +3500,172 @@ function renderTips(){var el=$('s_tips');if(!el)return;var t=S.settings.tips||DE
  [].forEach.call(el.querySelectorAll('[data-tipdel]'),function(b){b.onclick=function(){var t2=clone(S.settings.tips||DEF_TIPS);t2.splice(+b.dataset.tipdel,1);S.settings.tips=t2;save('settings');renderTips();renderFocus()}})}
 
 // ---------- 总控 ----------
+// ---------- 常识地图（按需加载 Leaflet，数据随 Gist / 专用数据库同步） ----------
+var CSMAP_LAYERS=[{k:'capital',n:'都城',c:'#2f3e8f'},{k:'battle',n:'战役',c:'#b4433b'},{k:'river',n:'江河',c:'#2f7a56'},{k:'silk',n:'丝绸之路',c:'#8a6320'}];
+var CSMAP_ERAS=[{k:'xianqin',n:'先秦',y0:-800,y1:-221},{k:'qinhan',n:'秦汉',y0:-221,y1:220},{k:'weijin',n:'魏晋南北朝',short:'魏晋',y0:220,y1:589},{k:'suitang',n:'隋唐',y0:581,y1:907},{k:'wudai',n:'五代',y0:907,y1:960},{k:'song',n:'宋',y0:960,y1:1279},{k:'yuan',n:'元',y0:1271,y1:1368},{k:'ming',n:'明',y0:1368,y1:1644},{k:'qing',n:'清',y0:1644,y1:1912},{k:'modern',n:'近现代',y0:1912,y1:1949},{k:'prc',n:'当代',y0:1949,y1:2100}];
+var CSMAP_Y0=-800,CSMAP_Y1=2026,CSMAP_DEF_Y=750;
+var CS_MAP=null,CS_LAYER=null,CS_LINES=null,CS_LEAFLET_P=null,CS_PICK=false,CS_SEL=null,CS_EDIT=null,CS_FORM_LL=null,CS_LINK_ON=false,CS_BASE_DARK=null,CS_TILES=[],CS_MAP_P=null;
+function csmapNow(){return new Date().toISOString()}
+function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)return e;if(Math.abs((e.y0+e.y1)/2-y)<Math.abs((best.y0+best.y1)/2-y))best=e}return best}
+function csmapClampY(y){y=+y;if(!isFinite(y))return CSMAP_DEF_Y;return Math.max(CSMAP_Y0,Math.min(CSMAP_Y1,Math.round(y)))}
+function csmapLayerSet(arr){var o={},ok=false;if(!Array.isArray(arr))return[];arr.forEach(function(k){if(CSMAP_LAYERS.some(function(x){return x.k===k})&&!o[k]){o[k]=1;ok=true}});return Object.keys(o)}
+function csmapDefLayers(){return{capital:true,battle:true,river:false,silk:true}}
+function csmapNormLayers(o){var d=csmapDefLayers();if(!o||typeof o!=='object')return d;CSMAP_LAYERS.forEach(function(x){if(o[x.k]!=null)d[x.k]=!!o[x.k]});return d}
+function csmapNormPoint(x){if(!x||typeof x!=='object')return null;var lat=+x.lat,lng=+x.lng;if(!isFinite(lat)||!isFinite(lng))return null;if(lat<-85||lat>85||lng<-180||lng>180)return null;var it={id:String(x.id||uid()),place:String(x.place||'').trim(),people:String(x.people||'').trim(),intro:String(x.intro||'').trim(),exam:String(x.exam||'').trim(),memo:String(x.memo||'').trim(),q:String(x.q||'').trim(),period:String(x.period||'').trim(),layers:csmapLayerSet(x.layers),lat:Math.round(lat*1e5)/1e5,lng:Math.round(lng*1e5)/1e5,y:csmapClampY(x.y!=null&&x.y!==''?x.y:(x.year!=null?x.year:CSMAP_DEF_Y)),at:x.at||'',upd:x.upd||x.at||''};
+ if(x.preset)it.preset=true;if(x.del)it.del=true;if(!it.period){var e=csmapEraOf(it.y);it.period=e?e.n:''}return it}
+function csmapNormLink(x){if(!x||typeof x!=='object'||!x.a||!x.b||x.a===x.b)return null;var it={id:String(x.id||uid()),a:String(x.a),b:String(x.b),note:String(x.note||'').trim(),kind:x.kind==='seq'?'seq':'rel',at:x.at||'',upd:x.upd||x.at||''};if(x.del)it.del=true;return it}
+function csmapMergeById(a,b){var map={},order=[];(b||[]).concat(a||[]).forEach(function(x){if(!x||!x.id)return;if(!map[x.id])order.push(x.id);var y=map[x.id];if(!y||parseWhen(x.upd||x.at)>=parseWhen(y.upd||y.at))map[x.id]=x});return order.map(function(id){return map[id]})}
+function csmapPresets(){var t=csmapNow(),pts=[
+ {id:'p_changan',preset:true,place:'长安（今陕西西安）',period:'唐',y:618,lat:34.266,lng:108.954,people:'唐太宗、唐玄宗',intro:'唐朝都城，也称西京，与洛阳并称两京。',exam:'唐都城在哪里？唐朝两京是哪些？',memo:'唐都长安，东都洛阳',layers:['capital'],at:t,upd:t},
+ {id:'p_luoyang',preset:true,place:'洛阳（今河南洛阳）',period:'唐',y:618,lat:34.62,lng:112.454,people:'武则天（长期驻东都）',intro:'唐朝东都。武周时期一度成为实际政治中心。',exam:'唐两京是哪些？武则天多在何处听政？',memo:'西京长安，东都洛阳',layers:['capital'],at:t,upd:t},
+ {id:'p_yangzhou',preset:true,place:'扬州（今江苏扬州）',period:'唐',y:750,lat:32.394,lng:119.413,people:'',intro:'唐后期东南经济与漕运重镇，盐铁转运的重要枢纽。',exam:'唐后期经济重心南移，扬州的地位如何？',memo:'扬一益二（一说）',layers:[],at:t,upd:t},
+ {id:'p_guangzhou',preset:true,place:'广州（今广东广州）',period:'唐',y:750,lat:23.129,lng:113.264,people:'',intro:'唐朝重要外贸港口，朝廷在此设市舶使，管理海外贸易。',exam:'唐朝在何处设市舶使？海上丝绸之路的重要起点之一。',memo:'唐市舶，看广州',layers:['silk'],at:t,upd:t},
+ {id:'p_dunhuang',preset:true,place:'敦煌（今甘肃敦煌）',period:'唐',y:700,lat:40.142,lng:94.662,people:'',intro:'河西走廊西端、丝绸之路要冲。莫高窟保存大量唐及前后洞窟壁画。',exam:'丝路要冲有哪些？莫高窟与唐朝中外文化交流。',memo:'出玉门，过敦煌',layers:['silk'],at:t,upd:t},
+ {id:'p_suye',preset:true,place:'碎叶（今吉尔吉斯斯坦托克马克附近）',period:'唐',y:679,lat:42.81,lng:75.28,people:'李白（出生地一说碎叶，不是定论）',intro:'安西四镇之一（后曾改以焉耆列镇）。李白出生地有「碎叶」一说，另有其他说法，不要当成定论。',exam:'安西四镇有哪些？李白出生地常见干扰项（碎叶只是一说）。',memo:'安西四镇：龟兹、于阗、疏勒、碎叶（后改焉耆）；李白出生，碎叶只是一说',layers:['silk'],at:t,upd:t},
+ {id:'p_talas',preset:true,place:'怛罗斯（今哈萨克斯坦塔拉兹一带）',period:'唐',y:751,lat:42.9,lng:71.366,people:'高仙芝',intro:'公元 751 年，唐军与大食（阿拔斯王朝）在怛罗斯交战，唐军失利。造纸术西传常与此役并提，过程细节不必写死。',exam:'怛罗斯之战的时间、对战双方和结果。',memo:'七五一，唐战大食',layers:['battle'],at:t,upd:t}
+],lks=[
+ {id:'l_two_capitals',a:'p_changan',b:'p_luoyang',note:'唐朝两京',kind:'rel',at:t,upd:t},
+ {id:'l_silk_east',a:'p_changan',b:'p_dunhuang',note:'丝绸之路东段，出长安西去',kind:'seq',at:t,upd:t},
+ {id:'l_silk_west',a:'p_dunhuang',b:'p_suye',note:'丝路西出河西，进入安西',kind:'seq',at:t,upd:t},
+ {id:'l_talas',a:'p_suye',b:'p_talas',note:'安西方向与 751 年怛罗斯之战',kind:'rel',at:t,upd:t}
+];return{points:pts.map(csmapNormPoint).filter(Boolean),links:lks.map(csmapNormLink).filter(Boolean)}}
+function normCsmap(o){o=o&&typeof o==='object'&&!Array.isArray(o)?o:{};var pts=[],lks=[];(Array.isArray(o.points)?o.points:[]).forEach(function(x){var it=csmapNormPoint(x);if(it)pts.push(it)});(Array.isArray(o.links)?o.links:[]).forEach(function(x){var it=csmapNormLink(x);if(it)lks.push(it)});
+ return{seeded:!!o.seeded,at:o.at||'',year:csmapClampY(o.year!=null?o.year:CSMAP_DEF_Y),eraOnly:o.eraOnly!==false,layers:csmapNormLayers(o.layers),points:pts,links:lks}}
+function csmapBoot(o){var s=normCsmap(o);if(!s.seeded&&!s.points.length){var p=csmapPresets();s.points=p.points;s.links=p.links;s.seeded=true;s.year=CSMAP_DEF_Y;if(!s.at)s.at=csmapNow()}return s}
+function mergeCsmap(a,b){a=normCsmap(a);b=normCsmap(b);var newer=parseWhen(a.at)>=parseWhen(b.at)?a:b;return{seeded:!!(a.seeded||b.seeded),at:newer.at,year:newer.year,eraOnly:newer.eraOnly,layers:newer.layers,points:csmapMergeById(a.points,b.points),links:csmapMergeById(a.links,b.links)}}
+function csmapLivePoints(o){return((o||(S&&S.csmap)||{}).points||[]).filter(function(x){return x&&!x.del})}
+function csmapLiveLinks(o){return((o||(S&&S.csmap)||{}).links||[]).filter(function(x){return x&&!x.del})}
+function csmapLiveCount(o){return csmapLivePoints(o).length+csmapLiveLinks(o).length}
+function csmapHasExtra(local,cloud){function extra(la,lb){var bm={};(lb||[]).forEach(function(x){if(x&&x.id)bm[x.id]=x});return(la||[]).some(function(x){if(!x||!x.id)return false;if(!bm[x.id])return!x.del;return parseWhen(x.upd||x.at)>parseWhen(bm[x.id].upd||bm[x.id].at)})}
+ return extra(((local||{}).csmap||{}).points,((cloud||{}).csmap||{}).points)||extra(((local||{}).csmap||{}).links,((cloud||{}).csmap||{}).links)}
+function csmapGet(){S.csmap=normCsmap(S.csmap);return S.csmap}
+function csmapSave(fast){S.csmap=normCsmap(S.csmap);S.csmap.at=csmapNow();save('csmap',fast)}
+function csmapPoint(id){var list=csmapGet().points,i;for(i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+function csmapVisible(state){state=state||csmapGet();var era=csmapEraOf(state.year),layers=state.layers||csmapDefLayers();
+ return csmapLivePoints(state).filter(function(p){if(state.eraOnly!==false&&era&&(p.y<era.y0||p.y>era.y1))return false;if(!p.layers||!p.layers.length)return true;return p.layers.some(function(k){return !!layers[k]})})}
+function csmapLinksOf(id,state){state=state||csmapGet();return csmapLiveLinks(state).filter(function(l){return l.a===id||l.b===id})}
+function csmapOther(link,id){return link.a===id?link.b:link.a}
+function csmapPinColor(p){if(!p||!p.layers||!p.layers.length)return'#2f3e8f';var i;for(i=0;i<CSMAP_LAYERS.length;i++)if(p.layers.indexOf(CSMAP_LAYERS[i].k)>=0)return CSMAP_LAYERS[i].c;return'#2f3e8f'}
+function csmapLeafletUrls(){return{css:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],js:['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js']}}
+function csmapLoadScript(url){return new Promise(function(res,rej){var s=document.createElement('script');s.src=url;s.async=true;s.onload=function(){res()};s.onerror=function(){rej(new Error('load '+url))};document.head.appendChild(s)})}
+function csmapLoadCss(url){return new Promise(function(res,rej){if(document.querySelector('link[data-cs-leaflet]')){res();return}var l=document.createElement('link');l.rel='stylesheet';l.href=url;l.setAttribute('data-cs-leaflet','1');l.onload=function(){res()};l.onerror=function(){rej(new Error('css '+url))};document.head.appendChild(l)})}
+function csmapEnsureLeaflet(){if(typeof L!=='undefined'&&L&&L.map)return Promise.resolve(L);if(CS_LEAFLET_P)return CS_LEAFLET_P;var u=csmapLeafletUrls();
+ function first(list,load,i){i=i||0;if(i>=list.length)return Promise.reject(new Error('地图库暂时无法加载'));return load(list[i]).catch(function(){return first(list,load,i+1)})}
+ CS_LEAFLET_P=first(u.css,csmapLoadCss).then(function(){return first(u.js,csmapLoadScript)}).then(function(){if(typeof L==='undefined')throw new Error('地图库未就绪');return L}).catch(function(e){CS_LEAFLET_P=null;throw e});
+ return CS_LEAFLET_P}
+function csmapBasemap(map){var dark=typeof isDarkTheme==='function'&&isDarkTheme();
+ (CS_TILES||[]).forEach(function(ly){try{map.removeLayer(ly)}catch(e){}});CS_TILES=[];
+ var base=dark?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}':'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+ var ref=dark?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}':'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+ var attr='Tiles © Esri · Source: Esri, HERE, Garmin, FAO, NOAA, USGS, EPA, NPS';
+ CS_TILES.push(L.tileLayer(base,{attribution:attr,maxZoom:16,maxNativeZoom:16}).addTo(map));
+ CS_TILES.push(L.tileLayer(ref,{attribution:attr,maxZoom:16,maxNativeZoom:16,pane:'overlayPane'}).addTo(map));CS_BASE_DARK=dark}
+function csmapChinaView(){if(CS_MAP)CS_MAP.setView([35.6,104.2],4)}
+function csmapIcon(p,on){var c=csmapPinColor(p);return L.divIcon({className:'cs-pin'+(on?' on':''),html:'<i style="background:'+c+'"></i>',iconSize:on?[18,18]:[14,14],iconAnchor:on?[9,9]:[7,7]})}
+function csmapEnsureMap(){if(CS_MAP){try{CS_MAP.invalidateSize()}catch(e){}return Promise.resolve(CS_MAP)}if(CS_MAP_P)return CS_MAP_P.then(function(m){try{if(m)m.invalidateSize()}catch(e){}return m});
+ var el=$('cs_map');if(!el)return Promise.reject(new Error('地图容器不存在'));
+ CS_MAP_P=csmapEnsureLeaflet().then(function(){if(CS_MAP){try{CS_MAP.invalidateSize()}catch(e){}return CS_MAP}
+  if(el._leaflet_id){try{el._leaflet_id=undefined;el.innerHTML='';el.className=(el.className||'').replace(/\bleaflet-\S+/g,'').trim()}catch(e){}}
+  CS_MAP=L.map(el,{center:[35.6,104.2],zoom:4,zoomControl:false,attributionControl:true,maxBounds:[[-85,-180],[85,180]],worldCopyJump:true});
+  L.control.zoom({position:'bottomright'}).addTo(CS_MAP);try{CS_MAP.attributionControl.setPosition('bottomleft')}catch(e){}
+  csmapBasemap(CS_MAP);CS_BASE_DARK=typeof isDarkTheme==='function'&&isDarkTheme();CS_LAYER=L.layerGroup().addTo(CS_MAP);CS_LINES=L.layerGroup().addTo(CS_MAP);
+  CS_MAP.on('click',function(ev){if(!CS_PICK)return;CS_FORM_LL={lat:ev.latlng.lat,lng:ev.latlng.lng};CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');csmapOpenForm(CS_EDIT||csmapBlank(),CS_FORM_LL)});
+  setTimeout(function(){try{CS_MAP.invalidateSize()}catch(e){}},80);return CS_MAP}).catch(function(e){CS_MAP_P=null;throw e});return CS_MAP_P}
+function csmapRefreshMap(){if(!CS_MAP||!CS_LAYER)return;CS_LAYER.clearLayers();if(CS_LINES)CS_LINES.clearLayers();
+ var vis=csmapVisible(),sel=CS_SEL&&csmapPoint(CS_SEL);vis.forEach(function(p){var mk=L.marker([p.lat,p.lng],{icon:csmapIcon(p,sel&&sel.id===p.id),keyboard:true,title:p.place||'知识点'});
+  mk.on('click',function(e){L.DomEvent.stop(e);if(CS_PICK)return;csmapOnMarkerClick(p.id)});CS_LAYER.addLayer(mk)});
+ if(sel&&CS_LINES){var seen={};csmapLinksOf(sel.id).forEach(function(l){var oid=csmapOther(l,sel.id),ot=csmapPoint(oid);if(!ot||ot.del)return;if(seen[oid])return;seen[oid]=1;
+  CS_LINES.addLayer(L.polyline([[sel.lat,sel.lng],[ot.lat,ot.lng]],{color:'#2f3e8f',weight:2,opacity:.85}))})}
+ csmapFitSel()}
+function csmapFitSel(){if(!CS_MAP||!CS_SEL)return;var p=csmapPoint(CS_SEL);if(!p||p.del)return;var pad=csmapCardPad();
+ try{CS_MAP.panInside(L.latLng(p.lat,p.lng),{paddingTopLeft:pad.tl,paddingBottomRight:pad.br,animate:true})}catch(e){try{CS_MAP.panTo([p.lat,p.lng])}catch(e2){}}}
+function csmapCardPad(){var w=($('cs_stage')||$('cs_map')||{}).clientWidth||800,h=($('cs_stage')||$('cs_map')||{}).clientHeight||400,mobile=w<=720,card=$('cs_card'),cw=0,ch=0;
+ if(card&&card.style.display!=='none'){cw=card.offsetWidth||0;ch=card.offsetHeight||0}
+ if(mobile)return{tl:[24,24],br:[24,Math.max(24,(ch||0)+28)]};return{tl:[24,24],br:[Math.max(24,(cw||0)+28),24]}}
+function csmapSelect(id,opts){opts=opts||{};var p=id?csmapPoint(id):null;if(p&&p.del)p=null;CS_SEL=p?p.id:null;if(!opts.keepForm){CS_EDIT=null;CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on')}
+ csmapDrawCard();csmapRefreshMap();if(p&&CS_MAP&&!opts.noPan)csmapFitSel()}
+function csmapBlank(){var era=csmapEraOf(csmapGet().year);return{id:uid(),place:'',people:'',intro:'',exam:'',memo:'',q:'',period:era?era.n:'',layers:[],y:csmapGet().year,at:'',upd:'',lat:null,lng:null}}
+function csmapTickHtml(){var y=csmapGet().year,era=csmapEraOf(y),major={xianqin:1,qinhan:1,suitang:1,song:1,qing:1,prc:1};
+ return CSMAP_ERAS.map(function(e){var cls=major[e.k]?'maj':'min';return'<span class="'+cls+'">'+esc(e.short||e.n)+'</span>'}).join('')}
+function csmapCardHtml(p){if(!p)return'';var layers=p.layers.map(function(k){var x=CSMAP_LAYERS.filter(function(z){return z.k===k})[0];return x?x.n:k}).filter(Boolean).join('、');
+ var rel=csmapLinksOf(p.id).map(function(l){var o=csmapPoint(csmapOther(l,p.id));if(!o||o.del)return'';return'<button type="button" data-cs-go="'+esc(o.id)+'"><b>'+esc(o.place||'未命名')+'</b>'+(l.note?'<div class="mut">'+esc(l.note)+'</div>':'')+'</button>'}).join('');
+ var h='<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h3>'+esc(p.place||'未命名地点')+'</h3><button type="button" class="btn sec sm" id="cs_cardClose" aria-label="关闭">关闭</button></div>';
+ h+='<div class="mut" style="margin-top:2px">'+esc((p.period||'')+(p.y!=null?' · '+(p.y<0?'前'+Math.abs(p.y):p.y)+' 年':''))+(layers?' · '+esc(layers):'')+'</div>';
+ if(p.people){h+='<div class="cs-k">人物</div><div class="cs-v">'+esc(p.people)+'</div>'}
+ if(p.intro){h+='<div class="cs-k">是什么</div><div class="cs-v">'+esc(p.intro)+'</div>'}
+ if(p.exam){h+='<div class="cs-k">常考问法</div><div class="cs-v">'+esc(p.exam)+'</div>'}
+ if(p.memo){h+='<div class="cs-k">口诀</div><div class="cs-v">'+esc(p.memo)+'</div>'}
+ if(p.q){h+='<div class="cs-k">相关真题</div><div class="cs-v">'+esc(p.q)+'</div>'}
+ if(rel){h+='<div class="cs-k">相关点</div><div class="cs-rel">'+rel+'</div>'}
+ h+='<div class="row"><button type="button" class="btn sm" id="cs_cardEdit">编辑</button><button type="button" class="btn sec sm" id="cs_cardLink">'+(CS_LINK_ON?'点另一个点完成连接':'添加连接')+'</button><button type="button" class="btn sec sm" id="cs_cardDel">删除</button></div>';
+ if(CS_LINK_ON)h+='<p class="mut" style="margin:8px 0 0">再点地图上另一个知识点，写下关系或次序说明。</p>';
+ return h}
+function csmapFormHtml(it,ll){it=it||csmapBlank();ll=ll||CS_FORM_LL||((it.lat!=null&&it.lng!=null)?{lat:it.lat,lng:it.lng}:null);
+ var eras=[''].concat(CSMAP_ERAS.map(function(e){return e.n}));if(it.period&&eras.indexOf(it.period)<0)eras.push(it.period);
+ var per=eras.map(function(n){return'<option value="'+esc(n)+'"'+(n===it.period?' selected':'')+'>'+(n||'选择时期')+'</option>'}).join('');
+ var ch=CSMAP_LAYERS.map(function(x){return'<label><input type="checkbox" data-cs-ly="'+x.k+'"'+(it.layers.indexOf(x.k)>=0?' checked':'')+'>'+esc(x.n)+'</label>'}).join('');
+ var pos=ll?'已在地图上选定位置':'尚未选定，请先点地图选位';
+ return'<div class="row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">'+(it.at||it.place?'编辑知识点':'添加知识点')+'</h3><button type="button" class="btn sec sm" id="cs_formCancel">取消</button></div>'+
+  '<p class="mut" id="cs_formPos" style="margin:8px 0 0">'+esc(pos)+' <button type="button" class="btn sec sm" id="cs_rePick">重选位置</button></p>'+
+  '<div class="cs-form form grid g2" style="margin-top:10px">'+
+  '<label>年代 / 时期<select id="cs_f_period">'+per+'</select></label>'+
+  '<label>年份（可改）<input id="cs_f_year" type="number" value="'+esc(it.y)+'"></label>'+
+  '<label style="grid-column:1/-1">地点名<input id="cs_f_place" value="'+esc(it.place)+'" placeholder="如：长安（今陕西西安）"></label>'+
+  '<label style="grid-column:1/-1">人物<input id="cs_f_people" value="'+esc(it.people)+'" placeholder="可空"></label>'+
+  '<label style="grid-column:1/-1">短介绍<textarea id="cs_f_intro" rows="3" placeholder="是什么，一两句即可">'+esc(it.intro)+'</textarea></label>'+
+  '<label style="grid-column:1/-1">常见考法<textarea id="cs_f_exam" rows="2" placeholder="常考怎么问">'+esc(it.exam)+'</textarea></label>'+
+  '<label style="grid-column:1/-1">口诀<input id="cs_f_memo" value="'+esc(it.memo)+'" placeholder="可空"></label>'+
+  '<label style="grid-column:1/-1">相关真题（选填）<textarea id="cs_f_q" rows="2" placeholder="可记下卷名、题号，不必链接">'+esc(it.q)+'</textarea></label>'+
+  '</div><div class="cs-k" style="margin-top:10px">图层分类</div><div class="cs-checks">'+ch+'</div>'+
+  '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="cs_formSave">保存</button></div>'}
+function csmapDrawCard(){var box=$('cs_card');if(!box)return;if(CS_EDIT){box.style.display='block';box.innerHTML=csmapFormHtml(CS_EDIT,CS_FORM_LL);csmapBindForm();csmapFitSel();return}
+ if(!CS_SEL){box.style.display='none';box.innerHTML='';return}box.style.display='block';box.innerHTML=csmapCardHtml(csmapPoint(CS_SEL));
+ if($('cs_cardClose'))$('cs_cardClose').onclick=function(){CS_LINK_ON=false;csmapSelect(null)};
+ if($('cs_cardEdit'))$('cs_cardEdit').onclick=function(){var p=csmapPoint(CS_SEL);if(!p)return;CS_EDIT=p;CS_FORM_LL={lat:p.lat,lng:p.lng};csmapDrawCard()};
+ if($('cs_cardDel'))$('cs_cardDel').onclick=function(){csmapDel(CS_SEL)};
+ if($('cs_cardLink'))$('cs_cardLink').onclick=function(){CS_LINK_ON=!CS_LINK_ON;csmapDrawCard()};
+ [].forEach.call(box.querySelectorAll('[data-cs-go]'),function(b){b.onclick=function(){CS_LINK_ON=false;csmapSelect(b.getAttribute('data-cs-go'))}})}
+function csmapBindForm(){var it=CS_EDIT||csmapBlank();
+ if($('cs_formCancel'))$('cs_formCancel').onclick=function(){CS_EDIT=null;CS_PICK=false;CS_FORM_LL=null;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');csmapDrawCard();csmapRefreshMap()};
+ if($('cs_rePick'))$('cs_rePick').onclick=function(){csmapBeginPick(it)};
+ if($('cs_formSave'))$('cs_formSave').onclick=function(){var ll=CS_FORM_LL||((it.lat!=null&&it.lng!=null)?{lat:it.lat,lng:it.lng}:null);if(!ll){toast('请先在地图上点一下，选定位置');return}
+  var place=($('cs_f_place').value||'').trim();if(!place){toast('请填写地点名');return}
+  var layers=[];[].forEach.call(document.querySelectorAll('#cs_card [data-cs-ly]'),function(c){if(c.checked)layers.push(c.getAttribute('data-cs-ly'))});
+  var y=csmapClampY($('cs_f_year').value),period=($('cs_f_period').value||'').trim();if(!period){var e=csmapEraOf(y);period=e?e.n:''}
+  var row={id:it.id,place:place,people:($('cs_f_people').value||'').trim(),intro:($('cs_f_intro').value||'').trim(),exam:($('cs_f_exam').value||'').trim(),memo:($('cs_f_memo').value||'').trim(),q:($('cs_f_q').value||'').trim(),period:period,layers:layers,y:y,lat:ll.lat,lng:ll.lng,at:it.at||csmapNow(),upd:csmapNow(),del:false,preset:!!it.preset};
+  csmapSavePoint(row)}}
+function csmapSavePoint(row){var s=csmapGet(),it=csmapNormPoint(row),i,found=false;if(!it){toast('位置无效');return}it.del=false;it.upd=csmapNow();if(!it.at)it.at=it.upd;
+ for(i=0;i<s.points.length;i++)if(s.points[i].id===it.id){s.points[i]=it;found=true;break}if(!found)s.points.unshift(it);
+ CS_EDIT=null;CS_FORM_LL=null;CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');csmapSave();csmapSelect(it.id);toast('已保存')}
+function csmapDel(id){var p=csmapPoint(id);if(!p||p.del)return;if(!confirm('删除「'+(p.place||'这个知识点')+'」？删除后会同步到其他已连接的设备。'))return;
+ var s=csmapGet(),undoPts=undoSoftDel(s.points,id),linkIds=[];
+ s.links.forEach(function(l){if(l&&!l.del&&(l.a===id||l.b===id))linkIds.push(l.id)});
+ var undos=linkIds.map(function(lid){return undoSoftDel(s.links,lid)});
+ csmapSave();CS_SEL=null;CS_EDIT=null;CS_LINK_ON=false;csmapDrawChrome();csmapRefreshMap();csmapDrawCard();
+ offerUndo('已删除知识点',function(){s=csmapGet();undoPts();undos.forEach(function(fn){fn()});csmapSave();csmapSelect(id)})}
+function csmapAddLink(a,b,note){if(!a||!b||a===b)return;var s=csmapGet(),exist=csmapLiveLinks(s).filter(function(l){return(l.a===a&&l.b===b)||(l.a===b&&l.b===a)})[0];
+ var it=csmapNormLink({id:exist?exist.id:uid(),a:a,b:b,note:note||(exist&&exist.note)||'',kind:'rel',at:(exist&&exist.at)||csmapNow(),upd:csmapNow(),del:false});
+ if(!it)return;var i,found=false;for(i=0;i<s.links.length;i++)if(s.links[i].id===it.id){s.links[i]=it;found=true;break}if(!found)s.links.push(it);
+ csmapSave();CS_LINK_ON=false;csmapSelect(a);toast('已添加连接')}
+function csmapBeginPick(it){CS_EDIT=it||csmapBlank();CS_PICK=true;CS_FORM_LL=null;if($('cs_pickBar'))$('cs_pickBar').classList.add('on');CS_SEL=null;if($('cs_card')){$('cs_card').style.display='none';$('cs_card').innerHTML=''}toast('请在地图上点一下，选定位置')}
+function csmapDrawChrome(){var s=csmapGet(),era=csmapEraOf(s.year),lab=$('cs_eraLab'),ticks=$('cs_eraTicks'),range=$('cs_year'),ly=$('cs_layers'),n=$('cs_count');
+ if(lab)lab.innerHTML='<b>'+esc(era?era.n:'')+'</b> · '+(s.year<0?'前'+Math.abs(s.year):s.year)+' 年'+(s.eraOnly===false?'（全部年代）':'');
+ if(ticks)ticks.innerHTML=csmapTickHtml();if(range&&range!==document.activeElement){range.min=CSMAP_Y0;range.max=CSMAP_Y1;range.value=s.year}
+ if(ly)ly.innerHTML=CSMAP_LAYERS.map(function(x){return'<button type="button" data-cs-layer="'+x.k+'" class="'+(s.layers[x.k]?'on':'')+'">'+esc(x.n)+'</button>'}).join('');
+ if(n){var vis=csmapVisible(s).length,all=csmapLivePoints(s).length;n.textContent='本时期 '+vis+' 个点 · 共 '+all+' 个'}
+ var only=$('cs_eraOnly');if(only)only.classList.toggle('on',s.eraOnly!==false)}
+function csmapBindUi(){var root=$('t-csmap');if(!root||root._csBound)return;root._csBound=1;
+ if($('cs_add'))$('cs_add').onclick=function(){CS_LINK_ON=false;csmapBeginPick(csmapBlank())};
+ if($('cs_home'))$('cs_home').onclick=function(){csmapChinaView()};
+ if($('cs_year')){$('cs_year').addEventListener('input',function(){var s=csmapGet();s.year=csmapClampY($('cs_year').value);s.at=csmapNow();csmapDrawChrome();csmapRefreshMap()});
+  $('cs_year').addEventListener('change',function(){csmapSave(true)})}
+ if($('cs_eraOnly'))$('cs_eraOnly').onclick=function(){var s=csmapGet();s.eraOnly=s.eraOnly===false;s.at=csmapNow();csmapSave(true);csmapDrawChrome();csmapRefreshMap()};
+ if($('cs_pickCancel'))$('cs_pickCancel').onclick=function(){CS_PICK=false;CS_EDIT=null;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on')};
+ if($('cs_layers'))$('cs_layers').addEventListener('click',function(e){var b=e.target.closest('[data-cs-layer]');if(!b)return;var s=csmapGet(),k=b.getAttribute('data-cs-layer');s.layers[k]=!s.layers[k];s.at=csmapNow();csmapSave(true);csmapDrawChrome();csmapRefreshMap()})}
+function csmapOnMarkerClick(id){if(CS_LINK_ON&&CS_SEL&&id&&id!==CS_SEL){var note=window.prompt('连接说明（可空，如：齐桓公→管仲）','');if(note===null){CS_LINK_ON=false;csmapDrawCard();return}csmapAddLink(CS_SEL,id,String(note).trim());return}CS_LINK_ON=false;csmapSelect(id)}
+function csmapSyncTiles(){if(!CS_MAP||typeof L==='undefined')return;var dark=typeof isDarkTheme==='function'&&isDarkTheme();if(CS_BASE_DARK===dark)return;csmapBasemap(CS_MAP)}
+function csmapEnter(){csmapBindUi();csmapGet();csmapDrawChrome();csmapDrawCard();
+ csmapEnsureMap().then(function(){csmapSyncTiles();csmapRefreshMap();try{CS_MAP.invalidateSize()}catch(e){}}).catch(function(e){toast((e&&e.message)||'地图暂时无法加载，请检查网络后重试')})}
 function renderPane(t,force){t=t||CUR_TAB||'home';
  if(t==='home'){if(force)HOME_CHARTS=true;renderHome();renderExam();renderDay();renderDue();renderFocus();try{renderWeak()}catch(e){}if(!HOME_CHARTS){if(typeof scheduleHomeCharts==='function')scheduleHomeCharts()}else{try{renderWeek()}catch(e){}try{renderCal()}catch(e){}try{renderKdAcc()}catch(e){}try{renderTimeTrend()}catch(e){}}}
  else if(t==='papers'){renderPapers();if(!editing)updForm()}
@@ -3415,6 +3674,7 @@ function renderPane(t,force){t=t||CUR_TAB||'home';
  else if(t==='vocab'){if(typeof renderVocab==='function')renderVocab()}
  else if(t==='cards'){if(typeof renderCards==='function')renderCards()}
  else if(t==='sucai'){if(typeof renderSucai==='function')renderSucai()}
+ else if(t==='csmap'){if(typeof csmapEnter==='function')csmapEnter();if(typeof csmapSyncTiles==='function')try{csmapSyncTiles()}catch(e){}}
  else if(t==='recite'||t==='beisong'||t==='zz'){if(typeof renderRecite==='function')renderRecite();else if(typeof renderBeisong==='function')renderBeisong();else if(typeof renderZhengzhi==='function')renderZhengzhi();try{bindReciteSearch()}catch(e){}}
  else if(t==='settings'){renderSettings();renderEnCfg();renderPetCfg();renderSync();try{sbRender()}catch(e){}renderTips()}
  else if(t==='help'){try{renderFormulaHelp()}catch(e){}}
@@ -3514,6 +3774,7 @@ function localHasExtra(local,cloud){if(!local||!hasUserData(local))return false;
  if(typeof vocabHasExtra==='function'&&vocabHasExtra(local,cloud))return true;
  if(typeof cardsHasExtra==='function'&&cardsHasExtra(local,cloud))return true;
  if(typeof zzHasExtra==='function'&&zzHasExtra(local,cloud))return true;
+ if(typeof csmapHasExtra==='function'&&csmapHasExtra(local,cloud))return true;
  return false}
 function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),cloudN=dataScore(pack),sameAt=!!(pack&&pack.updatedAt&&pack.updatedAt===((local&&local.updatedAt)||localUpdatedAt()));
  if(!localAny&&cloudN>0)return'down';
@@ -3525,13 +3786,13 @@ function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),c
  return canPush?'up':'merge'}
 function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast);try{sbSchedule(fast)}catch(e){}}
 function scheduleSync(fast){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()){try{renderOfflineHint()}catch(e){}return}if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
-function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
-function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}if(typeof zzLiveCount==='function')n+=zzLiveCount(o.zzrecite);else{var zi=((o.zzrecite||{}).items)||[];n+=zi.filter(function(x){return x&&!x.del}).length+Object.keys((o.zzrecite&&o.zzrecite.edits)||{}).length}return n}
-function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;if(p.zzrecite&&((((p.zzrecite.items||[]).some(function(x){return x&&!x.del})))||(p.zzrecite.edits&&Object.keys(p.zzrecite.edits).length)))return true;return false}
-function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),vocab:rd('vocab',{}),cards:rd('cards',{}),zzrecite:rd('zzrecite',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
+function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,csmap:S.csmap,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
+function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}if(typeof zzLiveCount==='function')n+=zzLiveCount(o.zzrecite);else{var zi=((o.zzrecite||{}).items)||[];n+=zi.filter(function(x){return x&&!x.del}).length+Object.keys((o.zzrecite&&o.zzrecite.edits)||{}).length}if(typeof csmapLiveCount==='function')n+=csmapLiveCount(o.csmap);else{var cm=o.csmap||{},cpi=(cm.points||[]).filter(function(x){return x&&!x.del}).length,cli=(cm.links||[]).filter(function(x){return x&&!x.del}).length;n+=cpi+cli}return n}
+function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;if(p.zzrecite&&((((p.zzrecite.items||[]).some(function(x){return x&&!x.del})))||(p.zzrecite.edits&&Object.keys(p.zzrecite.edits).length)))return true;if(p.csmap&&((((p.csmap.points||[]).some(function(x){return x&&!x.del}))||((p.csmap.links||[]).some(function(x){return x&&!x.del})))))return true;return false}
+function lsUserPack(){try{function rd(k,d){var v=localStorage.getItem(P+k);return v?JSON.parse(v):d}var meta=rd('meta',{})||{};return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:meta.updatedAt||meta.localAt||'',settings:rd('settings',null),papers:rd('papers',[]),errbooks:rd('errbooks',{}),ans:rd('ans',{}),redo:rd('redo',[]),marks:rd('marks',null),mast:rd('mast',{}),qedit:rd('qedit',{}),day:rd('day',{}),ui:rd('ui',{}),pet:rd('pet',null),mood:rd('mood',{}),sucai:rd('sucai',{}),vocab:rd('vocab',{}),cards:rd('cards',{}),zzrecite:rd('zzrecite',{}),csmap:rd('csmap',{}),meta:{lastBackup:meta.lastBackup||''}}}catch(e){return null}}
 function combineLocal(a,b){if(!hasUserData(a))return b||a;if(!hasUserData(b))return a||b;return mergePack(a,b)}
 function captureLocal(startPack){return combineLocal(combineLocal(startPack,syncPack()),lsUserPack())}
-function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
+function applyPack(d){QUIET=true;try{var gk=d?migrateGkPack(d):false;S.settings=normSettings(d.settings);S.papers=normPapers(d.papers);S.errbooks=normEb(d.errbooks||d.errBooks);S.ans=d.ans||{};S.redo=Array.isArray(d.redo)?d.redo:[];S.marks=normMarks(d.marks);S.mast=normObj(d.mast);S.qedit=normQedit(d.qedit);if(d.day)S.day=normDay(d.day);if(d.ui)S.ui=normUi(d.ui);if(d.pet)S.pet=normPet(d.pet);if(d.mood)S.mood=normMood(d.mood);S.sucai=normSucai(d.sucai);S.vocab=normVocab(d.vocab);S.cards=normCards(d.cards);S.zzrecite=normZz(d.zzrecite);S.csmap=typeof csmapBoot==='function'?csmapBoot(d.csmap):d.csmap||{};S.meta=S.meta||{};if(d.meta&&d.meta.lastBackup)S.meta.lastBackup=d.meta.lastBackup;S.meta.updatedAt=d.updatedAt||S.meta.updatedAt||'';S.meta.localAt=S.meta.updatedAt;saveAll();if(typeof applyTheme==='function')applyTheme();if(gk&&typeof setDirty==='function')setDirty(true)}finally{QUIET=false}}
 var SYNC_DEFER=false;
 function sessionBlocksPull(){return !!(SES&&!SES.done)}
 function loadSnaps(){try{var v=JSON.parse(lsGet(LS_SNAP)||'[]');return Array.isArray(v)?v.filter(function(x){return x&&x.pack&&typeof x.pack==='object'}):[]}catch(e){return []}}
@@ -3570,7 +3831,7 @@ function mergeQedit(a,b){a=normQedit(a);b=normQedit(b);var o={},keys={};Object.k
 function mergePack(localPack,cloudPack){if(localPack)migrateGkPack(localPack);if(cloudPack)migrateGkPack(cloudPack);var lt=localPack&&localPack.updatedAt||'',ct=cloudPack&&cloudPack.updatedAt||'';
  var newer,older;if(ct&&(!lt||ct>lt)){newer=cloudPack;older=localPack}else{newer=localPack;older=cloudPack}
  newer=newer||{};older=older||{};
- return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),vocab:mergeVocab(localPack&&localPack.vocab,cloudPack&&cloudPack.vocab),cards:mergeCards(localPack&&localPack.cards,cloudPack&&cloudPack.cards),zzrecite:mergeZz(localPack&&localPack.zzrecite,cloudPack&&cloudPack.zzrecite),meta:mergeMeta(newer.meta,older.meta)}}
+ return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:new Date().toISOString(),settings:newer.settings||older.settings,papers:mergePapers(newer.papers,older.papers),errbooks:mergeErrbooks(newer.errbooks||newer.errBooks,older.errbooks||older.errBooks),ans:mergeAns(newer.ans,older.ans),redo:mergeRedo(newer.redo,older.redo),marks:mergeMarks(newer.marks,older.marks),mast:unionMap(newer.mast,older.mast),qedit:mergeQedit(localPack&&localPack.qedit,cloudPack&&cloudPack.qedit),day:mergeDay(newer.day,older.day),ui:mergeUi(newer.ui,older.ui),pet:(newer.pet||older.pet)?mergePet(newer.pet,older.pet):undefined,mood:mergeMood(newer.mood,older.mood),sucai:mergeSucai(localPack&&localPack.sucai,cloudPack&&cloudPack.sucai),vocab:mergeVocab(localPack&&localPack.vocab,cloudPack&&cloudPack.vocab),cards:mergeCards(localPack&&localPack.cards,cloudPack&&cloudPack.cards),zzrecite:mergeZz(localPack&&localPack.zzrecite,cloudPack&&cloudPack.zzrecite),csmap:mergeCsmap(localPack&&localPack.csmap,cloudPack&&cloudPack.csmap),meta:mergeMeta(newer.meta,older.meta)}}
 function fmtSyncTime(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d.getTime()))return'';var n=new Date(),same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
  return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
@@ -3662,8 +3923,8 @@ function bindSync(){if(!$('s_syncGo'))return;
  if(!bindSync._ev){bindSync._ev=1;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')maybeAuto('resume')});window.addEventListener('focus',function(){maybeAuto('resume')});window.addEventListener('online',function(){try{renderOfflineHint()}catch(e){}maybeAuto('online')});window.addEventListener('offline',function(){try{renderOfflineHint()}catch(e){}})}}
 // ---------- 专用数据库同步（Supabase；邮箱登录，只有本人能读写；GitHub 同步保留作备份） ----------
 var SB_URL='https://inugbcnjcrsbmuzvojbn.supabase.co',SB_KEY='sb_publishable_W2Exz_mSCnHbvqnY6XaUkQ_-o7eiL6d',SB_BUCKET='suites';
-var SB_SECS=['settings','papers','errbooks','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite','meta'];
-var SB_SEC_CN={settings:'设置',papers:'套卷成绩',errbooks:'错题本',ans:'答案',redo:'重做记录',marks:'标记',mast:'已掌握',qedit:'题目修改',day:'当日任务',ui:'界面',pet:'宠物',mood:'心情',sucai:'素材',vocab:'词汇',cards:'卡片',zzrecite:'政治背诵',meta:'备份记录'};
+var SB_SECS=['settings','papers','errbooks','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite','csmap','meta'];
+var SB_SEC_CN={settings:'设置',papers:'套卷成绩',errbooks:'错题本',ans:'答案',redo:'重做记录',marks:'标记',mast:'已掌握',qedit:'题目修改',day:'当日任务',ui:'界面',pet:'宠物',mood:'心情',sucai:'素材',vocab:'词汇',cards:'卡片',zzrecite:'政治背诵',csmap:'常识地图',meta:'备份记录'};
 var LS_SB_SESS=P+'sb_sess',LS_SB_BASE=P+'sb_base',LS_SB_PULL=P+'sb_pull',LS_SB_SU=P+'sb_suites',LS_SB_DEV=P+'sb_dev';
 var SB_ST={ok:null,msg:''},SB_INFLIGHT=null,SB_QUEUED=false,SB_TIMER=null,SB_TEST=null,SB_LAST_AUTO=0,SB_DEFER=false,SB_HC={},SB_REFRESH=null;
 var SB_CHUNK=1500000;
@@ -4384,7 +4645,7 @@ function bindZhengzhi(){if(!$('t-zz')||$('t-zz')._zb)return;$('t-zz')._zb=1;try{
 
 
 if(typeof bindZhengzhi==='function')bindZhengzhi();
-window.XG={go:go,_zz:{norm:normZz,merge:mergeZz,hasExtra:zzHasExtra,schedule:zzSchedule,applyEdit:zzApplyEdit,protect:zzMergeIncomingPoint,validate:zzValidatePack,due:zzTodayDue,live:zzLiveCount},_a11y:{normFont:normFontSize,normContrast:normContrast,scale:a11yScale,fsPx:fsPx,apply:applyA11y,setFont:setFontSize,setContrast:setContrast},_whatsNew:{log:CHANGELOG,entries:whatsNewEntries,notes:whatsNewNotes,should:shouldShowWhatsNew,seen:whatsNewSeen,dismiss:dismissWhatsNew,render:renderWhatsNew},_undo:{offer:offerUndo,run:doUndo,soft:undoSoftDel},_exportName:exportFileName,_practiceKey:practiceKeyMap,_drop:{classify:classifyDroppedFiles,isBackup:isBackupPack,handle:handleDroppedFiles},_speak:speakStem,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_timeSum:timeTrendSummary,_shortMD:shortMD,_redoItemFile:redoItemFile,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout,_okIt:okIt,_isGuess:isGuess,_guessBtn:guessBtn,_ymdInTz:ymdInTz,_studyToday:studyToday,_studyDayMap:studyDayMap,_studyStreak:studyStreak,_studyMonth:studyMonthCells,_kdAccAttempts:kdAccAttempts,_kdAccSeries:kdAccSeries,_kdAccList:kdAccList,_chartScroll:chartScroll,_chartMinW:chartMinW,_pickSimilar:pickSimilar,_similarFor:similarFor,_sprintWindow:sprintWindow,_buildSprintList:buildSprintList,_buildWeekRecap:buildWeekRecap,_drawWeekRecap:drawWeekRecap,_openWeekRecap:openWeekRecap,_scFromPoint:scFromPoint,_scPointHtml:scPointButtonHtml,_wireZhengzhi:wireZhengzhiSucai,_emptyHint:EMPTY_HINT,_emptyHtml:emptyHtml,_dueRemaining:dueRemaining,_queueStatus:queueStatus,_backupPreview:backupPreview,_openBackupPreview:openBackupPreview,_paperFigCheck:paperFigCheck,_health:healthFindings,_healthFix:applyHealthFix,_healthDedupe:healthDedupeExact,_goImport:goImportPaper,_todayRecap:todayRecap,_recapStudyDate:recapStudyDate,_recapDateOf:recapDateOf,_recapLine:recapLine,_applyNav:applyNav,_recapIsEvening:recapIsEvening,_recapShouldAuto:recapShouldAuto,_dayRecapOpen:dayRecapOpen,_dayRecapClose:dayRecapClose};
+window.XG={go:go,_zz:{norm:normZz,merge:mergeZz,hasExtra:zzHasExtra,schedule:zzSchedule,applyEdit:zzApplyEdit,protect:zzMergeIncomingPoint,validate:zzValidatePack,due:zzTodayDue,live:zzLiveCount},_a11y:{normFont:normFontSize,normContrast:normContrast,scale:a11yScale,fsPx:fsPx,apply:applyA11y,setFont:setFontSize,setContrast:setContrast},_whatsNew:{log:CHANGELOG,entries:whatsNewEntries,notes:whatsNewNotes,should:shouldShowWhatsNew,seen:whatsNewSeen,dismiss:dismissWhatsNew,render:renderWhatsNew},_undo:{offer:offerUndo,run:doUndo,soft:undoSoftDel},_exportName:exportFileName,_practiceKey:practiceKeyMap,_drop:{classify:classifyDroppedFiles,isBackup:isBackupPack,handle:handleDroppedFiles},_speak:speakStem,_theme:{apply:applyTheme,isDark:isDarkTheme,mode:themeMode,inNight:inNightWindow,set:setThemeMode,th:th},_causeStats:causeStats,_sucai:{norm:normSucai,merge:mergeSucai,hasExtra:sucaiHasExtra,filter:scFilter,items:sucaiItems,kinds:SC_KINDS},_vocab:{norm:normVocab,merge:mergeVocab,hasExtra:vocabHasExtra,list:vocabList,ingest:ingestVocabFromErr,parse:parseVocab},_cards:{norm:normCards,merge:mergeCards,hasExtra:cardsHasExtra,ingest:ingestCardsFromErr,rate:cardRate,queue:cardTodayQueue},_z:{clamp:zClamp,zoom:zZoom,pan:zPan,win:function(k){return ZW[k]},draw:zDraw},_dt:{layout:dtLayout,tick:dtTick,energy:dtEnergy,calc:dtCalc,merge:mergeDay,norm:normDay,normTask:normTask,list:dtList,placed:dtPlaced,unplaced:dtUnplaced,check:dtCheck,start:dtStart,pause:dtPause,phase:dtPhase,elapsed:dtElapsed,place:dtPlaceAt,tryPlace:dtTryPlace,trySwap:dtTrySwap,push:dtPushLater,previewPlace:dtPreviewPlace,previewSwap:dtPreviewSwap,snap:dtSnap,dur:dtDur,slots:dtColSlots,dates:dtDates,now:dtNowAbs,go:dtGo,render:renderDay,view:function(v){DT_VIEW=v;renderDay()},link:function(){return DT_LINK}},_pet:{pick:petPick,data:petData,stats:petStats,due:petRemDue,repOk:repOk,tick:petTick,snooze:petSnooze,snoozeDue:snoozeDue,merge:mergePet,mergeMood:mergeMood,norm:normPet,mood:petMood,state:petState,pop:petPop,summary:petSummary,greet:petGreet,progress:petProgress,quiet:petQuiet,focus:focusStart,onSubmit:petOnSubmit,was:petWas,celebrate:petCelebrate},exportNow:function(){doExport()},_redo:function(){return SES},_QB:function(){return QB},_questionOf:questionOf,_qeditKey:qeditKey,_qeditOpen:qeditIsOpen,_parsePaperTxt:parsePaperTxt,_ansOf:ansOf,_mastered:mastered,_pkg:buildPkg,_summary:buildSummary,_start:startSession,_ink:function(){return SES&&SES.ink},_isDue:isDue,_dueList:dueList,_mastInfo:mastInfo,_setMastered:setMastered,_perfRows:perfRows,_deduction:deduction,_S:function(){return S},_dim:dimScore,_paperScore:paperScore,_modCorrect:modCorrect,_unreg:unregistered,_rows:allPaperRows,_level:level,_loadBuiltin:loadBuiltinTiku,_isHttp:isHttp,_syncNow:function(o){return syncNow(o||{trigger:'manual'})},_syncSt:function(){return SYNC_ST},_syncPack:syncPack,_mergePack:mergePack,_dataScore:dataScore,_allowAutoSync:function(){SYNC_LAST_AUTO=0},_getGistId:function(){return getGistId()},_isDirty:function(){return isDirty()},_listSnaps:function(){return loadSnaps()},_restoreSnap:function(i){return restoreSnap(i)},_savePresyncSnap:function(r){return savePresyncSnap(r)},_hasUserData:function(p){return hasUserData(p||syncPack())},_gkName:gkName,_migrateGk:migrateGkPack,_migrateGkQb:migrateGkQb,_netOnline:netOnline,_swShould:swShouldRegister,_bootSw:bootSw,_paperTimeMin:paperTimeMin,_timePapers:timeTrendPapers,_timeRedo:timeTrendRedo,_timeSum:timeTrendSummary,_shortMD:shortMD,_redoItemFile:redoItemFile,_weakKd:weakKdWeight,_weakRank:weakKdRank,_prioOrder:prioOrder,_handoutRows:handoutRows,_handoutTitle:handoutTitle,_handoutItem:handoutItemHtml,_openHandout:openHandout,_printHandout:printHandout,_okIt:okIt,_isGuess:isGuess,_guessBtn:guessBtn,_ymdInTz:ymdInTz,_studyToday:studyToday,_studyDayMap:studyDayMap,_studyStreak:studyStreak,_studyMonth:studyMonthCells,_kdAccAttempts:kdAccAttempts,_kdAccSeries:kdAccSeries,_kdAccList:kdAccList,_chartScroll:chartScroll,_chartMinW:chartMinW,_pickSimilar:pickSimilar,_similarFor:similarFor,_sprintWindow:sprintWindow,_buildSprintList:buildSprintList,_buildWeekRecap:buildWeekRecap,_drawWeekRecap:drawWeekRecap,_openWeekRecap:openWeekRecap,_scFromPoint:scFromPoint,_scPointHtml:scPointButtonHtml,_wireZhengzhi:wireZhengzhiSucai,_emptyHint:EMPTY_HINT,_emptyHtml:emptyHtml,_dueRemaining:dueRemaining,_queueStatus:queueStatus,_backupPreview:backupPreview,_openBackupPreview:openBackupPreview,_paperFigCheck:paperFigCheck,_health:healthFindings,_healthFix:applyHealthFix,_healthDedupe:healthDedupeExact,_goImport:goImportPaper,_todayRecap:todayRecap,_recapStudyDate:recapStudyDate,_recapDateOf:recapDateOf,_recapLine:recapLine,_applyNav:applyNav,_recapIsEvening:recapIsEvening,_recapShouldAuto:recapShouldAuto,_dayRecapOpen:dayRecapOpen,_dayRecapClose:dayRecapClose,_csmap:{select:csmapSelect,enter:csmapEnter,get:csmapGet,beginPick:csmapBeginPick,blank:csmapBlank,china:csmapChinaView,sel:function(){return CS_SEL},openForm:function(it,ll){CS_EDIT=it||csmapBlank();CS_FORM_LL=ll||CS_FORM_LL;csmapDrawCard()}}};
 document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer()}catch(e){}try{renderOfflineHint()}catch(e){}try{bootSw()}catch(e){}try{renderWhatsNew()}catch(e){}try{bindDropImport()}catch(e){} [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){go(b.dataset.t)}});
  renderPaperForm(null);$('p_save').onclick=savePaper;$('p_cancel').onclick=function(){editing=null;renderPaperForm(null)};
  $('p_filepick').onchange=function(){var f=$('p_filepick').files[0];if(f)$('p_file').value=f.name};

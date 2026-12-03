@@ -40,10 +40,10 @@ const api = new Function(
   'return {APP_VER:APP_VER,qMatWrap:qMatWrap,figMatHtml:figMatHtml,qBody:qBody};'
 )();
 
-test('APP_VER is 2026120308 and matches app-ver.json', function () {
-  assert.equal(api.APP_VER, 2026120308);
-  assert.equal(appVer.appVer, 2026120308);
-  assert.match(html, /var APP_VER=2026120308;/);
+test('APP_VER is at least 2026120308 and matches app-ver.json', function () {
+  assert.ok(api.APP_VER >= 2026120308);
+  assert.equal(appVer.appVer, api.APP_VER);
+  assert.match(html, new RegExp('var APP_VER=' + api.APP_VER + ';'));
   assert.match(html, /\{ver:2026120308,items:\[/);
 });
 

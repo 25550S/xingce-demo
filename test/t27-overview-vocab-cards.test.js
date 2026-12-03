@@ -274,14 +274,14 @@ test('dueSplit partitions 3-day and 7-day; ovTasks adds virtual due item; exam b
 });
 
 test('backup, gist payload, saveAll and merge keys include vocab and cards', function () {
-  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?\}/);
-  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?,meta:\{lastBackup:/);
-  assert.match(html, /vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}(?:,zzrecite:rd\('zzrecite',\{\}\))?/);
+  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?(?:,csmap:S\.csmap)?\}/);
+  assert.match(html, /vocab:S\.vocab,cards:S\.cards(?:,zzrecite:S\.zzrecite)?(?:,csmap:S\.csmap)?,meta:\{lastBackup:/);
+  assert.match(html, /vocab:rd\('vocab',\{\}\),cards:rd\('cards',\{\}(?:,zzrecite:rd\('zzrecite',\{\}\))?(?:,csmap:rd\('csmap',\{\}\))?/);
   assert.match(html, /vocab:mergeVocab\(localPack&&localPack\.vocab,cloudPack&&cloudPack\.vocab\)/);
-  assert.match(html, /cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)(?:,zzrecite:mergeZz\(localPack&&localPack\.zzrecite,cloudPack&&cloudPack\.zzrecite\))?/);
+  assert.match(html, /cards:mergeCards\(localPack&&localPack\.cards,cloudPack&&cloudPack\.cards\)(?:,zzrecite:mergeZz\(localPack&&localPack\.zzrecite,cloudPack&&cloudPack\.zzrecite\))?(?:,csmap:mergeCsmap\(localPack&&localPack\.csmap,cloudPack&&cloudPack\.csmap\))?/);
   assert.match(html, /vocabHasExtra\(local,cloud\)/);
   assert.match(html, /cardsHasExtra\(local,cloud\)/);
-  assert.match(html, /\['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'(?:,'zzrecite')?\]/);
+  assert.match(html, /\['settings','papers','errbooks','meta','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards'(?:,'zzrecite')?(?:,'csmap')?\]/);
   assert.match(html, /S\.vocab=normVocab\(load\('vocab',\{\}\)\);S\.cards=normCards\(load\('cards',\{\}\)\);/);
   assert.match(html, /function parseVocab\(/);
   assert.match(html, /function vocabList\(/);
