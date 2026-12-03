@@ -5,8 +5,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const htmlFile = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const uiFile = fs.readFileSync(path.join(root, 'csmap-ui.js'), 'utf8');
-const html = htmlFile + '\n' + uiFile;
+const html = htmlFile;
 const appVer = JSON.parse(fs.readFileSync(path.join(root, 'app-ver.json'), 'utf8'));
 
 function extractFn(name) {
@@ -40,10 +39,10 @@ function make() {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120309 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120309);
-  assert.match(html, /var APP_VER=2026120309;/);
-  assert.match(html, /\{ver:2026120309,items:\[/);
+test('APP_VER is 2026120310 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120310);
+  assert.match(html, /var APP_VER=2026120310;/);
+  assert.match(html, /\{ver:2026120310,items:\[/);
 });
 
 test('nav includes 常识 as csmap, between 申论素材 and 设置', () => {
@@ -63,13 +62,16 @@ test('header CSS keeps 夜间 from covering nav; mid-width wraps nav to its own 
   assert.match(html, /@media\(max-width:1100px\)\{[\s\S]*?\.thm-btn\{margin-left:auto;order:2/);
 });
 
-test('map library is on-demand Leaflet; basemap is Esri light gray, not watermarked Carto', () => {
+test('map library is on-demand Leaflet; basemap is OSM with Chinese labels, not watermarked Carto', () => {
   assert.match(html, /cdn\.jsdelivr\.net\/npm\/leaflet@1\.9\.4\/dist\/leaflet\.js/);
-  assert.match(html, /World_Light_Gray_Base/);
-  assert.match(html, /Tiles © Esri/);
+  assert.match(html, /tile\.openstreetmap\.org/);
+  assert.match(html, /tile\.openstreetmap\.de/);
+  assert.match(html, /openstreetmap\.org\/copyright/);
+  assert.doesNotMatch(html, /World_Light_Gray_Base|World_Dark_Gray_Base/);
   assert.doesNotMatch(html, /cartocdn|basemaps\.carto|API KEY REQUIRED/i);
   assert.doesNotMatch(html, /leaflet-src\.js|L\.noConflict=|leaflet-src\.map/);
   assert.ok(!html.includes('DeanChensj') && !html.includes('jiangshan-map') && !html.includes('CHGIS'));
+  assert.match(html, /leaflet-tile-pane\{filter:invert/);
 });
 
 test('preset Tang points are accurate, 碎叶 marks 李白 as 一说, and are editable user data', () => {
@@ -171,14 +173,13 @@ test('UI has add / era slider below the map / layer toggles, and form does not a
   assert.match(html, /相关真题（选填）/);
 });
 
-test('index stays under OneDrive 1MB; map skin and card templates load on demand', () => {
+test('add flow is self-contained in the single file and stays under OneDrive 1MB', () => {
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes, over the 1MB OneDrive cap');
-  assert.ok(fs.existsSync(path.join(root, 'csmap.css')));
-  assert.ok(fs.existsSync(path.join(root, 'csmap-ui.js')));
-  assert.match(htmlFile, /csmap\.css/);
-  assert.match(htmlFile, /csmap-ui\.js/);
-  assert.doesNotMatch(htmlFile, /function csmapFormHtml/);
-  assert.match(uiFile, /function csmapFormHtml/);
-  assert.match(uiFile, /function csmapCardHtml/);
+  assert.match(html, /function csmapFormHtml/);
+  assert.match(html, /function csmapCardHtml/);
+  assert.match(html, /function csmapOpenForm/);
+  assert.match(html, /csmapOpenForm\(CS_EDIT/);
+  assert.match(html, /if\(CS_PICK\)\{var ll=/);
+  assert.doesNotMatch(html, /csmapUiUrls|csmap-ui\.js/);
 });

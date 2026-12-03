@@ -50,3 +50,4 @@ html[data-theme="dark"] .cs-layers button,html[data-theme="dark"] .cs-hint,html[
   .cs-era-ticks span.min{display:none}
   .cs-era-ticks span{font-size:10px}
 }
+html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
