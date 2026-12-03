@@ -998,6 +998,23 @@ html[data-theme="dark"] .zz-pt-body.zz-hidden{background:var(--line2);color:var(
       <div id="s_snapList" style="margin-top:8px"></div>
       <p id="s_syncSt" class="mut" style="margin-top:10px"></p>
     </div>
+    <div class="card" id="sbCard" style="margin-top:16px"><h2>专用数据库同步（电脑 ⇄ 手机，推荐）</h2>
+      <p>用专门的云数据库（Supabase）同步：错题本、重做记录、设置等按类分条同步，导入的私有套卷和图包也会存进你自己的私有空间，另一台设备登录同一个账号后会自动下载。只有登录你的账号才能读写，公开网页和仓库里看不到。</p>
+      <div id="sbOut">
+        <div class="form" style="max-width:480px">
+          <label>邮箱<input id="s_sbEmail" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="你的邮箱"></label>
+          <label>密码<input id="s_sbPw" type="password" autocomplete="current-password" placeholder="至少 6 位"></label>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="s_sbIn">登录并开启同步</button><button class="btn sec" id="s_sbUp">注册新账号</button></div>
+        <p class="mut" style="margin-top:8px">第一次使用请先点「注册新账号」（电脑上注册一次即可），之后每台设备都用同一个邮箱和密码「登录」。登录会一直保持，不用每次输入。</p>
+      </div>
+      <div id="sbIn" style="display:none">
+        <p>已登录：<b id="s_sbWho"></b></p>
+        <div class="row" style="margin-top:8px"><button class="btn" id="s_sbNow">立即同步</button><button class="btn sec" id="s_sbOff">退出登录</button></div>
+      </div>
+      <p id="s_sbSt" class="mut" style="margin-top:10px"></p>
+      <p class="mut">上面的 GitHub 同步可以继续保留作备份，两者互不影响。</p>
+    </div>
     <h2 class="set-h" id="set_backup">备份</h2>
     <div class="card"><h2>导出备份</h2>
       <p>数据只保存在这台电脑的这个浏览器里。换浏览器或清理浏览器数据会丢失，建议每周导出一次备份，保存到 OneDrive 的「行测成长记」文件夹。备份文件名带有导出时间和版本号。</p>
@@ -1231,7 +1248,7 @@ function figBuildIx(d){var ix={q:{},m:{}},jobs=[];Object.keys(d.q||{}).forEach(f
 function figNameFromFile(fname){return String(fname||'').replace(/^.*[\\/]/,'').replace(/\.json$/i,'').trim()}
 function figImportFiles(fileList){var files=[].slice.call(fileList||[]).filter(function(f){return/\.json$/i.test(f.name)});if(!files.length){figToast('没有找到 json 图包');return Promise.resolve({ok:[],err:['没有找到 json 图包']})}
  var msgs=[],errs=[];
- return files.reduce(function(p,f){return p.then(function(){return f.text().then(function(t){var raw;try{raw=JSON.parse(t)}catch(e){errs.push(f.name+'：不是有效的 JSON');return}var s=figSanitize(raw);if(s.err){errs.push(f.name+'：'+s.err);return}var name=figNameFromFile(f.name);if(!name){errs.push(f.name+'：文件名无效');return}return figBuildIx(s.d).then(function(ix){if(!figCount(s.d)||!figIxHas(ix)){errs.push(f.name+'：图包里没有可用的图片');return}var rec={d:s.d,ix:ix,n:figCount(s.d)};return figUserPut(name,rec).then(function(){figRemember(name,rec);msgs.push(name+'（'+rec.n+'张图）')})})}).catch(function(){errs.push(f.name+'：读取失败')})})},Promise.resolve()).then(function(){if(typeof figRenderList==='function')figRenderList();var t='';if(msgs.length)t='已导入图包：'+msgs.join('、');if(errs.length)t=(t?t+'；':'')+(msgs.length?'失败：':'导入失败：')+errs.join('；');if(t)figToast(t);return{ok:msgs,err:errs}})}
+ return files.reduce(function(p,f){return p.then(function(){return f.text().then(function(t){var raw;try{raw=JSON.parse(t)}catch(e){errs.push(f.name+'：不是有效的 JSON');return}var s=figSanitize(raw);if(s.err){errs.push(f.name+'：'+s.err);return}var name=figNameFromFile(f.name);if(!name){errs.push(f.name+'：文件名无效');return}return figBuildIx(s.d).then(function(ix){if(!figCount(s.d)||!figIxHas(ix)){errs.push(f.name+'：图包里没有可用的图片');return}var rec={d:s.d,ix:ix,n:figCount(s.d)};return figUserPut(name,rec).then(function(){figRemember(name,rec);msgs.push(name+'（'+rec.n+'张图）')})})}).catch(function(){errs.push(f.name+'：读取失败')})})},Promise.resolve()).then(function(){if(typeof figRenderList==='function')figRenderList();try{if(msgs.length)sbSchedule(true)}catch(e){}var t='';if(msgs.length)t='已导入图包：'+msgs.join('、');if(errs.length)t=(t?t+'；':'')+(msgs.length?'失败：':'导入失败：')+errs.join('；');if(t)figToast(t);return{ok:msgs,err:errs}})}
 function figRenderList(){var el=document.getElementById('q_figList');if(!el)return;var names=Object.keys(FIG_LOCAL).filter(function(k){return figIxHas(FIG_LOCAL[k])}).sort();if(!names.length){el.innerHTML='';return}
  el.innerHTML='<p class="mut" style="margin:0 0 8px">本机已导入图包（只存在这台设备的浏览器里，不同步）：</p><div class="chips">'+names.map(function(k){var ix=FIG_LOCAL[k],n=ix?Object.keys(ix.q||{}).length+Object.keys(ix.m||{}).length:0;return'<span class="chip">'+figEsc(k)+' <span class="mut">'+n+' 张</span><button type="button" class="btn red sm" data-figdel="'+figEsc(k)+'">删除</button></span>'}).join('')+'</div>'}
 function figUserDelNamed(name){if(!name)return Promise.resolve();return figUserDel(name).then(function(){delete FIG_LOCAL[name];delete FIG_USER[name];figRenderList();figToast('已删除图包：'+name)})}
@@ -1271,7 +1288,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120304;
+var APP_VER=2026120305;
 var P='xingce_rpg_';
 var MODS=[{k:'zz',n:'政治理论',eb:true},{k:'cs',n:'常识判断',eb:true},{k:'yy',n:'言语理解',eb:true},{k:'sl',n:'数量关系',eb:true},{k:'lj',n:'逻辑判断',eb:true,note:'按判断推理题量'},{k:'zl',n:'资料分析',eb:true}];
 var EBM=MODS.filter(function(m){return m.eb});
@@ -1344,7 +1361,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']}];
+var CHANGELOG=[{ver:2026120107,items:['错题讲义可按模块或考点预览打印','薄弱考点按近因加权，可加入当日任务','网页版可离线使用题库和图包']},{ver:2026120108,items:['选词填空错题本可导入词语、成语、释义和易混词']},{ver:2026120109,items:['错因统计改按每本错题本分芯片']},{ver:2026120110,items:['总览增加一屏摘要','加入言语积累本和常识速记卡']},{ver:2026120111,items:['重做可标记蒙对，不算已掌握','总览可看考点正确率走势和学习打卡','用时走势改为只看重做平均每题']},{ver:2026120113,items:['重做错题后推荐同考点同类题','考前 30 天总览可出示冲刺清单','可生成本周复盘卡并保存为图片','时政要点可一键收入申论素材本']},{ver:2026120114,items:['讲义、备份预览和弹窗跟随夜间模式','空白页会提示下一步','待重做显示今天还剩几道','打开套卷会检查缺图和错号','设置里增加数据体检']},{ver:2026120115,items:['总览增加今日回顾，晚上打开会自动弹出']},{ver:2026120116,items:['设置里可把字号调到较大或更大，并可增强对比','更新后会显示本版说明，看完即可关掉','删除错题、素材、积累、速记卡或恢复备份后，几秒内可以撤销','电脑重做可用 A–D 或 1–4 选题，方向键换题；文件可拖到页面导入','错题讲义和本周学习报告打印时分页更整齐，导出文件名带日期']},{ver:2026120117,items:['复盘笔记和申论素材可用语音输入，点麦克风才询问权限','总览和设置可按周或月导出学习报表（PDF / Excel / CSV）','做题时可开启专注模式，只留题目、选项和剩余用时']},{ver:2026120118,items:['做题时可以在选项旁写短笔记，说明为什么选或排除','交卷后选项笔记仍显示在结果和回顾里，并随备份和同步保存']},{ver:2026120119,items:['新增政治理论模块和整段背诵','手册按篇、章、节阅读，时政按月查看','记住了或没记住按 1、3、7 天复习，可转速记卡']},{ver:2026120120,items:['做题页题干、选项和原题图层次更清楚，长材料可先看问题再展开','资料分析在电脑上图表和题目并排显示','总览可对照各本错题本的正确率和待重做数量']},{ver:2026120121,items:['打开和切页更快，总览图表延后加载','手机顶栏可左右滑动，按钮更容易点','导入错题本会显示进度和结果摘要','同步失败会说明原因和下一步','错题、积累、素材的搜索会记住上次筛选','设置按外观、考试日期、同步、备份、导入导出分组','备份文件名带时间和版本号']},{ver:2026120301,items:['导入的套卷按该套题自己的模块题号范围识别错题，不再误把省考常识等题号当成专项']},{ver:2026120304,items:['修复同步读超大云端文件时被误报为断网的问题']},{ver:2026120305,items:['新增专用数据库同步：邮箱登录后，记录按类同步，私有套卷和图包会自动传到另一台设备']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -2457,7 +2474,7 @@ function importTxt(fileList){var files=[].slice.call(fileList).filter(function(f
  var msgs=[];$('q_msg').textContent='正在读取 '+files.length+' 个文件…';
  return Promise.all(files.map(function(f){return f.text().then(function(t){var a=parseAnsTxt(t);if(a.n>=10){Object.keys(a.map).forEach(function(p){S.ans[p]=Object.assign(S.ans[p]||{},a.map[p])});save('ans');msgs.push('✓ '+f.name+'：答案 '+a.n+' 条（'+Object.keys(a.map).length+' 套）');return}
   if(/【第\s*\d+\s*题】/.test(t)){var pp=parsePaperTxt(t,f.name);msgs.push('✓ '+f.name+' → '+pp.name+'：'+pp.count+' 题'+(pp.figs?'，含图 '+pp.figs+' 题':''));return qbPut(pp.name,pp)}
-  msgs.push('– '+f.name+'：不是试卷或答案格式，已跳过')})})).then(function(){$('q_msg').innerHTML=msgs.map(esc).join('<br>');renderAll()})}
+  msgs.push('– '+f.name+'：不是试卷或答案格式，已跳过')})})).then(function(){$('q_msg').innerHTML=msgs.map(esc).join('<br>');renderAll();try{sbSchedule(true)}catch(e){}})}
 
 // ---------- 标记 ----------
 function mk(key){return S.marks.m[key]||{}}
@@ -3191,7 +3208,7 @@ function renderPane(t,force){t=t||CUR_TAB||'home';
  else if(t==='cards'){if(typeof renderCards==='function')renderCards()}
  else if(t==='sucai'){if(typeof renderSucai==='function')renderSucai()}
  else if(t==='recite'||t==='beisong'||t==='zz'){if(typeof renderRecite==='function')renderRecite();else if(typeof renderBeisong==='function')renderBeisong();else if(typeof renderZhengzhi==='function')renderZhengzhi();try{bindReciteSearch()}catch(e){}}
- else if(t==='settings'){renderSettings();renderEnCfg();renderPetCfg();renderSync();renderTips()}
+ else if(t==='settings'){renderSettings();renderEnCfg();renderPetCfg();renderSync();try{sbRender()}catch(e){}renderTips()}
  else if(t==='help'){try{renderFormulaHelp()}catch(e){}}
  if(typeof applyTheme==='function')applyTheme();applyFold()}
 function go(t){if(!t)return;if(t==='papers'&&!editing)renderPaperForm(null);var prev=CUR_TAB;CUR_TAB=t;[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});[].forEach.call(document.querySelectorAll('.tab'),function(s){s.classList.toggle('on',s.id==='t-'+t)});renderPane(t,false);if(prev!==t)window.scrollTo(0,0)}
@@ -3298,7 +3315,7 @@ function syncPlan(local,pack,stamp,last,dirty){var localAny=hasUserData(local),c
  if(!dirty){if(localHasExtra(local,pack))return'merge';if(last&&stamp&&stamp!==last&&pack&&!sameAt)return'down';return'same'}
  var canPush=(last&&stamp===last)||(!last&&(!pack||(local.updatedAt||'')>=(pack.updatedAt||'')));
  return canPush?'up':'merge'}
-function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast)}
+function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast);try{sbSchedule(fast)}catch(e){}}
 function scheduleSync(fast){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()){try{renderOfflineHint()}catch(e){}return}if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
 function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
 function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}if(typeof zzLiveCount==='function')n+=zzLiveCount(o.zzrecite);else{var zi=((o.zzrecite||{}).items)||[];n+=zi.filter(function(x){return x&&!x.del}).length+Object.keys((o.zzrecite&&o.zzrecite.edits)||{}).length}return n}
@@ -3312,7 +3329,7 @@ function sessionBlocksPull(){return !!(SES&&!SES.done)}
 function loadSnaps(){try{var v=JSON.parse(lsGet(LS_SNAP)||'[]');return Array.isArray(v)?v.filter(function(x){return x&&x.pack&&typeof x.pack==='object'}):[]}catch(e){return []}}
 function savePresyncSnap(reason){if(!hasUserData(syncPack()))return;var item={at:new Date().toISOString(),reason:String(reason||'sync'),papers:(S.papers||[]).length,redo:(S.redo||[]).length,pack:syncPack()};var list=loadSnaps();list.unshift(item);if(list.length>3)list=list.slice(0,3);while(list.length){try{localStorage.setItem(LS_SNAP,JSON.stringify(list));return}catch(e){list.pop()}}}
 function safeApplyPack(d,reason){if(sessionBlocksPull())return{deferred:true};savePresyncSnap(reason);applyPack(d);return{deferred:false}}
-function flushDeferredSync(){if(!SYNC_DEFER||!getToken())return;SYNC_DEFER=false;syncNow({trigger:'practice-end'})}
+function flushDeferredSync(){try{sbFlushDeferred()}catch(e){}if(!SYNC_DEFER||!getToken())return;SYNC_DEFER=false;syncNow({trigger:'practice-end'})}
 function snapSummary(x){var pack=x&&x.pack||{},pn=(x&&x.papers!=null)?x.papers:(pack.papers||[]).length,rn=(x&&x.redo!=null)?x.redo:(pack.redo||[]).length,t=x&&x.at?new Date(x.at).toLocaleString('zh-CN'):'';return(t||'未知时间')+' · 套卷 '+pn+' · 重做 '+rn+' 条'}
 function renderSnapList(open){var el=$('s_snapList');if(!el)return;if(!open){if(!el.dataset.keep)el.innerHTML='';return}var list=loadSnaps();if(!list.length){el.innerHTML='<p class="mut">没有可恢复的同步前数据。只有在同步即将覆盖本机数据时才会自动保存（最多 3 份）。</p>';return}
  el.innerHTML='<p class="mut">同步覆盖前自动保存的本机副本（最多 3 份）：</p>'+list.map(function(x,i){return'<div class="row" style="margin-top:6px;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(snapSummary(x))+'</span><button class="btn sec sm" data-snap="'+i+'">用这份恢复</button></div>'}).join('');
@@ -3354,9 +3371,9 @@ function syncFailHtml(msg){return'<div class="sync-fail"><b>同步没有成功</
 function syncStHtml(){if(SYNC_ST.msg)return SYNC_ST.ok===false?syncFailHtml(SYNC_ST.msg):'<span class="'+(SYNC_ST.ok?'okc':'mut')+'">'+esc(SYNC_ST.msg)+'</span>';
  if(getToken())return'<span class="mut">同步钥匙已保存在本机浏览器。打开页面或回到前台时会自动同步。</span>';
  return'<span class="mut">用你自己的 GitHub 私有空间同步电脑和手机。公开网页里不会出现你的错题本。</span>'}
-function syncBarHtml(){if(!getToken()&&!SYNC_ST.msg)return'<span class="mut">电脑和手机要自动同步时，到「设置」里粘贴同步钥匙并开启云端自动同步。</span> <button class="btn sec sm" data-go="settings">去开启同步</button>';
+function syncBarHtml(){var sbOn=typeof sbSess==='function'&&!!sbSess();if(!getToken()&&!SYNC_ST.msg&&sbOn)return sbBarHtml();if(!getToken()&&!SYNC_ST.msg)return'<span class="mut">电脑和手机要自动同步时，到「设置」里粘贴同步钥匙并开启云端自动同步。</span> <button class="btn sec sm" data-go="settings">去开启同步</button>';
  var extra=' <button class="btn sec sm" data-sync="1">立即同步</button> <button class="btn sec sm" data-go="settings">同步设置</button>';
- return syncStHtml()+extra}
+ return syncStHtml()+extra+(sbOn?'<div style="margin-top:6px">'+sbBarHtml(true)+'</div>':'')}
 function bindSyncBar(){if(!$('syncBar'))return;[].forEach.call(document.querySelectorAll('#syncBar [data-go]'),function(b){b.onclick=function(){go(b.dataset.go)}});
  [].forEach.call(document.querySelectorAll('#syncBar [data-sync]'),function(b){b.onclick=function(){setSyncSt(null,'正在同步…');syncNow({trigger:'manual'})}})}
 function renderSync(){if($('syncBar'))$('syncBar').innerHTML=syncBarHtml();if($('s_syncSt'))$('s_syncSt').innerHTML=syncStHtml();bindSyncBar();try{renderOfflineHint()}catch(e){}}
@@ -3435,6 +3452,153 @@ function bindSync(){if(!$('s_syncGo'))return;
  $('s_syncOff').onclick=function(){lsSet(LS_TOK,'');lsSet(LS_GIST,'');lsSet(LS_CLOUD,'');lsSet(LS_DIRTY,'');if($('s_syncTok'))$('s_syncTok').value='';setSyncSt(true,'已在本机断开同步。云端私有空间还在，本机数据也还在。重新粘贴同一把钥匙即可继续同步。');renderSync()};
  if($('s_syncRestore'))$('s_syncRestore').onclick=function(){renderSnapList(true)};
  if(!bindSync._ev){bindSync._ev=1;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')maybeAuto('resume')});window.addEventListener('focus',function(){maybeAuto('resume')});window.addEventListener('online',function(){try{renderOfflineHint()}catch(e){}maybeAuto('online')});window.addEventListener('offline',function(){try{renderOfflineHint()}catch(e){}})}}
+// ---------- 专用数据库同步（Supabase；邮箱登录，只有本人能读写；GitHub 同步保留作备份） ----------
+var SB_URL='https://inugbcnjcrsbmuzvojbn.supabase.co',SB_KEY='sb_publishable_W2Exz_mSCnHbvqnY6XaUkQ_-o7eiL6d',SB_BUCKET='suites';
+var SB_SECS=['settings','papers','errbooks','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite','meta'];
+var SB_SEC_CN={settings:'设置',papers:'套卷成绩',errbooks:'错题本',ans:'答案',redo:'重做记录',marks:'标记',mast:'已掌握',qedit:'题目修改',day:'当日任务',ui:'界面',pet:'宠物',mood:'心情',sucai:'素材',vocab:'词汇',cards:'卡片',zzrecite:'政治背诵',meta:'备份记录'};
+var LS_SB_SESS=P+'sb_sess',LS_SB_BASE=P+'sb_base',LS_SB_PULL=P+'sb_pull',LS_SB_SU=P+'sb_suites',LS_SB_DEV=P+'sb_dev';
+var SB_ST={ok:null,msg:''},SB_INFLIGHT=null,SB_QUEUED=false,SB_TIMER=null,SB_TEST=null,SB_LAST_AUTO=0,SB_DEFER=false,SB_HC={},SB_REFRESH=null;
+var SB_CHUNK=1500000;
+function sbFetch(u,o){return(SB_TEST&&SB_TEST.fetch?SB_TEST.fetch:fetch)(u,o)}
+function sbJson(k,d){try{var v=JSON.parse(lsGet(k)||'null');return v==null?d:v}catch(e){return d}}
+function sbSess(){var s=sbJson(LS_SB_SESS,null);return s&&s.access_token&&s.refresh_token?s:null}
+function sbSaveSess(j,prev){if(!j||!j.access_token)return null;var u=j.user||{};var s={access_token:j.access_token,refresh_token:j.refresh_token||(prev&&prev.refresh_token)||'',expires_at:+j.expires_at||Math.floor(Date.now()/1000)+(+j.expires_in||3600),uid:u.id||(prev&&prev.uid)||'',email:u.email||(prev&&prev.email)||''};lsSet(LS_SB_SESS,JSON.stringify(s));return s}
+function sbDevice(){var d=lsGet(LS_SB_DEV);if(!d){var ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';d=(/iPhone|iPad|Android|Mobile/i.test(ua)?'手机':'电脑')+'-'+Math.random().toString(36).slice(2,8);lsSet(LS_SB_DEV,d)}return d}
+function sbHash(s){s=typeof s==='string'?s:JSON.stringify(s===undefined?null:s);if(s==null)s='null';var h1=0x811c9dc5,h2=5381,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);h1^=c;h1=Math.imul(h1,16777619);h2=(Math.imul(h2,33)+c)|0}return(h1>>>0).toString(16)+'-'+(h2>>>0).toString(16)+'-'+s.length}
+function sbEmpty(v){if(v==null||v==='')return true;if(Array.isArray(v)){for(var i=0;i<v.length;i++)if(!sbEmpty(v[i]))return false;return true}if(typeof v==='object'){for(var k in v)if(Object.prototype.hasOwnProperty.call(v,k)&&!sbEmpty(v[k]))return false;return true}return false}
+function sbIso(t){var n=Date.parse(t||'');return isNaN(n)?'':new Date(n).toISOString()}
+// 三方比较：base.l=上次同步时本机该类数据的指纹，base.c=上次看到的云端指纹
+function sbPlan(local,rows,base){base=base||{};var L=base.l||{},C=base.c||{},by={},out={replace:{},merge:[],push:[],adopt:{}};
+ (rows||[]).forEach(function(r){if(r&&r.section&&SB_SECS.indexOf(r.section)>=0)by[r.section]=r});
+ SB_SECS.forEach(function(sec){var lv=local?local[sec]:undefined,lh=sbHash(lv),r=by[sec];
+  var lChanged=L[sec]==null?!sbEmpty(lv):lh!==L[sec];
+  var cChanged=!!(r&&r.hash&&r.hash!==C[sec]);
+  if(cChanged&&r.hash===lh){out.adopt[sec]=lh;return}
+  if(cChanged&&!lChanged){if(sbEmpty(r.data)&&!sbEmpty(lv)&&L[sec]==null){out.push.push(sec);return}out.replace[sec]=r.data;return}
+  if(cChanged&&lChanged){if(sbEmpty(r.data)){out.push.push(sec);return}if(sbEmpty(lv)){out.replace[sec]=r.data;return}out.merge.push(sec);return}
+  if(lChanged)out.push.push(sec)});
+ return out}
+function sbMergeSecs(local,rows,secs,localAt){var by={},cloud=JSON.parse(JSON.stringify(local)),cAt='';(rows||[]).forEach(function(r){if(r&&r.section)by[r.section]=r});
+ secs.forEach(function(s){if(!by[s])return;cloud[s]=JSON.parse(JSON.stringify(by[s].data));var t=sbIso(by[s].updated_at);if(t>cAt)cAt=t});cloud.updatedAt=cAt;
+ var l=JSON.parse(JSON.stringify(local));l.updatedAt=localAt||l.updatedAt||'';var m=mergePack(l,cloud),o={};secs.forEach(function(s){o[s]=m[s]});return o}
+// 套卷 / 图包：本机与云端比较
+function sbSuitePlan(local,remote,base){base=base||{};var L={},R={},out={up:[],down:[],adopt:{}};
+ (local||[]).forEach(function(x){if(x&&x.name)L[x.kind+':'+x.name]=x});(remote||[]).forEach(function(r){if(r&&r.name&&!r.deleted)R[r.kind+':'+r.name]=r});
+ Object.keys(L).forEach(function(k){var x=L[k],r=R[k],b=base[k];if(!r){out.up.push(x);return}if(r.hash===x.hash){out.adopt[k]=x.hash;return}
+  if(b==null){if((+x.count||0)>(+r.count||0))out.up.push(x);else out.down.push(r);return}
+  if(b===x.hash){out.down.push(r);return}out.up.push(x)});
+ Object.keys(R).forEach(function(k){if(!L[k])out.down.push(R[k])});return out}
+function sbKeyName(name){var s=String(name||''),hex='',b,i;try{b=new TextEncoder().encode(s);for(i=0;i<b.length;i++)hex+=(b[i]<16?'0':'')+b[i].toString(16)}catch(e){hex='';for(i=0;i<s.length;i++)hex+=('000'+s.charCodeAt(i).toString(16)).slice(-4)}if(hex.length>180)hex='h'+sbHash(s).replace(/-/g,'');return hex||'x'}
+function sbSuiteSig(x){var o=x.obj||{};return x.kind==='qb'?[o.count||0,o.at||'',o.file||'',Object.keys(o.qs||{}).length,(o.mats||[]).length].join('|'):[o.n||0,Object.keys((o.d&&o.d.q)||{}).length,Object.keys((o.d&&o.d.m)||{}).length].join('|')}
+function sbSuiteHash(x){var k=x.kind+':'+x.name,sig=sbSuiteSig(x),c=SB_HC[k];if(c&&c.sig===sig)return c.hash;var h=sbHash(JSON.stringify(x.obj));SB_HC[k]={sig:sig,hash:h};return h}
+// 网络与报错
+function sbRead(step,raw){return function(r){return r.text().then(function(t){var j=null;if(!raw||!r.ok){try{j=t?JSON.parse(t):null}catch(e){}}if(!r.ok)throw{status:r.status,j:j,step:step};return raw?t:j})}}
+function sbNetErr(step){return function(e){throw attachSyncErr(e,step,'')}}
+function sbAuthFetch(path,body,step){return sbFetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'}).then(sbRead(step),sbNetErr(step))}
+function sbEnsure(force){var s=sbSess();if(!s)return Promise.reject({sbNoSess:true,step:'登录'});if(!force&&(s.expires_at||0)-120>Date.now()/1000)return Promise.resolve(s);
+ if(SB_REFRESH)return SB_REFRESH;
+ SB_REFRESH=sbAuthFetch('token?grant_type=refresh_token',{refresh_token:s.refresh_token},'刷新登录').then(function(j){SB_REFRESH=null;var n=sbSaveSess(j,s);if(!n)throw{sbNoSess:true,step:'刷新登录'};return n},function(e){SB_REFRESH=null;if(e&&(e.status===400||e.status===401||e.status===403)){lsSet(LS_SB_SESS,'');e.sbExpired=true}throw e});
+ return SB_REFRESH}
+function sbAuthExpired(e){var st=e&&e.status,j=(e&&e.j)||{},m=String(j.message||j.msg||j.error||'');return st===401||(/jwt|token/i.test(m)&&/expired|invalid|malformed/i.test(m))}
+function sbApi(method,path,o){o=o||{};var step=o.step||'同步';
+ function go(s){var h={apikey:SB_KEY,Authorization:'Bearer '+s.access_token};if(o.json!==undefined)h['Content-Type']='application/json';if(o.ctype)h['Content-Type']=o.ctype;if(o.prefer)h.Prefer=o.prefer;if(o.headers)for(var k in o.headers)h[k]=o.headers[k];
+  var init={method:method,headers:h,cache:'no-store'};if(o.json!==undefined)init.body=JSON.stringify(o.json);else if(o.body!=null)init.body=o.body;
+  return sbFetch(SB_URL+path,init).then(sbRead(step,o.raw),sbNetErr(step))}
+ return sbEnsure().then(function(s){return go(s).catch(function(e){if(!sbAuthExpired(e))throw e;return sbEnsure(true).then(go)})})}
+function sbErrText(e){var st=e&&e.status,j=(e&&e.j)||{},code=String(j.error_code||j.code||''),m=String(j.msg||j.message||j.error_description||j.error||(e&&e.message)||''),step=(e&&e.step)||'同步',sc=String(j.statusCode||'');
+ if(e&&e.sbNoSess)return'还没有登录专用数据库，请先用邮箱和密码登录。';
+ if(e&&e.sbExpired)return'登录已过期，请重新输入密码登录。数据已保存在本机。';
+ if(step==='登录'||step==='注册'){
+  if(code==='invalid_credentials'||/invalid login credentials/i.test(m))return'邮箱或密码不对。第一次使用请点「注册新账号」。';
+  if(code==='email_not_confirmed'||/not confirmed/i.test(m))return'这个邮箱还没确认。请到邮箱里点 Supabase 发来的确认链接，然后再登录。';
+  if(code==='user_already_exists'||/already registered|already exists/i.test(m))return'这个邮箱已经注册过了，请直接点「登录」。';
+  if(code==='signup_disabled'||/signups? not allowed|signup.*disabled/i.test(m))return'专用数据库已关闭新注册，请用已注册的邮箱登录。';
+  if(code==='weak_password'||/password should|weak password/i.test(m))return'密码太简单，至少 6 位，建议字母加数字。';
+  if(code==='validation_failed'||/valid email|unable to validate email/i.test(m))return'邮箱格式不对，请检查后再试。';
+  if(code==='over_email_send_rate_limit'||/rate limit/i.test(m))return'操作太频繁，请过几分钟再试。'}
+ if(st===429||/rate limit/i.test(m))return'请求太频繁，请过几分钟再试。数据已保存在本机。';
+ if(st===413||sc==='413'||/maximum allowed size|too large|payload/i.test(m))return step+'没有完成：文件体积超过云端上限。数据已保存在本机。';
+ if(sbAuthExpired(e))return'登录已过期，请重新输入密码登录。数据已保存在本机。';
+ if(st===403||sc==='403'||code==='42501'||/row-level security|permission denied/i.test(m))return step+'被拒绝（没有权限）。请退出后重新登录再试。';
+ if(isCodeErr(e))return step+'时程序出错，数据已保存在本机。请稍后重试。';
+ if(isOfflineNow())return'网络暂不可用，数据已保存在本机，连网后会自动再同步。';
+ if(isFetchFail(e)||!st)return step+'没有完成（连不上专用数据库）。若网络正常，请稍后重试。数据已保存在本机。';
+ return step+'失败（'+st+(m?'：'+m.slice(0,80):'')+'），请稍后重试。数据已保存在本机。'}
+// 登录 / 注册 / 退出
+function sbSignIn(email,pw){return sbAuthFetch('token?grant_type=password',{email:email,password:pw},'登录').then(function(j){var s=sbSaveSess(j);if(!s)throw{step:'登录',status:0,j:{message:'登录没有返回会话'}};return s})}
+function sbSignUp(email,pw){return sbAuthFetch('signup',{email:email,password:pw},'注册').then(function(j){return j&&j.access_token?sbSaveSess(j):null})}
+function sbSignOut(){var s=sbSess();[LS_SB_SESS,LS_SB_BASE,LS_SB_PULL,LS_SB_SU].forEach(function(k){lsSet(k,'')});SB_HC={};if(s)sbFetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token}}).catch(function(){})}
+// 本机的私有套卷与图包（内置公开题库不上传）
+function sbLocalSuites(){var out=[];Object.keys(QB||{}).forEach(function(n){var p=QB[n];if(!p||p.builtin||!p.qs)return;out.push({kind:'qb',name:n,obj:p,count:+p.count||Object.keys(p.qs).length})});
+ return sbFigAll().then(function(list){if(list==null){out.figOk=false;return out}out.figOk=true;list.forEach(function(x){var v=x&&x.v;if(v&&v.d&&figCount(v.d))out.push({kind:'fig',name:String(x.k),obj:v,count:+v.n||figCount(v.d)})});return out})}
+// 读取全部本机图包（不设 1.2 秒上限，读不出来返回 null，这次就不同步图包）
+function sbFigAll(){if(SB_TEST&&SB_TEST.figAll)return SB_TEST.figAll();if(typeof figUserDb!=='function')return Promise.resolve(null);
+ return figUserDb().then(function(db){return new Promise(function(res){try{var rq=db.transaction('pack','readonly').objectStore('pack').openCursor(),out=[];rq.onsuccess=function(){var c=rq.result;if(c){out.push({k:c.key,v:c.value});c.continue()}else res(out)};rq.onerror=function(){res(null)}}catch(e){res(null)}})}).catch(function(){return null})}
+function sbUpSuite(s,x){var body=JSON.stringify(x.obj),path=s.uid+'/'+x.kind+'/'+sbKeyName(x.name)+'.json',step=(x.kind==='qb'?'上传套卷':'上传图包')+'「'+x.name+'」';
+ return sbApi('POST','/storage/v1/object/'+SB_BUCKET+'/'+path,{body:body,ctype:'application/json',headers:{'x-upsert':'true'},step:step}).then(function(){
+  return sbApi('POST','/rest/v1/suites?on_conflict=user_id,kind,name',{json:[{user_id:s.uid,kind:x.kind,name:x.name,path:path,bytes:utf8Bytes(body),hash:x.hash,count:x.count||0,device:sbDevice(),deleted:false}],prefer:'resolution=merge-duplicates,return=minimal',step:step})})}
+function sbDownSuite(r){var step=(r.kind==='qb'?'下载套卷':'下载图包')+'「'+r.name+'」';
+ return sbApi('GET','/storage/v1/object/authenticated/'+SB_BUCKET+'/'+r.path,{raw:true,step:step}).then(function(t){var obj;try{obj=JSON.parse(t)}catch(e){throw{step:step,status:0,j:{message:'文件不是有效的 JSON'},name:'SyntaxError',message:'bad json'}}
+  if(r.kind==='qb'){if(!obj||!obj.qs)throw{step:step,status:0,name:'Error',message:'套卷文件格式不对'};return qbPut(r.name,obj)}
+  if(!obj||!obj.d||!figCount(obj.d))throw{step:step,status:0,name:'Error',message:'图包文件格式不对'};
+  var ready=obj.ix&&figIxHas(obj.ix)?Promise.resolve(obj):figBuildIx(obj.d).then(function(ix){obj.ix=ix;return obj});
+  return ready.then(function(rec){return figUserPut(r.name,rec).then(function(){figRemember(r.name,rec)})})})}
+function sbSyncSuites(s,res){var base=sbJson(LS_SB_SU,{})||{};function keep(){lsSet(LS_SB_SU,JSON.stringify(base))}
+ return Promise.all([sbApi('GET','/rest/v1/suites?select=kind,name,path,bytes,hash,count,deleted,updated_at',{step:'读取套卷列表'}),sbLocalSuites()]).then(function(r){var remote=Array.isArray(r[0])?r[0]:[],local=r[1]||[];
+  if(local.figOk===false)remote=remote.filter(function(x){return x&&x.kind!=='fig'});local.forEach(function(x){x.hash=sbSuiteHash(x)});var plan=sbSuitePlan(local,remote,base);Object.keys(plan.adopt).forEach(function(k){base[k]=plan.adopt[k]});keep();
+  var chain=Promise.resolve();
+  plan.up.forEach(function(x){chain=chain.then(function(){sbSet(null,'正在上传'+(x.kind==='qb'?'套卷':'图包')+'「'+x.name+'」…');return sbUpSuite(s,x).then(function(){base[x.kind+':'+x.name]=x.hash;keep();res.up++})})});
+  plan.down.forEach(function(rr){chain=chain.then(function(){sbSet(null,'正在下载'+(rr.kind==='qb'?'套卷':'图包')+'「'+rr.name+'」…');return sbDownSuite(rr).then(function(){base[rr.kind+':'+rr.name]=rr.hash;SB_HC[rr.kind+':'+rr.name]=null;keep();res.down++})})});
+  return chain.then(function(){if(res.down&&typeof figRenderList==='function')try{figRenderList()}catch(e){}})})}
+function sbChunks(rows){var out=[],cur=[],n=0;rows.forEach(function(r){var b=utf8Bytes(JSON.stringify(r));if(cur.length&&n+b>SB_CHUNK){out.push(cur);cur=[];n=0}cur.push(r);n+=b});if(cur.length)out.push(cur);return out}
+// 一次完整同步：拉取较新的记录 → 合并 → 推送本机改动 → 同步套卷
+function sbSyncNow(opts){opts=opts||{};if(!sbSess())return Promise.resolve({ok:false,reason:'no-session'});
+ if(SB_INFLIGHT){SB_QUEUED=true;return SB_INFLIGHT}
+ var run=function(){var s,pull=lsGet(LS_SB_PULL),base=sbJson(LS_SB_BASE,{})||{},maxAt=pull,res={pulled:0,merged:0,pushed:0,up:0,down:0};base.l=base.l||{};base.c=base.c||{};
+  function keep(){lsSet(LS_SB_BASE,JSON.stringify(base))}
+  sbSet(null,'正在同步专用数据库…');
+  return sbEnsure().then(function(x){s=x;var q='/rest/v1/sync_records?select=section,data,hash,updated_at';if(pull){var t=Date.parse(pull);if(!isNaN(t))q+='&updated_at=gt.'+encodeURIComponent(new Date(t-5000).toISOString())}return sbApi('GET',q,{step:'读取云端记录'})}).then(function(rows){rows=Array.isArray(rows)?rows:[];
+   rows.forEach(function(r){var t=sbIso(r.updated_at);if(t&&(!maxAt||t>maxAt))maxAt=t});
+   var local=JSON.parse(JSON.stringify(syncPack())),plan=sbPlan(local,rows,base),repl=plan.replace,by={};rows.forEach(function(r){by[r.section]=r});
+   if(plan.merge.length){var m=sbMergeSecs(local,rows,plan.merge,localUpdatedAt());plan.merge.forEach(function(sec){repl[sec]=m[sec];plan.push.push(sec)})}
+   var replKeys=Object.keys(repl);
+   if(replKeys.length){if(sessionBlocksPull()){SB_DEFER=true;return{deferred:true}}
+    var next=Object.assign({},local);replKeys.forEach(function(k){next[k]=repl[k]});next.updatedAt=new Date().toISOString();
+    var ap=safeApplyPack(next,'supabase');if(ap&&ap.deferred){SB_DEFER=true;return{deferred:true}}
+    res.pulled=replKeys.length-plan.merge.length;res.merged=plan.merge.length;
+    try{if(typeof setDirty==='function'&&getToken())setDirty(true)}catch(e){}}
+   var cur=replKeys.length?syncPack():local;
+   Object.keys(plan.adopt).forEach(function(k){base.l[k]=base.c[k]=plan.adopt[k]});
+   replKeys.forEach(function(k){if(plan.merge.indexOf(k)<0){base.l[k]=sbHash(cur[k]);base.c[k]=by[k].hash}});keep();
+   var rowsUp=plan.push.map(function(sec){var v=cur[sec]===undefined?null:cur[sec];return{user_id:s.uid,section:sec,data:v,hash:sbHash(v),device:sbDevice()}});
+   var chain=Promise.resolve();
+   sbChunks(rowsUp).forEach(function(part){chain=chain.then(function(){return sbApi('POST','/rest/v1/sync_records?on_conflict=user_id,section',{json:part,prefer:'resolution=merge-duplicates,return=minimal',step:'上传记录（'+part.map(function(r){return SB_SEC_CN[r.section]||r.section}).join('、')+'）'}).then(function(){part.forEach(function(r){base.l[r.section]=base.c[r.section]=r.hash});res.pushed+=part.length;keep()})})});
+   return chain.then(function(){if(maxAt)lsSet(LS_SB_PULL,maxAt);return{}})}).then(function(r){if(r&&r.deferred){sbSet(null,'正在做题，交卷或退出后再同步专用数据库。');return{ok:true,kind:'deferred'}}
+   return sbSyncSuites(s,res).then(function(){var t=fmtSyncTime(new Date().toISOString()),bits=[];if(res.pulled)bits.push('下载 '+res.pulled+' 类记录');if(res.merged)bits.push('合并 '+res.merged+' 类');if(res.pushed)bits.push('上传 '+res.pushed+' 类');if(res.up)bits.push('上传套卷/图包 '+res.up+' 个');if(res.down)bits.push('下载套卷/图包 '+res.down+' 个');
+    sbSet(true,'专用数据库已同步（'+t+'）'+(bits.length?'：'+bits.join('，'):'，两边一致'));if(res.pulled||res.merged||res.down)try{renderAll()}catch(e){}return{ok:true,res:res}})
+  }).catch(function(e){var msg=sbErrText(e);sbSet(false,msg);if(e&&e.sbExpired)sbRender();return{ok:false,err:msg,status:e&&e.status}})};
+ SB_INFLIGHT=Promise.resolve().then(run).then(function(r){SB_INFLIGHT=null;if(SB_QUEUED){SB_QUEUED=false;return sbSyncNow({trigger:'queued'}).then(function(){return r})}return r},function(e){SB_INFLIGHT=null;throw e});
+ return SB_INFLIGHT}
+function sbSchedule(fast){if(!sbSess())return;if(typeof netOnline==='function'&&!netOnline())return;if(SB_TIMER)clearTimeout(SB_TIMER);SB_TIMER=setTimeout(function(){SB_TIMER=null;sbSyncNow({trigger:'edit'})},fast?300:2000)}
+function sbAuto(trigger){if(!sbSess())return;if(typeof netOnline==='function'&&!netOnline())return;var now=Date.now();if(trigger==='resume'&&now-SB_LAST_AUTO<15000)return;SB_LAST_AUTO=now;sbSyncNow({trigger:trigger})}
+function sbFlushDeferred(){if(SB_DEFER&&sbSess()){SB_DEFER=false;sbSchedule(true)}}
+// 界面
+function sbFailHtml(msg){var next=/登录已过期|还没有登录|退出后重新登录/.test(msg)?'在「设置 → 同步 → 专用数据库同步」里重新登录。':/邮箱或密码|注册|邮箱/.test(msg)?'检查邮箱和密码后再试。':/网络暂不可用/.test(msg)?'连上网络后会自动再同步，也可以点「立即同步」。':'稍后点「立即同步」重试。数据已保存在本机，不会丢。';return'<div class="sync-fail"><b>专用数据库同步没有成功</b><div>原因：'+esc(msg)+'</div><div>下一步：'+esc(next)+'</div></div>'}
+function sbStHtml(){if(SB_ST.msg)return SB_ST.ok===false?sbFailHtml(SB_ST.msg):'<span class="'+(SB_ST.ok?'okc':'mut')+'">'+esc(SB_ST.msg)+'</span>';var s=sbSess();return s?'<span class="mut">已登录，打开页面、回到前台或修改数据后会自动同步。</span>':'<span class="mut">还没有登录。</span>'}
+function sbBarHtml(short){return sbStHtml()+' <button class="btn sec sm" data-sbsync="1">'+(short?'同步专用数据库':'立即同步')+'</button>'+(short?'':' <button class="btn sec sm" data-go="settings">同步设置</button>')}
+function sbSet(ok,msg){SB_ST={ok:ok,msg:msg};var b=$('s_sbSt');if(b)b.innerHTML=sbStHtml();var a=$('syncBar');if(a&&typeof syncBarHtml==='function'){a.innerHTML=syncBarHtml();try{bindSyncBar()}catch(e){}}}
+function sbRender(){var s=sbSess(),o=$('sbOut'),i=$('sbIn');if(o)o.style.display=s?'none':'';if(i)i.style.display=s?'':'none';if($('s_sbWho'))$('s_sbWho').textContent=s?(s.email||'已登录'):'';if($('s_sbSt'))$('s_sbSt').innerHTML=sbStHtml()}
+function sbBind(){if(!$('sbCard'))return;
+ function creds(){var e=(($('s_sbEmail')||{}).value||'').trim(),p=(($('s_sbPw')||{}).value||'');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){sbSet(false,'请先填写正确的邮箱。');return null}if(p.length<6){sbSet(false,'密码至少 6 位。');return null}return{e:e,p:p}}
+ function after(s,how){if($('s_sbPw'))$('s_sbPw').value='';if(!s)return;sbRender();sbSet(null,how+'成功，正在首次同步…');sbSyncNow({trigger:'signin'})}
+ $('s_sbIn').onclick=function(){var c=creds();if(!c)return;sbSet(null,'正在登录…');sbSignIn(c.e,c.p).then(function(s){after(s,'登录')}).catch(function(e){sbSet(false,sbErrText(e))})};
+ $('s_sbUp').onclick=function(){var c=creds();if(!c)return;sbSet(null,'正在注册…');sbSignUp(c.e,c.p).then(function(s){if(s)return after(s,'注册');if($('s_sbPw'))$('s_sbPw').value='';sbSet(true,'注册已提交。请到邮箱点 Supabase 发来的确认链接，然后回来点「登录」。')}).catch(function(e){sbSet(false,sbErrText(e))})};
+ $('s_sbNow').onclick=function(){if(!sbSess()){sbRender();sbSet(false,'还没有登录专用数据库，请先用邮箱和密码登录。');return}sbSyncNow({trigger:'manual'})};
+ $('s_sbOff').onclick=function(){if(!confirm('退出专用数据库登录？\n本机数据和云端数据都会保留，重新登录后继续同步。'))return;sbSignOut();SB_ST={ok:true,msg:'已退出登录。本机和云端的数据都还在。'};sbRender();sbSet(true,SB_ST.msg)};
+ if(!sbBind._ev){sbBind._ev=1;document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sbsync]');if(b){ev.preventDefault();sbSyncNow({trigger:'manual'})}});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sbAuto('resume')});window.addEventListener('focus',function(){sbAuto('resume')});window.addEventListener('online',function(){sbAuto('online')})}
+ sbRender()}
+function sbBoot(){sbRender();if(!sbSess())return Promise.resolve();SB_LAST_AUTO=Date.now();return sbSyncNow({trigger:'boot'})}
 // ---------- 当日任务 + 精力曲线 ----------
 var DEF_EN={idle:-2,lt:-5,hi:-10,rs:15,long:2,lowAt:30,lowX:1.5};
 var DT_TAG={hi:['高强度',''],lt:['轻松','lt'],rs:['休息','rs']};
@@ -4019,10 +4183,10 @@ document.addEventListener('DOMContentLoaded',function(){init();try{ensureAppVer(
  $('e_files').onchange=function(){importFiles($('e_files').files).then(function(){$('e_files').value=''})};
  $('e_dir').onchange=function(){importFiles($('e_dir').files).then(function(){$('e_dir').value=''})};
  [].forEach.call(document.querySelectorAll('#e_filter button'),function(b){b.onclick=function(){curFilter=b.dataset.f;if(typeof rememberListFilter==='function')rememberListFilter('errs',{filter:curFilter});renderErrs()}});
- bindSettings();bindRedo();bindSync();bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();bindVocab();bindCards();bindOverview();try{bindReciteSearch()}catch(e){}
+ bindSettings();bindRedo();bindSync();try{sbBind()}catch(e){}bindDay();bindEnCfg();bindPetCfg();bindTheme();bindSucai();bindVocab();bindCards();bindOverview();try{bindReciteSearch()}catch(e){}
  CUR_TAB='home';renderPane('home',false);try{petBoot()}catch(e){}
  function afterPaint(fn){if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){setTimeout(fn,0)});else setTimeout(fn,0)}
- afterPaint(function(){qbLoad().then(function(){return migrateGkQb()}).then(function(){if(CUR_TAB==='redo')renderRedoTab();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll()})});if(typeof XLSX==='undefined')console.error('XLSX missing');
+ afterPaint(function(){qbLoad().then(function(){return migrateGkQb()}).then(function(){if(CUR_TAB==='redo')renderRedoTab();return loadBuiltinTiku()}).then(function(){return bootSync()}).then(function(){renderAll();try{sbBoot()}catch(e){}})});if(typeof XLSX==='undefined')console.error('XLSX missing');
 });
 })();
 </script>

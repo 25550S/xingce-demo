@@ -72,10 +72,10 @@ function bigCjkPack() {
   };
 }
 
-test('app-ver.json matches APP_VER 2026120304', function () {
+test('app-ver.json matches APP_VER (>= 2026120304)', function () {
   const pageVer = (html.match(/var APP_VER=(\d+);/) || [])[1];
-  assert.equal(Number(pageVer), 2026120304);
-  assert.equal(verFile.appVer, 2026120304);
+  assert.ok(Number(pageVer) >= 2026120304);
+  assert.equal(verFile.appVer, Number(pageVer));
   assert.match(html, /修复同步读超大云端文件时被误报为断网的问题/);
 });
 
