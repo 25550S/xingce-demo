@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 const htmlFile = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const html = htmlFile;
 const appVer = JSON.parse(fs.readFileSync(path.join(root, 'app-ver.json'), 'utf8'));
+const presetPack = JSON.parse(fs.readFileSync(path.join(root, 'csmap-presets.json'), 'utf8'));
 
 function extractFn(name) {
   const key = 'function ' + name + '(';
@@ -25,24 +26,29 @@ function extractVar(name) {
   return m[0];
 }
 
-function make() {
+function make(pack) {
   const src =
     'function uid(){return "id_"+Math.random().toString(36).slice(2)}' +
     'function parseWhen(s){var n=Date.parse(s||"");return isNaN(n)?0:n}' +
+    'function esc(s){return String(s==null?"":s)}' +
     extractVar('CSMAP_LAYERS') + extractVar('CSMAP_ERAS') +
     extractVar('CSMAP_Y0') +
-    ['csmapNow', 'csmapEraOf', 'csmapClampY', 'csmapLayerSet', 'csmapDefLayers', 'csmapNormLayers',
-      'csmapNormPoint', 'csmapNormLink', 'csmapMergeById', 'csmapPresets', 'normCsmap', 'csmapBoot',
+    'var CS_PRESET_PACK=' + JSON.stringify(pack || presetPack) + ';' +
+    'var CS_ADD_KIND="capital";' +
+    ['csmapNow', 'csmapEraOf', 'csmapClampY', 'csmapLayerSet', 'csmapKindOf', 'csmapDefLayers', 'csmapNormLayers',
+      'csmapNormPoint', 'csmapNormLink', 'csmapMergeById', 'csmapUnpack', 'csmapPresets', 'csmapSeedMerge',
+      'csmapUpgradePoint', 'csmapApplySeed', 'normCsmap', 'csmapBoot',
       'mergeCsmap', 'csmapLivePoints', 'csmapLiveLinks', 'csmapLiveCount', 'csmapHasExtra',
-      'csmapVisible', 'csmapLinksOf', 'csmapOther', 'csmapPinColor'].map(extractFn).join('') +
-    'return {CSMAP_LAYERS:CSMAP_LAYERS,CSMAP_ERAS:CSMAP_ERAS,CSMAP_DEF_Y:CSMAP_DEF_Y,csmapEraOf:csmapEraOf,csmapClampY:csmapClampY,csmapPresets:csmapPresets,normCsmap:normCsmap,csmapBoot:csmapBoot,mergeCsmap:mergeCsmap,csmapLivePoints:csmapLivePoints,csmapLiveLinks:csmapLiveLinks,csmapLiveCount:csmapLiveCount,csmapHasExtra:csmapHasExtra,csmapVisible:csmapVisible,csmapLinksOf:csmapLinksOf,csmapOther:csmapOther,csmapPinColor:csmapPinColor,csmapNormPoint:csmapNormPoint,csmapDefLayers:csmapDefLayers};';
+      'csmapVisible', 'csmapLinksOf', 'csmapOther', 'csmapPinColor',
+      'csmapKindFields', 'csmapFieldHtml', 'csmapCardFields', 'csmapFormHtml', 'csmapCardHtml'].map(extractFn).join('') +
+    'return {CSMAP_LAYERS:CSMAP_LAYERS,CSMAP_ERAS:CSMAP_ERAS,CSMAP_Y0:CSMAP_Y0,CSMAP_DEF_Y:CSMAP_DEF_Y,CSMAP_SEED:CSMAP_SEED,csmapEraOf:csmapEraOf,csmapClampY:csmapClampY,csmapKindOf:csmapKindOf,csmapPresets:csmapPresets,normCsmap:normCsmap,csmapBoot:csmapBoot,csmapApplySeed:csmapApplySeed,mergeCsmap:mergeCsmap,csmapLivePoints:csmapLivePoints,csmapLiveLinks:csmapLiveLinks,csmapLiveCount:csmapLiveCount,csmapHasExtra:csmapHasExtra,csmapVisible:csmapVisible,csmapLinksOf:csmapLinksOf,csmapOther:csmapOther,csmapPinColor:csmapPinColor,csmapNormPoint:csmapNormPoint,csmapDefLayers:csmapDefLayers,csmapKindFields:csmapKindFields,csmapFormHtml:csmapFormHtml,csmapLayerSet:csmapLayerSet};';
   return new Function(src)();
 }
 
-test('APP_VER is 2026120310 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120310);
-  assert.match(html, /var APP_VER=2026120310;/);
-  assert.match(html, /\{ver:2026120310,items:\[/);
+test('APP_VER is 2026120311 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120311);
+  assert.match(html, /var APP_VER=2026120311;/);
+  assert.match(html, /\{ver:2026120311,items:\[/);
 });
 
 test('nav includes 常识 as csmap, between 申论素材 and 设置', () => {
@@ -74,12 +80,47 @@ test('map library is on-demand Leaflet; basemap is OSM with Chinese labels, not 
   assert.match(html, /leaflet-tile-pane\{filter:invert/);
 });
 
-test('preset Tang points are accurate, 碎叶 marks 李白 as 一说, and are editable user data', () => {
+test('layers are 人物、事件、标志建筑、战役、都城; old 江河/丝绸之路 keys are gone', () => {
+  const A = make();
+  assert.deepEqual(A.CSMAP_LAYERS.map((x) => x.k), ['person', 'event', 'landmark', 'battle', 'capital']);
+  assert.deepEqual(A.CSMAP_LAYERS.map((x) => x.n), ['人物', '事件', '标志建筑', '战役', '都城']);
+  assert.doesNotMatch(extractVar('CSMAP_LAYERS'), /江河|丝绸之路|river|silk/);
+  assert.deepEqual(A.csmapDefLayers(), {person: true, event: true, landmark: true, battle: true, capital: true});
+  assert.deepEqual(A.csmapLayerSet(['silk', 'capital', 'river']), ['event', 'capital', 'landmark']);
+});
+
+test('timeline starts at 三皇五帝 and can reach 禹', () => {
+  const A = make();
+  assert.equal(A.CSMAP_ERAS[0].n, '三皇五帝');
+  assert.ok(A.CSMAP_Y0 <= -2100);
+  assert.equal(A.csmapEraOf(-2100).n, '三皇五帝');
+  assert.equal(A.csmapEraOf(-2070).n, '夏');
+  assert.equal(A.csmapEraOf(-1046).n, '西周');
+  assert.equal(A.csmapEraOf(-500).n, '春秋');
+  assert.equal(A.csmapEraOf(-260).n, '战国');
+  assert.equal(A.csmapEraOf(-221).n, '秦');
+  assert.equal(A.csmapEraOf(-200).n, '汉');
+  assert.equal(A.csmapEraOf(750).n, '隋唐');
+  assert.equal(A.csmapEraOf(2020).n, '当代');
+  assert.match(html, /min="-3000"/);
+});
+
+test('preset pack covers 夏商周秦汉, keeps Tang, and marks 碎叶 李白 as 一说', () => {
   const A = make();
   const p = A.csmapPresets();
   const by = {};
   p.points.forEach((x) => { by[x.id] = x; });
-  assert.equal(p.points.length, 7);
+  assert.ok(p.points.length >= 40);
+  assert.ok(p.links.length >= 20);
+  assert.equal(by.p_yu.kind, 'person');
+  assert.equal(by.p_yu.place, '禹');
+  assert.equal(by.p_yangcheng.kind, 'capital');
+  assert.ok(by.p_mingtiao.sides.includes('商汤'));
+  assert.ok(by.p_changping.result);
+  assert.equal(by.p_guan.kind, 'person');
+  assert.match(by.p_guan.role, /齐桓公/);
+  assert.equal(by.p_dujiangyan.kind, 'landmark');
+  assert.equal(by.p_hao.kind, 'capital');
   assert.ok(by.p_changan && by.p_changan.layers.includes('capital'));
   assert.ok(Math.abs(by.p_changan.lat - 34.266) < 0.05);
   assert.ok(Math.abs(by.p_changan.lng - 108.954) < 0.05);
@@ -88,14 +129,18 @@ test('preset Tang points are accurate, 碎叶 marks 李白 as 一说, and are ed
   assert.ok(by.p_suye.lat > 42 && by.p_suye.lng > 74);
   assert.equal(by.p_talas.y, 751);
   assert.ok(by.p_talas.layers.includes('battle'));
-  assert.equal(p.links.length, 4);
+  const periods = new Set(p.points.map((x) => x.period));
+  ['三皇五帝', '夏', '商', '西周', '春秋', '战国', '秦', '汉', '唐'].forEach((n) => {
+    assert.ok(periods.has(n), 'missing period ' + n);
+  });
   const boot = A.csmapBoot(null);
   assert.equal(boot.seeded, true);
-  assert.equal(boot.year, 750);
-  assert.equal(A.csmapLivePoints(boot).length, 7);
-  // deleting a preset is sticky: merge keeps the tombstone, boot is not re-run
+  assert.equal(boot.seedVer, 2);
+  assert.equal(boot.year, -221);
+  assert.equal(A.csmapLivePoints(boot).length, p.points.length);
   const cleared = A.normCsmap({
     seeded: true,
+    seedVer: 2,
     at: '2026-12-04T00:00:00.000Z',
     points: boot.points.map((x) => Object.assign({}, x, {del: true, upd: '2026-12-04T00:00:00.000Z'})),
     links: boot.links
@@ -104,28 +149,52 @@ test('preset Tang points are accurate, 碎叶 marks 李白 as 一说, and are ed
   assert.equal(A.csmapLivePoints(again).length, 0);
 });
 
+test('seed merge adds history points without restoring deleted Tang pins', () => {
+  const A = make();
+  const tang = A.csmapPresets().points.filter((x) => x.period === '唐');
+  const old = A.normCsmap({
+    seeded: true,
+    seedVer: 1,
+    at: '2026-12-03T00:00:00.000Z',
+    year: 750,
+    points: tang.map((x) => x.id === 'p_talas'
+      ? Object.assign({}, x, {del: true, upd: '2026-12-03T12:00:00.000Z'})
+      : x)
+  });
+  const merged = A.csmapBoot(old);
+  assert.equal(merged.seedVer, 2);
+  assert.equal(merged.year, 750, 'do not reset an existing user year');
+  assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changping'));
+  assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changan'));
+  assert.equal(A.csmapLivePoints(merged).some((x) => x.id === 'p_talas'), false);
+  const gz = merged.points.filter((x) => x.id === 'p_guangzhou')[0];
+  assert.ok(gz.layers.includes('event'));
+  assert.ok(!gz.layers.includes('silk'));
+});
+
 test('era filter, layers, and link lookup', () => {
   const A = make();
-  assert.equal(A.csmapEraOf(750).n, '隋唐');
-  assert.equal(A.csmapEraOf(751).k, 'suitang');
-  assert.equal(A.csmapEraOf(2020).n, '当代');
   const s = A.csmapBoot(null);
   s.year = 750;
   s.eraOnly = true;
-  s.layers = {capital: true, battle: true, river: false, silk: false};
-  const vis = A.csmapVisible(s);
-  const names = vis.map((x) => x.id).sort();
-  // 扬州 has no layer so always visible; silk points hidden; 怛罗斯 battle visible
-  assert.deepEqual(names, ['p_changan', 'p_luoyang', 'p_talas', 'p_yangzhou']);
-  s.layers.silk = true;
+  s.layers = {capital: true, battle: true, person: true, event: false, landmark: false};
+  const names = A.csmapVisible(s).map((x) => x.id).sort();
+  assert.ok(names.includes('p_changan') && names.includes('p_luoyang') && names.includes('p_talas') && names.includes('p_suye'));
+  assert.ok(!names.includes('p_dunhuang'), '敦煌 is landmark, hidden');
+  assert.ok(!names.includes('p_yangzhou') && !names.includes('p_guangzhou'), 'event layer off');
+  s.layers.event = true;
+  s.layers.landmark = true;
   assert.ok(A.csmapVisible(s).some((x) => x.id === 'p_suye'));
+  assert.ok(A.csmapVisible(s).some((x) => x.id === 'p_yangzhou'));
   s.year = 100;
   s.layers = A.csmapDefLayers();
-  assert.equal(A.csmapVisible(s).length, 0, 'Han window hides Tang presets');
+  const han = A.csmapVisible(s);
+  assert.ok(han.some((x) => x.id === 'p_changan_han' || x.id === 'p_luoyang_han'));
+  assert.ok(!han.some((x) => x.period === '唐'), 'Han window hides Tang presets');
   s.eraOnly = false;
-  assert.ok(A.csmapVisible(s).length >= 7);
+  assert.ok(A.csmapVisible(s).length >= 40);
   const rel = A.csmapLinksOf('p_changan', s);
-  assert.equal(rel.length, 2);
+  assert.ok(rel.length >= 2);
   assert.equal(A.csmapOther(rel[0], 'p_changan').length > 0, true);
 });
 
@@ -142,10 +211,37 @@ test('merge by id keeps newer edits and extra local points for sync', () => {
   const user = m.points.filter((x) => x.id === 'p_user')[0];
   assert.equal(ch.intro, '本地改过');
   assert.equal(user.place, '用户点');
-  assert.equal(m.year, 750);
+  assert.equal(m.year, -221);
   assert.equal(A.csmapHasExtra({csmap: a}, {csmap: b}), true);
   assert.equal(A.csmapHasExtra({csmap: b}, {csmap: a}), true, 'cloud-only user point also counts as extra on the other side via localHasExtra of b vs a');
   assert.equal(A.csmapHasExtra({csmap: a}, {csmap: a}), false);
+});
+
+test('add / edit form fields change with type', () => {
+  const A = make();
+  const person = A.csmapFormHtml({kind: 'person', layers: ['person'], place: '', people: '', intro: '', exam: '', memo: '', q: '', period: '春秋', y: -679, lat: 36.8, lng: 118.3, at: ''}, {lat: 36.8, lng: 118.3});
+  assert.match(person, /已在地图上选定位置/);
+  assert.match(person, />姓名</);
+  assert.match(person, />身份</);
+  assert.match(person, />相关事件</);
+  assert.doesNotMatch(person, /交战双方/);
+  const battle = A.csmapFormHtml({kind: 'battle', layers: ['battle'], place: '', people: '', intro: '', exam: '', memo: '', q: '', period: '战国', y: -260, lat: 35, lng: 112, at: ''}, {lat: 35, lng: 112});
+  assert.match(battle, />战役名</);
+  assert.match(battle, />交战双方</);
+  assert.match(battle, />结果</);
+  assert.match(battle, />主将</);
+  const capital = A.csmapFormHtml({kind: 'capital', layers: ['capital'], place: '', people: '', intro: '', exam: '', memo: '', q: '', period: '西周', y: -1046, lat: 34, lng: 108, at: ''}, {lat: 34, lng: 108});
+  assert.match(capital, />都城名</);
+  assert.match(capital, />今地</);
+  const eventF = A.csmapFormHtml({kind: 'event', layers: ['event'], place: '', y: -770, period: '春秋', lat: 34, lng: 112, at: ''}, {lat: 34, lng: 112});
+  assert.match(eventF, />事件名</);
+  const land = A.csmapFormHtml({kind: 'landmark', layers: ['landmark'], place: '', y: -256, period: '战国', lat: 31, lng: 103, at: ''}, {lat: 31, lng: 103});
+  assert.match(land, />是什么 \/ 作用</);
+  const fields = A.csmapKindFields('person').map((f) => f[0]);
+  assert.ok(fields.includes('place') && fields.includes('role') && fields.includes('ev'));
+  assert.doesNotMatch(extractFn('csmapFormHtml'), /经度|纬度|longitude|latitude|lng" placeholder/i);
+  assert.match(extractFn('csmapDel'), /confirm\(/);
+  assert.match(html, /相关真题（选填）/);
 });
 
 test('csmap rides backup, gist pack, saveAll, merge and Supabase section list', () => {
@@ -160,17 +256,16 @@ test('csmap rides backup, gist pack, saveAll, merge and Supabase section list', 
   assert.match(html, /if\(typeof csmapHasExtra==='function'&&csmapHasExtra\(local,cloud\)\)return true/);
 });
 
-test('UI has add / era slider below the map / layer toggles, and form does not ask for lon/lat', () => {
+test('UI has add / era slider below the map / layer toggles, name labels and arrows', () => {
   const tab = html.slice(html.indexOf('id="t-csmap"'), html.indexOf('id="t-settings"'));
   assert.ok(tab.includes('id="cs_add"') && tab.includes('添加'));
   assert.ok(tab.indexOf('id="cs_stage"') < tab.indexOf('id="cs_year"'), 'slider is below the map stage');
   assert.ok(tab.includes('id="cs_layers"') && tab.includes('都城') === false, 'layer labels are drawn in JS');
   assert.match(html, /都城/);
-  assert.match(html, /丝绸之路/);
-  assert.match(extractFn('csmapFormHtml'), /已在地图上选定位置/);
-  assert.doesNotMatch(extractFn('csmapFormHtml'), /经度|纬度|longitude|latitude|lng" placeholder/i);
-  assert.match(extractFn('csmapDel'), /confirm\(/);
-  assert.match(html, /相关真题（选填）/);
+  assert.match(html, /标志建筑/);
+  assert.match(extractFn('csmapIcon'), /cs-lab/);
+  assert.match(extractFn('csmapRefreshMap'), /csmapAddLinkLine|csmapAddArrow/);
+  assert.match(html, /function csmapAddArrow/);
 });
 
 test('add flow is self-contained in the single file and stays under OneDrive 1MB', () => {
@@ -182,4 +277,7 @@ test('add flow is self-contained in the single file and stays under OneDrive 1MB
   assert.match(html, /csmapOpenForm\(CS_EDIT/);
   assert.match(html, /if\(CS_PICK\)\{var ll=/);
   assert.doesNotMatch(html, /csmapUiUrls|csmap-ui\.js/);
+  assert.match(html, /csmap-presets\.json/);
+  assert.match(html, /function csmapWarmPresets/);
+  assert.ok(fs.existsSync(path.join(root, 'csmap-presets.json')));
 });
