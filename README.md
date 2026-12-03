@@ -6,7 +6,7 @@
 
 - 手机（当前可用）：用浏览器打开  
   [https://htmlpreview.github.io/?https://github.com/25550S/xingce-demo/blob/main/index.html](https://htmlpreview.github.io/?https://github.com/25550S/xingce-demo/blob/main/index.html)
-- 电脑：同一网址，或打开 OneDrive「行测成长记」文件夹里的 ` 行测成长记.html`（不需要联网也能用已导入的题）。
+- 电脑：同一网址，或打开 OneDrive「行测成长记」文件夹里的 `行测成长记.html`（不需要联网也能用已导入的题）。
 
 正式地址 [https://25550S.github.io/xingce-demo/](https://25550S.github.io/xingce-demo/) 需在仓库 Settings → Pages 将源设为 GitHub Actions 后才会生效（已放好工作流）。
 
