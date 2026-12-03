@@ -1,12 +1,12 @@
-# 行济成长记
+# 行测成长记
 
-单机学习用的行济练习页：刷题、错题重做、组卷和进步曲线都在浏览器里完成。个人数据（错题本、练习记录、备份）只保存在你自己的浏览器里，或由你导出的文件里，不会出现在本仓库。
+单机学习用的行测练习页：刷题、错题重做、组卷和进步曲线都在浏览器里完成。个人数据（错题本、练习记录、备份）只保存在你自己的浏览器里，或由你导出的文件里，不会出现在本仓库。
 
 ## 打开方式
 
 - 手机（当前可用）：用浏览器打开  
   [https://htmlpreview.github.io/?https://github.com/25550S/xingce-demo/blob/main/index.html](https://htmlpreview.github.io/?https://github.com/25550S/xingce-demo/blob/main/index.html)
-- 电脑：同一网址，或打开 OneDrive「行济成长记」文件夹里的 ` 行济成长记.html`（不需要联网也能用已导入的题）。
+- 电脑：同一网址，或打开 OneDrive「行测成长记」文件夹里的 `行测成长记.html`（不需要联网也能用已导入的题）。
 
 正式地址 [https://25550S.github.io/xingce-demo/](https://25550S.github.io/xingce-demo/) 需在仓库 Settings → Pages 将源设为 GitHub Actions 后才会生效（已放好工作流）。
 
