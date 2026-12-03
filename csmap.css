@@ -92,6 +92,9 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-list-hd b{font-size:13px;font-weight:600}
 #cs_listClose{display:none}
 #cs_listQ{margin:0 12px 8px;width:calc(100% - 24px);font:inherit;font-size:13px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+.cs-list-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 12px 8px}
+.cs-list-kinds button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:5px 8px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
+.cs-list-kinds button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .cs-list-bd{flex:1 1 auto;overflow:auto;padding:0 8px 12px;-webkit-overflow-scrolling:touch}
 .cs-list-k{margin:8px 4px 4px;font-size:11px;color:var(--mut);font-weight:600}
 .cs-list-it{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:8px;text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;font:inherit;font-size:13px;color:var(--txt);cursor:pointer}
@@ -109,5 +112,23 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
   #t-csmap.cs-list-open .cs-list{display:flex}
   #t-csmap.cs-list-open .cs-list-mask{display:block;position:fixed;inset:0;z-index:39;background:rgba(20,20,30,.35)}
   #cs_listTog{display:inline-flex}
+  .cs-list-kinds button{min-height:36px;padding:6px 10px;font-size:13px}
   #cs_listClose{display:inline-flex}
+}
+
+.cs-lab.l{left:auto;right:8px}
+.cs-lab.t{top:-22px}
+.cs-lab.b{top:8px}
+.cs-pin.cs-cluster i{width:22px;height:22px;margin:-11px 0 0 -11px}
+.cs-pin.cs-cluster i>b{display:block;color:#fff;font-size:11px;line-height:18px;text-align:center;font-style:normal;font-weight:700}
+.cs-note-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.cs-note-edit label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:12px;color:var(--mut)}
+.cs-note-edit input,.cs-note-edit textarea{font:inherit;font-size:14px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+.cs-note-edit textarea{min-height:72px;resize:vertical}
+.cs-n-ev{border:1px solid var(--line2);border-radius:8px;padding:8px;margin:0 0 8px}
+.cs-n-ev .row{gap:8px;margin-top:6px}
+@media(max-width:720px){
+  .cs-pin.cs-cluster i{width:26px;height:26px;margin:-13px 0 0 -13px}
+  .cs-pin.cs-cluster i>b{line-height:22px;font-size:12px}
+  .cs-note-bar .btn{min-height:36px}
 }
