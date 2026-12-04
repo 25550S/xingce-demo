@@ -77,7 +77,11 @@ function ensureMapChrome(){
     $('cs_home').onclick=function(){if(typeof csmapChinaView==='function')csmapChinaView()};
   }
   if($('cs_add')&&!$('cs_add')._csBound){
-    // keep existing bind from csmapBindUi; only set if missing
+    $('cs_add')._csBound=1;
+    $('cs_add').onclick=function(){
+      CS_LINK_ON=false;
+      if(typeof csmapBeginPick==='function')csmapBeginPick(typeof csmapBlank==='function'?csmapBlank():null);
+    };
   }
   var stage=$('cs_stage');
   if(stage&&!$('cs_listExpand')){
@@ -557,62 +561,122 @@ function togglePlay(){
   },800);
 }
 
+function csLinkPadPx(focus,war){return focus?(war?18:16):(war?15:13)}
+function csLinkBendAuto(a,b,idx,n){
+  // Fan curves so multiple links from one hub do not stack as straight bars
+  if(n<=1)return (idx%2?1:-1)*10;
+  var span=Math.min(46,14+n*6),step=span/Math.max(1,n-1);
+  var signed=(idx-(n-1)/2);
+  if(Math.abs(signed)<0.01)signed=idx%2?0.55:-0.55;
+  return signed*step;
+}
 function csmapDrawLinkFancy(l,sel,opts){
   var a=csmapPoint(l.a),b=csmapPoint(l.b);if(!a||!b||a.del||b.del||!CS_LINES||!CS_MAP)return;
   opts=opts||{};
   var focus=!!opts.focus,war=(l.kind==='war')||csmapKindOf(a)==='battle'||csmapKindOf(b)==='battle';
-  var dir=l.dir||(l.kind==='seq'||l.kind==='war'?'ab':'both'),bend=+opts.bend||0;
+  var dir=l.dir||(l.kind==='seq'||l.kind==='war'?'ab':'both');
+  var bend=opts.bend!=null?+opts.bend:0;
   var dark=typeof isDarkTheme==='function'&&isDarkTheme();
-  var color=war?(dark?'#f08a84':'#b4433b'):(l.kind==='seq'?(dark?'#9db0f0':'#3d5a9e'):(dark?'#b8bec8':'#4a5564'));
+  var color=war?(dark?'#f08a84':'#b4433b'):(l.kind==='seq'?(dark?'#9db0f0':'#3d5a9e'):(dark?'#b8bec8':'#5a6472'));
   if(focus)color=war?(dark?'#ffb4ae':'#8f2a24'):(dark?'#c2cdf8':'#2f3e8f');
-  var path=csLinkCurvePts(a,b,bend);
-  var halo=dark?'rgba(12,14,18,.65)':'rgba(255,255,255,.92)';
-  var w=focus?(war?6.5:5.5):(war?4.2:3.2);
-  CS_LINES.addLayer(L.polyline(path,{color:halo,weight:w+3.5,opacity:focus?0.95:.8,lineCap:'round',lineJoin:'round',interactive:false}));
-  CS_LINES.addLayer(L.polyline(path,{color:color,weight:w,opacity:focus?0.98:.92,lineCap:'round',lineJoin:'round',interactive:false,className:focus?'cs-link-focus':''}));
-  var o={war:war,big:focus||war};
-  if(dir==='ab'||dir==='both')csFancyArrow(a,b,color,o);
-  if(dir==='ba'||dir==='both')csFancyArrow(b,a,color,o);
+  else if(!war&&l.kind!=='seq')color=dark?'#9aa3b0':'#6a7380';
+  var pad=csLinkPadPx(focus,war);
+  var path=csLinkCurvePts(a,b,bend,pad);
+  var halo=dark?'rgba(12,14,18,.55)':'rgba(255,255,255,.88)';
+  // thinner / calmer when not focused
+  var w=focus?(war?3.6:3.1):(war?2.6:2.0);
+  var op=focus?0.96:(war?0.82:0.72);
+  CS_LINES.addLayer(L.polyline(path,{color:halo,weight:w+2.4,opacity:focus?0.9:.7,lineCap:'round',lineJoin:'round',interactive:false}));
+  CS_LINES.addLayer(L.polyline(path,{color:color,weight:w,opacity:op,lineCap:'round',lineJoin:'round',interactive:false,className:focus?'cs-link-focus':''}));
+  var o={war:war,big:!!focus,mid:1};
+  // Mid-line arrows so direction is obvious (user: 箭头放到线条的中间)
+  if(dir==='both'){
+    csFancyArrowOnPath(path,color,{war:o.war,big:o.big,mid:1,t:0.38,flip:0});
+    csFancyArrowOnPath(path,color,{war:o.war,big:o.big,mid:1,t:0.62,flip:1});
+  }else if(dir==='ba'){
+    csFancyArrowOnPath(path,color,{war:o.war,big:o.big,mid:1,t:0.5,flip:1});
+  }else{
+    csFancyArrowOnPath(path,color,{war:o.war,big:o.big,mid:1,t:0.5,flip:0});
+  }
 }
-function csLinkCurvePts(a,b,bend){
-  if(!bend||!CS_MAP)return[[a.lat,a.lng],[b.lat,b.lng]];
+function csLinkCurvePts(a,b,bend,pad){
+  if(!CS_MAP)return[[a.lat,a.lng],[b.lat,b.lng]];
+  pad=+pad||0;
   var p1=CS_MAP.latLngToLayerPoint(L.latLng(a.lat,a.lng)),p2=CS_MAP.latLngToLayerPoint(L.latLng(b.lat,b.lng));
-  var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2,dx=p2.x-p1.x,dy=p2.y-p1.y,len=Math.sqrt(dx*dx+dy*dy)||1;
+  var dx=p2.x-p1.x,dy=p2.y-p1.y,len=Math.sqrt(dx*dx+dy*dy)||1;
+  // stop short of pins/labels
+  if(pad>0&&len>pad*2+8){
+    p1=L.point(p1.x+(dx/len)*pad,p1.y+(dy/len)*pad);
+    p2=L.point(p2.x-(dx/len)*pad,p2.y-(dy/len)*pad);
+    dx=p2.x-p1.x;dy=p2.y-p1.y;len=Math.sqrt(dx*dx+dy*dy)||1;
+  }
+  if(!bend){
+    return[CS_MAP.layerPointToLatLng(p1),CS_MAP.layerPointToLatLng(p2)].map(function(ll){return[ll.lat,ll.lng]});
+  }
+  var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
   var c=L.point(mx+(-dy/len)*bend,my+(dx/len)*bend),out=[],i,t,x,y,ll;
-  for(i=0;i<=12;i++){t=i/12;x=(1-t)*(1-t)*p1.x+2*(1-t)*t*c.x+t*t*p2.x;y=(1-t)*(1-t)*p1.y+2*(1-t)*t*c.y+t*t*p2.y;ll=CS_MAP.layerPointToLatLng(L.point(x,y));out.push([ll.lat,ll.lng])}
+  for(i=0;i<=16;i++){t=i/16;x=(1-t)*(1-t)*p1.x+2*(1-t)*t*c.x+t*t*p2.x;y=(1-t)*(1-t)*p1.y+2*(1-t)*t*c.y+t*t*p2.y;ll=CS_MAP.layerPointToLatLng(L.point(x,y));out.push([ll.lat,ll.lng])}
   return out;
 }
-function csFancyArrow(a,b,color,opts){
-  if(!CS_MAP||!CS_LINES)return;opts=opts||{};
-  var p1=CS_MAP.latLngToLayerPoint(L.latLng(a.lat,a.lng)),p2=CS_MAP.latLngToLayerPoint(L.latLng(b.lat,b.lng));
-  var t=L.point(p1.x+(p2.x-p1.x)*.88,p1.y+(p2.y-p1.y)*.88),ll=CS_MAP.layerPointToLatLng(t),deg=csmapArrowDeg(a,b);
-  var cls='cs-arr'+(opts.war?' war':'')+(opts.big?' big':'');
-  CS_LINES.addLayer(L.marker(ll,{icon:L.divIcon({className:cls,html:'<i style="border-left-color:'+color+';transform:rotate('+deg+'deg)"></i>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}));
+function csFancyArrowOnPath(path,color,opts){
+  if(!CS_MAP||!CS_LINES||!path||path.length<2)return;opts=opts||{};
+  var t=opts.t!=null?+opts.t:0.5;if(t<0.08)t=0.08;if(t>0.92)t=0.92;
+  var pts=path.map(function(ll){return CS_MAP.latLngToLayerPoint(L.latLng(ll[0],ll[1]))});
+  // arc-length sample for mid placement on curves
+  var seg=[],total=0,i,d;
+  for(i=0;i<pts.length-1;i++){d=pts[i].distanceTo(pts[i+1]);seg.push(d);total+=d}
+  if(total<1)return;
+  var target=total*t,acc=0,u=0,p=pts[0],n1=pts[0],n2=pts[1]||pts[0],deg,ll,cls,qa,qb;
+  for(i=0;i<seg.length;i++){
+    if(acc+seg[i]>=target||i===seg.length-1){
+      u=seg[i]?((target-acc)/seg[i]):0;if(u<0)u=0;if(u>1)u=1;
+      qa=pts[i];qb=pts[i+1]||pts[i];
+      p=L.point(qa.x+(qb.x-qa.x)*u,qa.y+(qb.y-qa.y)*u);
+      n1=qa;n2=qb;
+      break;
+    }
+    acc+=seg[i];
+  }
+  if(opts.flip){var tmp=n1;n1=n2;n2=tmp}
+  deg=Math.atan2(n2.y-n1.y,n2.x-n1.x)*180/Math.PI;
+  ll=CS_MAP.layerPointToLatLng(p);
+  cls='cs-arr mid'+(opts.war?' war':'')+(opts.big?' big':'');
+  CS_LINES.addLayer(L.marker(ll,{icon:L.divIcon({className:cls,html:'<i style="border-left-color:'+color+';transform:rotate('+deg+'deg)"></i>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false,zIndexOffset:200}));
 }
-try{window.csmapDrawLinkFancy=csmapDrawLinkFancy}catch(e){}
+function csFancyArrow(a,b,color,opts){
+  // legacy helper: mid-point on straight chord
+  if(!CS_MAP||!CS_LINES)return;opts=opts||{};
+  var path=csLinkCurvePts(a,b,0,csLinkPadPx(!!opts.big,!!opts.war));
+  csFancyArrowOnPath(path,color,{war:!!opts.war,big:!!opts.big,mid:1,t:0.5,flip:0});
+}
+try{window.csmapDrawLinkFancy=csmapDrawLinkFancy;window.csLinkBendAuto=csLinkBendAuto}catch(e){}
 
 function parseDirectedLines(text){
-  var lines=String(text||'').split(/\n+/),out=[],i,line,parts,j;
+  var lines=String(text||'').split(/\n+/),out=[],i,line,parts,j,note,sp;
   for(i=0;i<lines.length;i++){
     line=String(lines[i]||'').trim();if(!line)continue;
-    line=line.replace(/<->|↔|⇄|⟷/g,'⇔').replace(/->|→|⇒|＞|›/g,'→').replace(/<-|←|≦|‹/g,'←');
+    note='';
+    sp=line.match(/^(.*?)(?:\s{2,}|\t+|\s+[：:]\s*)(.+)$/);
+    if(sp){line=sp[1].trim();note=sp[2].trim()}
+    // bidirectional first (<> and <->), then plain > as arrow (a>d>c)
+    line=line.replace(/<->|<>|↔|⇄|⟷/g,'⇔').replace(/->|→|⇒|＞|›/g,'→').replace(/>/g,'→').replace(/<-|←|≦|‹/g,'←');
     if(line.indexOf('⇔')>=0){
       parts=line.split(/⇔+/).map(function(s){return s.trim()}).filter(Boolean);
-      for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'both',war:0});
+      for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'both',war:0,note:j===parts.length-2?note:''});
       continue;
     }
     if(line.indexOf('→')>=0){
       parts=line.split(/→+/).map(function(s){return s.trim()}).filter(Boolean);
-      for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'ab',war:0});
+      for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'ab',war:0,note:j===parts.length-2?note:''});
       continue;
     }
     if(line.indexOf('←')>=0){
       parts=line.split(/←+/).map(function(s){return s.trim()}).filter(Boolean);
-      for(j=0;j<parts.length-1;j++)out.push({a:parts[j+1],b:parts[j],dir:'ab',war:0});
+      for(j=0;j<parts.length-1;j++)out.push({a:parts[j+1],b:parts[j],dir:'ab',war:0,note:j===parts.length-2?note:''});
       continue;
     }
     parts=parseChain(line);
-    for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'ab',war:0});
+    for(j=0;j<parts.length-1;j++)out.push({a:parts[j],b:parts[j+1],dir:'ab',war:0,note:j===parts.length-2?note:''});
   }
   return out;
 }
@@ -626,32 +690,79 @@ function upsertDirectedLink(aId,bId,dir,note,kind){
     var pa=csmapPoint(aId),pb=csmapPoint(bId);
     if((pa&&csmapKindOf(pa)==='battle')||(pb&&csmapKindOf(pb)==='battle'))war=true;
   }
-  var it=csmapNormLink({id:exist?exist.id:uid(),a:aa,b:bb,note:note||(exist&&exist.note)||'',kind:war?'war':(dd==='both'?'rel':'seq'),dir:dd==='both'?'both':'ab',at:(exist&&exist.at)||csmapNow(),upd:csmapNow(),del:false});
+  var noteIn=note==null?'':String(note);
+  var noteOut=noteIn!==''?noteIn:((exist&&exist.note)||'');
+  var it=csmapNormLink({id:exist?exist.id:uid(),a:aa,b:bb,note:noteOut,kind:war?'war':(dd==='both'?'rel':'seq'),dir:dd==='both'?'both':'ab',at:(exist&&exist.at)||csmapNow(),upd:csmapNow(),del:false});
   if(!it)return null;
+  if(exist&&exist.del)it.del=false;
   var i,found=false;for(i=0;i<s.links.length;i++)if(s.links[i].id===it.id){s.links[i]=it;found=true;break}
   if(!found)s.links.push(it);
   syncRelForLink(it.a,it.b,true);
   return it;
 }
-function runDirectedContacts(text){
-  var segs=parseDirectedLines(text),msg=$('cs_contactMsg');
-  if(!segs.length){if(msg)msg.textContent='请按行写联系，例如：秦→长平 或 齐桓公→管仲→齐国';toast('请先填写联系');return}
+function runDirectedContacts(text,opts){
+  opts=opts||{};
+  var segs=parseDirectedLines(text),msg=$('cs_contactMsg')||$('cs_chainMsg');
+  var anchor=opts.anchor||(CS_SEL?csmapPoint(CS_SEL):null);
+  var replaceId=opts.replaceForId||(opts.replace&&anchor?anchor.id:null);
+  if(!segs.length){if(msg)msg.textContent='请按行写联系，例如：秦>长平 或 齐桓公→管仲→齐国';toast('请先填写联系');return}
+  var kept={};
   function resolveName(name,done){
-    var found=findByName(name),all=found.all;
+    name=String(name||'').trim();
+    if(anchor&&(anchor.place===name||anchor.people===name)){done(anchor);return}
+    var found=findByName(name),all=found.all.slice(),exact=(found.exact||[]).slice();
+    if(anchor&&all.length>1){
+      var hit=all.filter(function(p){return p.id===anchor.id})[0];
+      if(hit){done(hit);return}
+    }
+    // Prefer points already linked to this card — so 编辑联系 can re-save without picking duplicates
+    if(replaceId&&all.length>1){
+      var linkedIds={},lk=typeof csmapLinksOf==='function'?csmapLinksOf(replaceId):[];
+      lk.forEach(function(l){linkedIds[l.a===replaceId?l.b:l.a]=1});
+      var linked=all.filter(function(p){return linkedIds[p.id]});
+      if(linked.length===1){done(linked[0]);return}
+      if(linked.length>1){all=linked;exact=exact.filter(function(p){return linkedIds[p.id]})}
+    }
+    if(CS_FOCUS_LINK&&all.length>1){
+      var fl=(typeof csmapLiveLinks==='function'?csmapLiveLinks():[]).filter(function(l){return l.id===CS_FOCUS_LINK})[0];
+      if(fl){
+        var oid=replaceId?(fl.a===replaceId?fl.b:fl.a):(fl.a===((anchor&&anchor.id)||'')?fl.b:fl.a);
+        var foc=all.filter(function(p){return p.id===oid})[0];
+        if(foc){done(foc);return}
+      }
+    }
+    if(anchor&&all.length>1&&typeof csmapEraOf==='function'&&typeof csmapInEra==='function'){
+      var era=csmapEraOf(anchor.y),same=all.filter(function(p){return csmapInEra(p,era)});
+      if(same.length===1){done(same[0]);return}
+      if(same.length>1){all=same;exact=exact.filter(function(p){return csmapInEra(p,era)})}
+    }
     if(!all.length){if(msg)msg.textContent='找不到「'+name+'」，请改名或先添加这个点。';toast('找不到「'+name+'」');return}
     if(all.length===1){done(all[0]);return}
+    if(exact.length===1){done(exact[0]);return}
+    // Last resort for edit-save: stable pick so changes still persist (user can re-edit)
+    if(opts.replace&&exact.length>1){done(exact[0]);return}
+    if(opts.replace&&all.length>1){done(all[0]);return}
     showChoices(name,all,function(p){if(msg)msg.innerHTML='';done(p)});
   }
-  function step(idx){
-    if(idx>=segs.length){
-      csmapSave();CS_FOCUS_LINK=null;CS_FOCUS_CHAIN=null;csmapDrawCard();csmapRefreshMap();
-      toast('已更新联系 '+segs.length+' 段');return;
+  function finish(){
+    if(replaceId){
+      var s=csmapGet(),i,l;
+      for(i=0;i<s.links.length;i++){
+        l=s.links[i];if(!l||l.del)continue;
+        if((l.a===replaceId||l.b===replaceId)&&!kept[l.id]){l.del=true;l.upd=csmapNow()}
+      }
     }
+    csmapSave();CS_FOCUS_LINK=null;CS_FOCUS_CHAIN=null;csmapDrawCard();csmapRefreshMap();
+    toast('已更新联系 '+segs.length+' 段');
+  }
+  function step(idx){
+    if(idx>=segs.length){finish();return}
     var seg=segs[idx];
     resolveName(seg.a,function(pa){
       resolveName(seg.b,function(pb){
         if(pa.id===pb.id){if(msg)msg.textContent='「'+seg.a+'」与「'+seg.b+'」是同一个点';return}
-        upsertDirectedLink(pa.id,pb.id,seg.dir,'',seg.war?'war':'');
+        var it=upsertDirectedLink(pa.id,pb.id,seg.dir,seg.note||'',seg.war?'war':'');
+        if(it)kept[it.id]=1;
         step(idx+1);
       });
     });
@@ -696,7 +807,7 @@ function mountContacts(box,p){
       '<button type="button" class="btn sec sm" id="cs_editContacts">编辑联系</button>'+
     '</div>'+
     '<div id="cs_contactEdit" hidden>'+
-      '<textarea id="cs_contactText" placeholder="一行一段，例如：&#10;秦→长平&#10;赵→长平&#10;齐桓公→管仲→齐国&#10;管仲↔齐桓公"></textarea>'+
+      '<textarea id="cs_contactText" placeholder="一行一段，可用 > 或 →：&#10;秦>长平&#10;齐桓公>管仲>齐国&#10;管仲<>齐桓公&#10;齐桓公→宋襄公  说明"></textarea>'+
       '<div id="cs_contactSuggest" class="cs-suggest"></div>'+
       '<div id="cs_contactMsg" class="mut" style="margin-top:6px"></div>'+
       '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="cs_contactSave">保存联系</button></div>'+
@@ -712,15 +823,20 @@ function mountContacts(box,p){
       var seed=links.map(function(l){
         var o=csmapPoint(csmapOther(l,p.id));if(!o)return'';
         var dir=l.dir||(l.kind==='seq'||l.kind==='war'?'ab':'both');
-        if(dir==='both')return (p.place||'')+'↔'+(o.place||'');
-        if(l.a===p.id)return (p.place||'')+'→'+(o.place||'');
-        return (o.place||'')+'→'+(p.place||'');
+        var line;
+        if(dir==='both')line=(p.place||'')+'↔'+(o.place||'');
+        else if(l.a===p.id)line=(p.place||'')+'→'+(o.place||'');
+        else line=(o.place||'')+'→'+(p.place||'');
+        if(l.note)line+='  '+l.note;
+        return line;
       }).filter(Boolean).join('\n');
       $('cs_contactText').value=seed;
       $('cs_contactText').focus();
     }
   };
-  if($('cs_contactSave'))$('cs_contactSave').onclick=function(){runDirectedContacts(($('cs_contactText')||{}).value||'')};
+  if($('cs_contactSave'))$('cs_contactSave').onclick=function(){
+    runDirectedContacts(($('cs_contactText')||{}).value||'',{anchor:p,replace:true,replaceForId:p.id});
+  };
   [].forEach.call(wrap.querySelectorAll('[data-cs-focus-link]'),function(b){
     b.onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}focusLink(b.getAttribute('data-cs-focus-link'))};
   });
@@ -728,7 +844,7 @@ function mountContacts(box,p){
   if(ta&&sug){
     ta.addEventListener('input',function(){
       var v=ta.value,lines=v.split(/\n/),last=lines[lines.length-1]||'';
-      var tok=last.split(/[→←↔⇔\-—,，]/).pop()||'';tok=tok.trim();
+      var tok=last.split(/[→←↔⇔><\-—,，]/).pop()||'';tok=tok.trim();
       var hits=contactSuggest(tok);
       sug.innerHTML=hits.map(function(n){return'<button type="button" data-cs-sug="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
     });
@@ -736,7 +852,7 @@ function mountContacts(box,p){
       var b=e.target.closest('[data-cs-sug]');if(!b||!ta)return;
       var name=b.getAttribute('data-cs-sug'),v=ta.value;
       var lines=v.split(/\n/),last=lines[lines.length-1]||'';
-      var parts=last.split(/([→←↔⇔\-—])/);
+      var parts=last.split(/([→←↔⇔><\-—])/);
       if(parts.length<=1)lines[lines.length-1]=name;
       else{parts[parts.length-1]=name;lines[lines.length-1]=parts.join('')}
       ta.value=lines.join('\n');sug.innerHTML='';ta.focus();
@@ -750,8 +866,8 @@ function openChainForm(seed){
   var start=seed||((CS_SEL&&csmapPoint(CS_SEL)&&csmapPoint(CS_SEL).place)||'');
   box.style.display='flex';
   box.innerHTML='<div class="cs-card-hd row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">按顺序连接</h3><button type="button" class="btn sec sm" id="cs_formCancel">取消</button></div>'+
-    '<div class="cs-card-bd"><p class="mut">按顺序输入多个名称，用短横线分隔，例如：齐桓公-宋襄公-晋文公-楚庄王-秦穆公。会按相邻顺序连上，并写入彼此的「相关」。</p>'+
-    '<div class="cs-chain"><textarea id="cs_chainNames" placeholder="齐桓公-宋襄公-晋文公-楚庄王-秦穆公">'+esc(start?start+'-':'')+'</textarea></div>'+
+    '<div class="cs-card-bd"><p class="mut">按顺序输入多个名称，用短横线或 > 分隔，例如：齐桓公>宋襄公>晋文公。会按相邻顺序连上，并写入彼此的「相关」。</p>'+
+    '<div class="cs-chain"><textarea id="cs_chainNames" placeholder="齐桓公>宋襄公>晋文公>楚庄王>秦穆公">'+esc(start?start+'-':'')+'</textarea></div>'+
     '<div id="cs_chainMsg" class="mut" style="margin-top:8px"></div>'+
     '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="cs_chainGo">连接</button></div></div>';
   if(typeof csmapGuardLayer==='function')csmapGuardLayer(box);
@@ -760,7 +876,7 @@ function openChainForm(seed){
   var ta=$('cs_chainNames');if(ta){ta.focus();ta.selectionStart=ta.value.length}
 }
 function showChoices(name,cands,onPick){
-  var box=$('cs_chainMsg');if(!box)return;
+  var box=$('cs_contactMsg')||$('cs_chainMsg');if(!box)return;
   box.innerHTML='「'+esc(name)+'」有多条记录，请选择：<div class="cs-choice">'+cands.map(function(p,i){
     return'<button type="button" data-cs-pick="'+i+'"><b>'+esc(p.place||'未命名')+'</b><div class="mut">'+esc((p.period||'')+(p.y!=null?' · '+yearRangeLab(p):'')+(csmapKindOf(p)?' · '+kindName(p):''))+'</div></button>';
   }).join('')+'</div>';
@@ -1165,14 +1281,27 @@ function wrapFns(){
         if(CS_SEL&&CS_LINES){
           var links=lo0(CS_SEL).filter(function(l){return l.id===CS_FOCUS_LINK||(CS_FOCUS_CHAIN&&CS_FOCUS_CHAIN.indexOf(l.id)>=0)});
           try{CS_LINES.clearLayers()}catch(e){}
-          var bi=0;
-          links.forEach(function(l){bi++;csmapDrawLinkFancy(l,csmapPoint(CS_SEL),{focus:true,bend:bi>1?(bi%2?1:-1)*Math.min(28,8+bi*4):0})});
+          links.forEach(function(l,i){csmapDrawLinkFancy(l,csmapPoint(CS_SEL),{focus:true,bend:csLinkBendAuto(csmapPoint(l.a),csmapPoint(l.b),i,links.length)})});
         }
         return;
       }
       return rm0.apply(this,arguments);
     };
     csmapRefreshMap._t56=1;
+  }
+  if(typeof csmapAddLinkLine==='function'&&!csmapAddLinkLine._t57bend){
+    var addLine0=csmapAddLinkLine;
+    csmapAddLinkLine=function(l,sel,opts){
+      opts=opts||{};
+      if(opts.bend==null&&sel&&typeof csmapLinksOf==='function'){
+        var all=csmapLinksOf(sel.id||sel),idx=0,n=all.length,i;
+        for(i=0;i<n;i++){if(all[i]&&l&&all[i].id===l.id){idx=i;break}}
+        opts.bend=csLinkBendAuto(csmapPoint(l.a),csmapPoint(l.b),idx,n);
+        opts.focus=!!(CS_FOCUS_LINK&&CS_FOCUS_LINK===l.id)||!!(sel&&CS_SEL&&(sel.id||sel)===CS_SEL);
+      }
+      return addLine0.call(this,l,sel,opts);
+    };
+    csmapAddLinkLine._t57bend=1;
   }
   if(typeof csmapDrawChrome==='function'&&!csmapDrawChrome._t56colors){
     var dch=csmapDrawChrome;
@@ -1763,7 +1892,12 @@ boot.fillFormFromLookup=fillFormFromLookup;
 boot.setYearMode=setYearMode;
 boot.setBaseMode=setBaseMode;
 boot.parseDirectedLines=parseDirectedLines;
+boot.runDirectedContacts=runDirectedContacts;
+boot.upsertDirectedLink=upsertDirectedLink;
+boot.showChoices=showChoices;
 boot.csmapDrawLinkFancy=csmapDrawLinkFancy;
+boot.csLinkBendAuto=csLinkBendAuto;
+boot.csLinkCurvePts=csLinkCurvePts;
 boot.focusLink=focusLink;
 boot.contactSuggest=contactSuggest;
 boot.drawStrip=drawStrip;
