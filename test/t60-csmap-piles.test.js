@@ -29,9 +29,9 @@ function loadPileFns() {
   return ctx;
 }
 
-test('APP_VER 2026120407 under 1MB and changelog still mentions pile toggle', () => {
-  assert.equal(appVer.appVer, 2026120407);
-  assert.match(html, /var APP_VER=2026120407;/);
+test('APP_VER 2026120408 under 1MB and changelog still mentions pile toggle', () => {
+  assert.equal(appVer.appVer, 2026120408);
+  assert.match(html, /var APP_VER=2026120408;/);
   assert.match(html, /\{ver:2026120406,items:\['叠点默认散开，点中心可收起'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
@@ -63,14 +63,14 @@ test('geo piles start separated; click pref stacks and stays after click-away', 
   f.setPilePref(g.key, 'stacked');
   assert.equal(f.pileIsOpen(g), false);
   assert.deepEqual(f.store.saved, {[g.key]: 'stacked'});
-  // clicking away must not clear prefs (bindSpiderClick only clears SPIDER_OPEN)
+  // click-away / leftover SPIDER_OPEN must not clear stacked pref
   f.SPIDER_OPEN = 'other';
   assert.equal(f.pileIsOpen(g), false);
   f.setPilePref(g.key, 'open');
   assert.equal(f.pileIsOpen(g), true);
 });
 
-test('zoom clusters stay closed until SPIDER_OPEN; prefs do not apply', () => {
+test('zoom clusters start stacked; open pref survives and can be restacked', () => {
   const f = loadPileFns();
   const g = {key: 'beijing|linzi', pts: [
     {id: 'beijing', lat: 39.9, lng: 116.4},
@@ -78,7 +78,11 @@ test('zoom clusters stay closed until SPIDER_OPEN; prefs do not apply', () => {
   ]};
   assert.equal(f.isGeoPile(g.pts), false);
   assert.equal(f.pileIsOpen(g), false);
-  f.setPilePref(g.key, 'open'); // should be ignored by pileIsOpen for non-geo
+  f.setPilePref(g.key, 'open');
+  assert.equal(f.pileIsOpen(g), true);
+  f.SPIDER_OPEN = null;
+  assert.equal(f.pileIsOpen(g), true);
+  f.setPilePref(g.key, 'stacked');
   assert.equal(f.pileIsOpen(g), false);
 });
 
@@ -88,8 +92,8 @@ test('hub and badge toggle in source; click-away does not clear piles; pin click
   assert.match(panelSrc, /setPilePref\(g\.key,'open'\)/);
   assert.match(panelSrc, /function addClusterMarker\(/);
   const spider = panelSrc.match(/function bindSpiderClick\(\)\{[\s\S]*?\n\}/)[0];
-  assert.match(spider, /SPIDER_OPEN=null/);
-  assert.doesNotMatch(spider, /piles|setPilePref/);
+  assert.doesNotMatch(spider, /SPIDER_OPEN\s*=\s*null/);
+  assert.doesNotMatch(spider, /setPilePref/);
   const close = panelSrc.match(/csmapClose=function\(\)\{[^}]+\}/)[0];
   assert.doesNotMatch(close, /piles|setPilePref/);
   assert.match(panelSrc, /csmapOnMarkerClick/);

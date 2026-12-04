@@ -5,16 +5,16 @@
 .cs-head h2{margin:0;font-size:18px;font-weight:600}
 .cs-head .row{gap:8px;flex-wrap:wrap}
 .cs-stage{position:relative;flex:1 1 auto;min-height:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#e4e6ea}
-#cs_map{position:absolute;inset:0;z-index:0;background:#e4e6ea}
+#cs_map{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;inset:0;z-index:0;background:#e4e6ea}
 #cs_map.leaflet-container{font-family:inherit;background:#e4e6ea}
-.cs-tools{position:absolute;top:10px;left:10px;z-index:8;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 24px));pointer-events:none}
+.cs-tools{position:absolute;top:10px;left:10px;z-index:8;display:flex;flex-direction:column;gap:8px;max-width:360px;max-width:min(360px,calc(100% - 24px));pointer-events:none}
 .cs-tools>*{pointer-events:auto}
 .cs-layers{display:flex;flex-wrap:wrap;gap:6px}
 .cs-layers-lab{font-size:11px;color:var(--mut);margin-right:2px;padding:0 2px;align-self:center}
 .cs-layers button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
 .cs-layers button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .cs-hint{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
-.cs-card{position:absolute;top:10px;right:10px;width:min(320px,46%);max-height:calc(100% - 20px);overflow:hidden;z-index:20;isolation:isolate;pointer-events:auto;padding:0;flex-direction:column}
+.cs-card{position:absolute;top:10px;right:10px;width:46%;max-width:320px;width:min(320px,46%);max-height:calc(100% - 20px);overflow:hidden;z-index:20;isolation:isolate;pointer-events:auto;padding:0;flex-direction:column}
 .cs-card-hd{flex:0 0 auto;padding:12px 16px 8px;background:var(--card);position:sticky;top:0;z-index:2;flex-wrap:nowrap;align-items:flex-start}
 .cs-card-bd{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 14px}
 #cs_cardClose,#cs_formCancel{min-width:44px;min-height:36px}
@@ -112,7 +112,7 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
   .cs-body #cs_stage,.cs-body .cs-stage{min-height:380px}
   .cs-list{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;flex:none;max-height:70vh;border-radius:12px 12px 0 0;box-shadow:0 -8px 24px rgba(20,20,30,.18)}
   #t-csmap.cs-list-open .cs-list{display:flex}
-  #t-csmap.cs-list-open .cs-list-mask{display:block;position:fixed;inset:0;z-index:39;background:rgba(20,20,30,.35)}
+  #t-csmap.cs-list-open .cs-list-mask{display:block;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:39;background:rgba(20,20,30,.35)}
   #cs_listTog{display:inline-flex}
   .cs-list-kinds button{min-height:36px;padding:6px 10px;font-size:13px}
   #cs_listClose{display:inline-flex}
@@ -239,9 +239,9 @@ html[data-theme="dark"] .cs-scs-inset .cs-scs-cap{color:#c8d0d6;background:rgba(
 
 /* T-56 map chrome: larger viewport, overlay actions */
 #t-csmap .cs-head{display:none!important}
-#t-csmap .cs-stage{min-height:min(72vh,760px);height:min(72vh,760px)}
+#t-csmap .cs-stage{height:72vh;max-height:760px;min-height:460px}
 @media(max-width:720px){
-  #t-csmap .cs-stage{min-height:min(62vh,560px);height:min(62vh,560px)}
+  #t-csmap .cs-stage{height:62vh;max-height:560px;min-height:380px}
 }
 .cs-map-actions{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
 .cs-map-actions .btn{pointer-events:auto;box-shadow:0 1px 4px rgba(20,20,30,.14);backdrop-filter:blur(4px);background:rgba(255,255,255,.94);color:var(--txt);border:1px solid var(--line)}
@@ -277,12 +277,12 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
 #t-csmap.cs-note-collapsed .cs-stage,
 #t-csmap.cs-note-collapsed .cs-body,
 #t-csmap.cs-note-collapsed .cs-body #cs_stage{
-  min-height:min(78vh,820px);height:min(78vh,820px)
+  height:78vh;max-height:820px;min-height:460px
 }
 @media(max-width:720px){
   #t-csmap.cs-note-collapsed .cs-stage,
   #t-csmap.cs-note-collapsed .cs-body #cs_stage{
-    min-height:min(70vh,640px);height:min(70vh,640px)
+    height:70vh;max-height:640px;min-height:380px
   }
 }
 
@@ -294,7 +294,7 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
 .cs-anno{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;font-weight:650;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;border-radius:2px}
 .cs-anno:focus{outline:2px solid var(--acc);outline-offset:1px}
 .cs-anno-hint{margin:8px 0 0;font-size:12px}
-.cs-anno-tip,.cs-anno-pop{position:fixed;z-index:8000;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(20,20,30,.14);width:min(280px,calc(100vw - 24px));font-size:13px;color:var(--txt)}
+.cs-anno-tip,.cs-anno-pop{position:fixed;z-index:8000;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(20,20,30,.14);width:92%;max-width:280px;width:min(280px,calc(100vw - 24px));font-size:13px;color:var(--txt)}
 .cs-anno-phrase{font-weight:650;margin:0 0 6px;line-height:1.5;word-break:break-word}
 .cs-anno-colors{display:flex;gap:8px;align-items:center;margin:0 0 8px}
 .cs-anno-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(20,20,30,.12)}
@@ -305,7 +305,7 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
 #t-csmap.cs-anno-mode #cs_eraNote,#t-csmap.cs-anno-mode #cs_card .cs-v{outline:0}
 #cs_annoMode.on,#cs_cardAnno.on{border-color:var(--acc);color:var(--acc);font-weight:600}
 @media(max-width:720px){
-  .cs-anno-tip,.cs-anno-pop{width:min(320px,calc(100vw - 16px))}
+  .cs-anno-tip,.cs-anno-pop{width:94%;max-width:320px;width:min(320px,calc(100vw - 16px))}
   .cs-anno-dot{width:26px;height:26px}
 }
 html[data-theme="dark"] .cs-anno-tip,html[data-theme="dark"] .cs-anno-pop{background:rgba(28,30,34,.96);box-shadow:0 4px 16px rgba(0,0,0,.4)}

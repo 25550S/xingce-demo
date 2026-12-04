@@ -9,9 +9,9 @@ const panelSrc = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
 const appVer = JSON.parse(fs.readFileSync(path.join(root, 'app-ver.json'), 'utf8'));
 
-test('APP_VER 2026120407 matches and changelog mentions double-click move', () => {
-  assert.equal(appVer.appVer, 2026120407);
-  assert.match(html, /var APP_VER=2026120407;/);
+test('APP_VER 2026120408 matches and changelog mentions double-click move', () => {
+  assert.equal(appVer.appVer, 2026120408);
+  assert.match(html, /var APP_VER=2026120408;/);
   assert.match(html, /\{ver:2026120405,items:\['常识地图：双击后再拖动可改点的位置'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
@@ -56,7 +56,7 @@ test('cluster cannot start a pin-move; member must be targeted after expand', ()
   assert.ok(start >= 0 && end > start, 'addClusterMarker body');
   assert.doesNotMatch(add, /bindMove/);
   assert.doesNotMatch(add, /dragging\.enable/);
-  assert.match(add, /SPIDER_OPEN=g\.key/);
+  assert.match(add, /setPilePref\(g\.key,'open'\)/);
   assert.match(add, /dblclick/);
 });
 
