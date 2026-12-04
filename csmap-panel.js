@@ -169,11 +169,200 @@ function yearSpan(p){
   return{y0:y0,y1:y0,open:0};
 }
 function inYearWindow(p,a,b){var s=yearSpan(p);return s.y0<=b&&s.y1>=a}
-function yearModeOf(s){s=s||(typeof csmapGet==='function'?csmapGet():{});if(s.yearMode==='year'||s.yearMode==='around'||s.yearMode==='all')return s.yearMode;if(s.yearMode==='era')return s.eraOnly===false?'all':'era';return s.eraOnly===false?'all':'era'}
+function yearModeOf(s){s=s||(typeof csmapGet==='function'?csmapGet():{});if(s.yearMode==='handover')return'junction';if(s.yearMode==='year'||s.yearMode==='around'||s.yearMode==='all'||s.yearMode==='junction')return s.yearMode;if(s.yearMode==='era')return s.eraOnly===false?'all':'era';return s.eraOnly===false?'all':'era'}
+var JUNCTION_PAD=40,JUNCTION_LINK_PAD=80;
+function eraShort(e){return (e&&(e.short||e.n))||''}
+function eraJoints(){
+  var eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[],out=[],i,a,b;
+  for(i=0;i<eras.length-1;i++){
+    a=eras[i];b=eras[i+1];
+    out.push({a:a,b:b,y:+b.y0,key:a.k+'|'+b.k,label:eraShort(a)+'与'+eraShort(b)+'交接'});
+  }
+  return out;
+}
+function nearerJoint(j,year,cur){
+  var d=Math.abs(j.y-year),c=Math.abs(cur.y-year);
+  if(d<c)return true;
+  if(d>c)return false;
+  if((j.y>=year)!==(cur.y>=year))return j.y>=year;
+  return j.y>cur.y;
+}
+function nearestJunction(year){
+  year=+year;if(!isFinite(year))year=0;
+  var js=eraJoints(),best=js[0],i;
+  if(!best)return null;
+  for(i=1;i<js.length;i++)if(nearerJoint(js[i],year,best))best=js[i];
+  return best;
+}
+function junctionWindow(j){
+  if(!j)return null;
+  return {y0:j.y-JUNCTION_PAD,y1:j.y+JUNCTION_PAD,linkY0:j.y-JUNCTION_LINK_PAD,linkY1:j.y+JUNCTION_LINK_PAD,j:j};
+}
+function yearMark(y){y=+y;return (y<0?'前':'')+Math.abs(y)}
+function junctionLab(j,withYears){
+  if(!j)return '交接';
+  if(!withYears)return j.label;
+  var w=junctionWindow(j);
+  return j.label+'（'+yearMark(w.y0)+'年～'+yearMark(w.y1)+'年）';
+}
+function nameTokens(p){
+  var out=[],i,a,k,src;
+  if(p&&p.place&&String(p.place).trim())out.push(String(p.place).trim());
+  src=String((p&&p.people)||'')+'、'+String((p&&p.rel)||'');
+  a=src.split(/[、,，;；/／]+/);
+  for(i=0;i<a.length;i++){k=a[i].trim();if(k)out.push(k)}
+  return out;
+}
+function namesRelate(a,b){
+  if(!a||!b)return false;
+  if(a===b)return true;
+  if(a.length<2||b.length<2)return false;
+  return a.indexOf(b)>=0||b.indexOf(a)>=0;
+}
+function linkNeighbors(id,state){
+  var out=[],seen={},i,l,o,links;
+  if(!id)return out;
+  seen[id]=1;
+  links=typeof csmapLiveLinks==='function'?csmapLiveLinks(state):((state&&state.links)||[]);
+  for(i=0;i<links.length;i++){
+    l=links[i];if(!l||l.del)continue;
+    o=l.a===id?l.b:(l.b===id?l.a:null);
+    if(o&&!seen[o]){seen[o]=1;out.push(o)}
+  }
+  return out;
+}
+function pointById(id,pts,state){
+  var i,p;
+  if(!id)return null;
+  if(typeof csmapPoint==='function'){p=csmapPoint(id);if(p)return p}
+  pts=pts||(state&&state.points)||[];
+  for(i=0;i<pts.length;i++)if(pts[i]&&pts[i].id===id)return pts[i];
+  return null;
+}
+function junctionPoints(state,pts){
+  state=state||(typeof csmapGet==='function'?csmapGet():{});
+  var j=nearestJunction(state.year),w=junctionWindow(j),i,k,u,p,core=[],ids={},extra=[],hop,toks=[],names;
+  pts=pts||(typeof csmapLivePoints==='function'?csmapLivePoints(state):(state.points||[]));
+  if(!w)return [];
+  for(i=0;i<pts.length;i++){
+    p=pts[i];if(!p||p.del)continue;
+    if(inYearWindow(p,w.y0,w.y1)){core.push(p);ids[p.id]=1}
+  }
+  for(i=0;i<core.length;i++){
+    names=nameTokens(core[i]);
+    for(k=0;k<names.length;k++)toks.push(names[k]);
+  }
+  function maybeAdd(p){
+    if(!p||p.del||ids[p.id])return;
+    if(!inYearWindow(p,w.linkY0,w.linkY1))return;
+    ids[p.id]=1;extra.push(p);
+  }
+  for(i=0;i<core.length;i++){
+    hop=linkNeighbors(core[i].id,state);
+    for(k=0;k<hop.length;k++)maybeAdd(pointById(hop[k],pts,state));
+  }
+  for(i=0;i<pts.length;i++){
+    p=pts[i];if(!p||p.del||ids[p.id])continue;
+    names=nameTokens(p);
+    for(k=0;k<toks.length;k++){
+      for(u=0;u<names.length;u++)if(namesRelate(toks[k],names[u])){maybeAdd(p);k=toks.length;break}
+    }
+  }
+  return core.concat(extra);
+}
+function parseNoteYears(text){
+  var t=String(text||'').replace(/[—–−－～~至到]/g,'-'),re=/(公元前|前|公元)\s*(\d+)\s*年?/g,parts=[],m,i,spans=[],y,y2,gap,after,used={};
+  while((m=re.exec(t)))parts.push({i:m.index,len:m[0].length,ad:m[1]==='公元',n:+m[2]});
+  if(!parts.length)return null;
+  function toY(p){return p.ad?p.n:-p.n}
+  for(i=0;i<parts.length;i++){
+    if(used[i])continue;
+    y=toY(parts[i]);
+    if(i+1<parts.length){
+      gap=t.slice(parts[i].i+parts[i].len,parts[i+1].i);
+      if(/^\s*-+\s*$/.test(gap)){
+        used[i]=used[i+1]=1;
+        y2=toY(parts[i+1]);
+        spans.push({y0:Math.min(y,y2),y1:Math.max(y,y2)});
+        continue;
+      }
+    }
+    after=t.slice(parts[i].i+parts[i].len,parts[i].i+parts[i].len+6);
+    if(/起/.test(after)){used[i]=1;spans.push({y0:y,y1:y+JUNCTION_PAD,fromStart:1});continue}
+    used[i]=1;spans.push({y0:y,y1:y});
+  }
+  if(!spans.length)return null;
+  y=spans[0].y0;y2=spans[0].y1;
+  for(i=1;i<spans.length;i++){if(spans[i].y0<y)y=spans[i].y0;if(spans[i].y1>y2)y2=spans[i].y1}
+  return {y0:y,y1:y2,spans:spans};
+}
+function yearsOverlapWindow(parsed,a,b){return !!(parsed&&parsed.y0<=b&&parsed.y1>=a)}
+function bareTitle(text){return String(text||'').replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim()}
+function titleMatches(text,names){
+  var b=bareTitle(text),i,n;
+  if(!b||b.length<2)return false;
+  for(i=0;i<(names||[]).length;i++){
+    n=bareTitle(names[i]);if(!n||n.length<2)continue;
+    if(b===n||b.indexOf(n)>=0||n.indexOf(b)>=0)return true;
+  }
+  return false;
+}
+function junctionNoteFilter(era,j,extraNames){
+  var n=typeof effectiveNote==='function'?effectiveNote(era):{ },w=junctionWindow(j),out={title:(n&&n.title)||(era&&era.n)||'',tlName:(n&&n.tlName)||((era&&era.n)||'')+'事件记',tl:[],ev:[]},tls,evs,i,x,py,names,tlAll=[],last=null,first=null,t;
+  if(!w||!era)return out;
+  tls=typeof tlsOf==='function'?tlsOf(n):[{tl:(n&&n.tl)||[]}];
+  evs=typeof evsOf==='function'?evsOf(n):(n&&n.ev)||[];
+  names=(extraNames||[]).slice();
+  for(i=0;i<evs.length;i++){
+    x=evs[i];
+    py=parseNoteYears(x.h||'')||parseNoteYears(x.t||'');
+    if(yearsOverlapWindow(py,w.y0,w.y1)||titleMatches(x.h,names)){
+      out.ev.push(x);
+      if(x.h)names.push(bareTitle(x.h));
+    }
+  }
+  for(i=0;i<tls.length;i++)(tls[i].tl||[]).forEach(function(row){tlAll.push(row)});
+  if(j&&era.k===j.a.k&&tlAll.length)last=tlAll[tlAll.length-1];
+  if(j&&era.k===j.b.k&&tlAll.length)first=tlAll[0];
+  for(i=0;i<tlAll.length;i++){
+    t=tlAll[i];
+    py=parseNoteYears(t);
+    if(yearsOverlapWindow(py,w.y0,w.y1)||titleMatches(t,names)||t===last||t===first){
+      if(out.tl.indexOf(t)<0)out.tl.push(t);
+    }
+  }
+  return out;
+}
+function junctionTlHtml(name,tl){
+  if(typeof csmapEraTlHtml==='function')return csmapEraTlHtml(name,tl);
+  if(!tl||!tl.length)return '';
+  return '<div class="cs-note-k">'+esc(name||'')+'</div><div class="cs-tl">'+tl.map(function(x,i){return (i?'<i></i>':'')+'<span>'+esc(x)+'</span>'}).join('')+'</div>';
+}
+function junctionNoteHtml(j,state){
+  if(!j)return '';
+  var pts=junctionPoints(state),names=[],i,left,right,h,sec;
+  for(i=0;i<pts.length;i++)names=names.concat(nameTokens(pts[i]));
+  left=junctionNoteFilter(j.a,j,names);
+  right=junctionNoteFilter(j.b,j,names);
+  function block(era,part){
+    var s='<div class="cs-junc-era" data-cs-era-k="'+esc(era.k)+'">';
+    if(part.tl&&part.tl.length)s+=junctionTlHtml(part.tlName||(era.n+'事件记'),part.tl);
+    if(part.ev&&part.ev.length){
+      s+='<div class="cs-note-k">'+esc(eraShort(era))+' · 重要事件</div><div class="cs-note-ev">';
+      part.ev.forEach(function(x){s+='<div class="cs-note-item"><b>'+esc(x.h||'')+'</b><p>'+esc(x.t||'')+'</p></div>'});
+      s+='</div>';
+    }
+    return s+'</div>';
+  }
+  h='<h3>'+esc(junctionLab(j,true))+'</h3>'+block(j.a,left)+block(j.b,right);
+  if(!left.tl.length&&!left.ev.length&&!right.tl.length&&!right.ev.length)h+='<p class="mut">这一交接窗口内还没有事件记条目。</p>';
+  return h;
+}
 function visibleByYear(state,pts){
   state=state||csmapGet();
   var mode=yearModeOf(state),year=+state.year,era=typeof csmapEraOf==='function'?csmapEraOf(year):null;
   pts=pts||csmapLivePoints(state);
+  if(mode==='junction')return junctionPoints(state,pts);
   return pts.filter(function(p){
     if(mode==='year')return inYearWindow(p,year,year);
     if(mode==='around')return inYearWindow(p,year-5,year+5);
@@ -240,7 +429,8 @@ function goToPoint(id){
 
 function setYearMode(mode){
   var s=csmapGet();
-  if(mode!=='year'&&mode!=='around'&&mode!=='era'&&mode!=='all')mode='era';
+  if(mode==='handover')mode='junction';
+  if(mode!=='year'&&mode!=='around'&&mode!=='era'&&mode!=='all'&&mode!=='junction')mode='era';
   s.yearMode=mode;
   s.eraOnly=mode!=='all';
   s.at=csmapNow();
@@ -451,8 +641,8 @@ function enhanceChrome(){
   }
   var modes=$('cs_yearModes');
   if(modes){
-    modes.innerHTML='<span class="cs-year-count">'+(mode==='all'?'全部时期':'这一时期')+' <b>'+visN+'</b>件</span>'+
-      [['year','仅当年'],['around','前后5年'],['era','整个时期'],['all','所有时期']].map(function(x){
+    modes.innerHTML='<span class="cs-year-count">'+(mode==='all'?'全部时期':(mode==='junction'?junctionLab(nearestJunction(s.year),false):'这一时期'))+' <b>'+visN+'</b>件</span>'+
+      [['year','仅当年'],['around','前后5年'],['era','整个时期'],['junction','交接'],['all','所有时期']].map(function(x){
         return'<button type="button" data-cs-ym="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';
       }).join('');
   }
@@ -477,6 +667,7 @@ function drawStrip(){
   var y0,y1;
   if(mode==='era'&&era){y0=era.y0;y1=Math.min(era.y1,CSMAP_Y1)}
   else if(mode==='all'){y0=CSMAP_Y0;y1=CSMAP_Y1}
+  else if(mode==='junction'){var jw=junctionWindow(nearestJunction(year));if(jw){y0=jw.linkY0;y1=jw.linkY1}else{y0=year-40;y1=year+40}}
   else{y0=year-40;y1=year+40}
   if(y1<=y0)y1=y0+1;
   var span=y1-y0;
@@ -1162,8 +1353,9 @@ function wrapFns(){
   csmapDrawChrome._panel=1;
   if(typeof normCsmap==='function'&&!normCsmap._t60){
     var n0=normCsmap;
-    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);r.annos=normAnnos(o&&o.annos,true);return r};
+    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);r.annos=normAnnos(o&&o.annos,true);if(o&&(o.yearMode==='junction'||o.yearMode==='handover'))r.yearMode='junction';return r};
     normCsmap._t60=1;
+    try{boot.normCsmap=normCsmap}catch(e){}
   }
   if(typeof mergeCsmap==='function'&&!mergeCsmap._t61){
     var m0=mergeCsmap;
@@ -1430,13 +1622,12 @@ function wrapFns(){
 
 
 var FIT_ERA=null,FIT_T=0;
-function fitEra(force){
+function fitVisibleKey(key,force){
   if(!CS_MAP||typeof L==='undefined')return;
-  var s=csmapGet(),era=s.eraOnly===false?null:csmapEraOf(s.year),key=era?era.k:'all';
-  if(!era){FIT_ERA=key;return}
+  var s=csmapGet();
   if(!force&&key===FIT_ERA)return;
   FIT_ERA=key;
-  var pts=csmapVisible(s).filter(function(p){return isFinite(+p.lat)&&isFinite(+p.lng)});
+  var pts=(typeof csmapVisible==='function'?csmapVisible(s):[]).filter(function(p){return isFinite(+p.lat)&&isFinite(+p.lng)});
   if(!pts.length)return;
   clearTimeout(FIT_T);
   FIT_T=setTimeout(function(){
@@ -1445,6 +1636,18 @@ function fitEra(force){
       else CS_MAP.fitBounds(L.latLngBounds(pts.map(function(p){return [p.lat,p.lng]})),{padding:[16,16],maxZoom:8,animate:true});
     }catch(e){}
   },160);
+}
+function fitEra(force){
+  if(!CS_MAP||typeof L==='undefined')return;
+  var s=csmapGet(),era=s.eraOnly===false?null:csmapEraOf(s.year),key=era?era.k:'all';
+  if(!era){FIT_ERA=key;return}
+  fitVisibleKey(key,force);
+}
+function fitJunction(force){
+  if(!CS_MAP||typeof L==='undefined')return;
+  var s=csmapGet(),j=nearestJunction(s.year),key=j?'junc|'+j.key:'junc';
+  if(!j){FIT_ERA=key;return}
+  fitVisibleKey(key,force);
 }
 
 function pointIndex(){
@@ -1531,11 +1734,64 @@ function mountUserNotes(note,era,s){
   bindGo(box);
 }
 
+function mountJunctionUserNotes(note,j,s){
+  var old=$('cs_userNotes');if(old)old.remove();
+  if(!note||!j)return;
+  var rows=junctionPoints(s).filter(function(p){return p&&!p.preset});
+  if(!rows.length)return;
+  var box=document.createElement('div');
+  box.id='cs_userNotes';box.className='cs-user-notes';
+  box.innerHTML='<div class="cs-note-k">我添加的</div>'+rows.map(function(p){
+    var kn=kindName(p);
+    return '<div class="cs-user-it"><button type="button" class="cs-golink" data-cs-go="'+esc(p.id)+'">'+esc(p.place||'未命名')+'</button>'+
+      '<span class="mut">'+(kn?(' · '+kn):'')+(p.y!=null?(' · '+yearLab(p.y)+' 年'):'')+'</span></div>';
+  }).join('');
+  note.appendChild(box);
+  bindGo(box);
+}
 function enhanceNote(){
   var note=$('cs_eraNote');if(!note)return;
-  var s=csmapGet(),era=csmapEraOf(s.year);
+  var s=csmapGet(),era=csmapEraOf(s.year),mode=yearModeOf(s),j,bar,body,secs;
   if(NOTE_EDIT&&era&&NOTE_EDIT===era.k){mountNoteEditor(era);return}
   NOTE_EDIT=null;
+  if(mode==='junction'){
+    j=nearestJunction(s.year);
+    note.innerHTML='';
+    bar=document.createElement('div');
+    bar.className='cs-note-bar';
+    bar.innerHTML=noteBarHtml(era);
+    note.appendChild(bar);
+    if(era)bindNoteBar(bar,era);
+    body=document.createElement('div');
+    body.className='cs-junc-note';
+    body.innerHTML=junctionNoteHtml(j,s);
+    note.appendChild(body);
+    walkLinkify(note,pointIndex());
+    [].forEach.call(note.querySelectorAll('.cs-note-item > b'),function(b){
+      if(b._csJump)return;b._csJump=1;
+      b.classList.add('cs-note-jump');
+      b.setAttribute('role','button');
+      b.tabIndex=0;
+      b.addEventListener('click',function(){
+        var title=String(b.textContent||'').replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
+        var found=findByName(title);
+        if(found.all.length===1){goToPoint(found.all[0].id);return}
+        if(found.all.length>1){
+          var hit=found.all.filter(function(p){return inYearWindow(p,j?j.y-JUNCTION_LINK_PAD:0,j?j.y+JUNCTION_LINK_PAD:0)})[0]||found.all[0];
+          goToPoint(hit.id);return;
+        }
+        toast('地图上还没有「'+title+'」这个点');
+      });
+    });
+    secs=note.querySelectorAll('.cs-junc-era[data-cs-era-k]');
+    [].forEach.call(secs,function(sec){paintAnnoRoot(sec,'era',sec.getAttribute('data-cs-era-k'))});
+    mountJunctionUserNotes(note,j,s);
+    bindGo(note);
+    bindAnnoClicks(note);
+    syncAnnoModeBtns();
+    applyCollapseChrome();
+    return;
+  }
   if(!note.querySelector('.cs-note-bar')&&era){
     var bar=document.createElement('div');
     bar.className='cs-note-bar';
@@ -1903,8 +2159,8 @@ function drawList(){
   var hd=$('cs_list')&&$('cs_list').querySelector('.cs-list-hd b');
   var nOn=CSMAP_LAYERS.filter(function(x){return LIST_KINDS[x.k]}).length;
   var qel=$('cs_listQ'),q=qel?String(qel.value||'').trim():'';
-  if(hd)hd.textContent=(q||yearModeOf(s)==='all'?'全部':(era?era.n:'本时期'))+' · '+vis.length;
-  if($('cs_count')){var all=csmapLivePoints(s).length;$('cs_count').textContent='本期 '+vis.length+' 个点 · 共 '+all+' 个'}
+  if(hd)hd.textContent=(q||yearModeOf(s)==='all'?'全部':(yearModeOf(s)==='junction'?junctionLab(nearestJunction(s.year),false):(era?era.n:'本时期')))+' · '+vis.length;
+  if($('cs_count')){var all=csmapLivePoints(s).length;$('cs_count').textContent=(yearModeOf(s)==='junction'?'交接 ':'本期 ')+vis.length+' 个点 · 共 '+all+' 个'}
   drawKinds();
   if(!nOn){bd.innerHTML='<p class="mut" style="margin:8px">请选择要查看的类型，可多选。</p>';return}
   if(!vis.length){
@@ -1929,7 +2185,7 @@ function drawList(){
   bindGo(bd);
 }
 
-function onChrome(){ensureDom();ensureMapChrome();enhanceChrome();drawList();enhanceNote();applyCollapseChrome();if(yearModeOf(csmapGet())==='era'&&!PLAY_T)fitEra();invalidate()}
+function onChrome(){ensureDom();ensureMapChrome();enhanceChrome();drawList();enhanceNote();applyCollapseChrome();if(!PLAY_T){var ym=yearModeOf(csmapGet());if(ym==='era')fitEra();else if(ym==='junction')fitJunction()}invalidate()}
 function onCard(){enhanceCard($('cs_card'))}
 function onSelect(){drawList()}
 
@@ -2427,6 +2683,18 @@ boot.yearSpan=yearSpan;
 boot.inYearWindow=inYearWindow;
 boot.yearModeOf=yearModeOf;
 boot.visibleByYear=visibleByYear;
+boot.JUNCTION_PAD=JUNCTION_PAD;
+boot.JUNCTION_LINK_PAD=JUNCTION_LINK_PAD;
+boot.eraJoints=eraJoints;
+boot.nearestJunction=nearestJunction;
+boot.junctionWindow=junctionWindow;
+boot.junctionLab=junctionLab;
+boot.junctionPoints=junctionPoints;
+boot.parseNoteYears=parseNoteYears;
+boot.junctionNoteFilter=junctionNoteFilter;
+boot.junctionNoteHtml=junctionNoteHtml;
+boot.fitJunction=fitJunction;
+boot.wrapFns=wrapFns;
 boot.parseChain=parseChain;
 boot.findByName=findByName;
 boot.relList=relList;
