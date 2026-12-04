@@ -4,7 +4,7 @@ try{if(typeof CS_FOCUS_LINK==="undefined")CS_FOCUS_LINK=null}catch(e){}
 try{if(typeof CS_FOCUS_CHAIN==="undefined")CS_FOCUS_CHAIN=null}catch(e){}
 function yearLab(y){y=+y;if(!isFinite(y))return '';return y<0?('前'+Math.abs(y)):String(y)}
 function kindName(p){var k=csmapKindOf(p),x;for(x=0;x<CSMAP_LAYERS.length;x++)if(CSMAP_LAYERS[x].k===k)return CSMAP_LAYERS[x].n;return ''}
-function invalidate(){try{if(CS_MAP)CS_MAP.invalidateSize()}catch(e){}ensureMapPan()}
+function invalidate(){ensureMapSize();try{if(CS_MAP)CS_MAP.invalidateSize()}catch(e){}ensureMapPan()}
 function isMobile(){try{return !!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches)}catch(e){return false}}
 
 function ensureDom(){
@@ -1041,7 +1041,6 @@ function bindMove(mk,p){
     it.lng=Math.round(ll.lng*1e5)/1e5;
     it.upd=csmapNow();
     csmapSave();
-    SPIDER_OPEN=null;
     csmapRefreshMap();
     ensureMapPan();
     toast('已更新位置');
@@ -1185,16 +1184,16 @@ function wrapFns(){
   if(rf&&!rf._panel){
     csmapRefreshMap=function(){
       var z=CS_MAP&&typeof CS_MAP.getZoom==='function'?CS_MAP.getZoom():null;
-      if(z!=null&&LAST_Z!=null&&z!==LAST_Z&&!CS_SEL)SPIDER_OPEN=null;
       if(z!=null)LAST_Z=z;
       rf.apply(this,arguments);
       decorateOverlap();
       bindMoves();
+      ensureMapSize();
     };
     csmapRefreshMap._panel=1;
   }
   if(cl&&!cl._panel){
-    csmapClose=function(){SPIDER_OPEN=null;return cl.apply(this,arguments)};
+    csmapClose=function(){return cl.apply(this,arguments)};
     csmapClose._panel=1;
   }
   if(nh&&!nh._panel){
@@ -1682,7 +1681,7 @@ function setPilePref(key,mode){
 }
 function isGeoPile(pts){
   if(!pts||pts.length<2)return false;
-  var i,s=0,c=0,d,e,k,lim2=0.025*0.025;
+  var i,s=0,c=0,d,e,k,lim2=0.09*0.09;
   for(i=0;i<pts.length;i++){s+=+pts[i].lat;c+=+pts[i].lng}
   s/=pts.length;c/=pts.length;
   k=Math.cos(s*Math.PI/180);
@@ -1691,14 +1690,14 @@ function isGeoPile(pts){
 }
 function pileIsOpen(g){
   if(!g||!g.pts||g.pts.length<2)return false;
-  if(isGeoPile(g.pts))return pilePrefs()[g.key]!=='stacked';
-  return SPIDER_OPEN===g.key;
+  var pref=pilePrefs()[g.key];
+  if(isGeoPile(g.pts))return pref!=='stacked';
+  return pref==='open';
 }
 function bindSpiderClick(){
   if(!CS_MAP||CS_MAP._csSpClick)return;
   CS_MAP._csSpClick=1;
-  // Zoom-clusters only: click empty map restacks. Geo-pile state is user-toggled and must not auto-change.
-  CS_MAP.on('click',function(){if(CS_PICK)return;if(SPIDER_OPEN){SPIDER_OPEN=null;csmapRefreshMap()}});
+  // 0408: pan / tap / close must not restack any cluster. Only the hub or badge toggles.
 }
 function addClusterMarker(g){
   var pts=g.pts,i,cx=0,cy=0,kinds={},nk=0,col='#2f3e8f',title,icon,mk,geo=isGeoPile(pts);
@@ -1713,7 +1712,7 @@ function addClusterMarker(g){
   mk.on('click',function(e){
     L.DomEvent.stop(e);
     if(CS_PICK){var ll=e&&e.latlng?e.latlng:L.latLng(cx,cy);CS_FORM_LL={lat:ll.lat,lng:ll.lng};CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');if(typeof csmapOpenForm==='function')csmapOpenForm(CS_EDIT||csmapBlank(),CS_FORM_LL);return}
-    if(geo)setPilePref(g.key,'open');else SPIDER_OPEN=g.key;
+    setPilePref(g.key,'open');
     csmapRefreshMap();
   });
   mk.on('dblclick',function(e){L.DomEvent.stop(e)});
@@ -1753,9 +1752,11 @@ function decorateOverlap(){
     if(g.pts.length<2)return;
     geo=isGeoPile(g.pts);
     open=pileIsOpen(g);
-    if(!geo&&sel&&g.pts.some(function(p){return p.id===sel.id}))open=true;
+    if(!open&&sel&&g.pts.some(function(p){return p.id===sel.id})){
+      open=true;
+      if(pilePrefs()[g.key]!=='open')setPilePref(g.key,'open');
+    }
     if(open){
-      if(!geo)SPIDER_OPEN=g.key;
       center=L.latLng(g.pts.reduce(function(s,p){return s+ +p.lat},0)/g.pts.length,g.pts.reduce(function(s,p){return s+ +p.lng},0)/g.pts.length);
       cpx=CS_MAP.latLngToLayerPoint(center);
       off=spiderOffsets(g.pts.length,isMobile());
@@ -1767,7 +1768,7 @@ function decorateOverlap(){
         setLabSide(mk,labSideFromAng(off[i].a));
         if(sel&&g.pts[i].id===sel.id&&mk.setZIndexOffset)mk.setZIndexOffset(1000);
       }
-      if(geo)addPileHub(g,center);
+      addPileHub(g,center);
     }else{
       for(i=0;i<g.pts.length;i++){mk=mkOf[g.pts[i].id];if(mk)CS_LAYER.removeLayer(mk)}
       addClusterMarker(g);
@@ -2352,12 +2353,48 @@ function hookAnnoUi(){
 }
 
 
+
+function ensureMapSize(){
+  try{
+    var stage=$('cs_stage'),map=$('cs_map'),h,vh,want,mh,mobile;
+    if(!stage)return;
+    h=stage.offsetHeight||0;
+    if(h<80){
+      vh=typeof window!=='undefined'&&window.innerHeight?window.innerHeight:600;
+      mobile=typeof isMobile==='function'&&isMobile();
+      want=Math.round(vh*(mobile?0.62:0.72));
+      want=Math.max(mobile?380:460,Math.min(mobile?560:760,want));
+      stage.style.height=want+'px';
+      stage.style.minHeight=want+'px';
+    }
+    if(map){
+      mh=map.offsetHeight||0;
+      if(mh<80&&(stage.offsetHeight||0)>=80){
+        map.style.position='absolute';
+        map.style.top='0';map.style.right='0';map.style.bottom='0';map.style.left='0';
+        map.style.width='100%';map.style.height='100%';
+      }
+    }
+    if(CS_MAP&&typeof CS_MAP.invalidateSize==='function')CS_MAP.invalidateSize();
+  }catch(e){}
+}
+function hookMapSize(){
+  if(typeof window==='undefined'||hookMapSize._on)return;
+  hookMapSize._on=1;
+  window.addEventListener('resize',function(){
+    clearTimeout(hookMapSize._t);
+    hookMapSize._t=setTimeout(function(){ensureMapSize();if(typeof ensureMapPan==='function')ensureMapPan()},80);
+  });
+}
+
 function boot(){
   try{window.csmapPanelOk=1}catch(e){}
   wrapFns();
   hookAnnoUi();
+  hookMapSize();
   ensureDom();
   onChrome();
+  ensureMapSize();
   if(!CS_MAP&&typeof csmapEnsureMap==='function'){
     csmapEnsureMap().then(function(){FIT_ERA=null;fitEra(true);if(typeof csmapRefreshMap==='function')csmapRefreshMap();invalidate()}).catch(function(){});
   }else{FIT_ERA=null;fitEra(true);if(typeof csmapRefreshMap==='function')csmapRefreshMap()}
@@ -2435,6 +2472,8 @@ boot.annoList=annoList;
 boot.colorOfAnno=colorOfAnno;
 boot.annoFieldFromLab=annoFieldFromLab;
 boot.toggleAnnoMode=toggleAnnoMode;
+boot.ensureMapSize=ensureMapSize;
+boot.pileIsOpen=pileIsOpen;
 return boot;
 })();
 if(typeof csmapPanelBoot==='function')csmapPanelBoot();
