@@ -76,10 +76,10 @@ function loadPanel(A, pack) {
   )(pack, notes);
 }
 
-test('APP_VER is 2026120401 and index.html stays under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120401);
-  assert.match(html, /var APP_VER=2026120401;/);
-  assert.match(html, /\{ver:2026120401,items:\[/);
+test('APP_VER is 2026120402 and index.html stays under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120402);
+  assert.match(html, /var APP_VER=2026120402;/);
+  assert.match(html, /\{ver:2026120402,items:\[/);
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes');
 });
@@ -106,10 +106,14 @@ test('normCsmap keeps yearMode and baseMode, defaults to era and detail', () => 
   assert.equal(n.baseMode, 'simple');
   const d = A.normCsmap({});
   assert.equal(d.yearMode, 'era');
+  const a = A.normCsmap({year: 1000, yearMode: 'all', points: []});
+  assert.equal(a.yearMode, 'all');
+  const mig = A.normCsmap({year: 1000, eraOnly: false, points: []});
+  assert.equal(mig.yearMode, 'all', 'eraOnly:false without yearMode → 所有时期');
   assert.equal(d.baseMode, 'detail');
 });
 
-test('year filters: 仅当年, 前后5年, 整个时期, and old points with only a start year', () => {
+test('year filters: 仅当年, 前后5年, 整个时期, 所有时期, and old points with only a start year', () => {
   const A = make();
   const s = A.normCsmap({
     year: 1000,
@@ -138,6 +142,14 @@ test('year filters: 仅当年, 前后5年, 整个时期, and old points with onl
   s.yearMode = 'era';
   const era = boot.visibleByYear(s).map((p) => p.id).sort();
   assert.deepEqual(era, ['a', 'b', 'c', 'd', 'e'], '整个时期 uses dynasty, not the year window');
+  assert.ok(!era.includes('t'), '整个时期 excludes other dynasties');
+  s.yearMode = 'all';
+  const all = boot.visibleByYear(s).map((p) => p.id).sort();
+  assert.deepEqual(all, ['a', 'b', 'c', 'd', 'e', 't'], '所有时期 shows every dynasty');
+  s.yearMode = 'era';
+  s.eraOnly = false;
+  assert.equal(boot.yearModeOf(s), 'all', 'old eraOnly:false migrates to 所有时期');
+  assert.deepEqual(boot.visibleByYear(s).map((p) => p.id).sort(), ['a', 'b', 'c', 'd', 'e', 't']);
   const oldOnly = boot.yearSpan({y: 1000});
   assert.equal(oldOnly.y0, 1000);
   assert.equal(oldOnly.y1, 1000);
@@ -231,25 +243,36 @@ test('seed merge fills missing yEnd but does not restore deleted ids or overwrit
   assert.equal(d2.yEnd, 'now', 'fill yEnd when the user has not set one');
 });
 
-test('简图 data is Natural Earth public domain, 详图 keeps OSM Chinese tiles', () => {
+test('简图 uses China-GeoData + NE rivers (study schematic), 详图 keeps OSM Chinese tiles', () => {
   const simplePath = path.join(root, 'csmap-simple.json');
   assert.ok(fs.existsSync(simplePath));
   const pack = JSON.parse(fs.readFileSync(simplePath, 'utf8'));
-  assert.match(String(pack.license || pack.source || ''), /Natural Earth|public domain/i);
+  const lic = String(pack.license || '') + ' ' + JSON.stringify(pack.source || '');
+  assert.match(lic, /China-GeoData|Supeset/i);
+  assert.match(lic, /Natural Earth|public domain/i);
+  assert.match(String(pack.note || ''), /学习用示意图|非标准地图/);
+  assert.ok(!String(pack.note||'').includes('审图号'));
+  assert.ok(!String(pack.license||'').includes('审图号'));
+  assert.ok(!JSON.stringify(pack.source||'').includes('审图号'));
   assert.ok(pack.provinces && pack.provinces.features.length >= 30);
   const names = pack.provinces.features.map((f) => f.properties.n);
   ['新疆', '西藏', '广东', '陕西', '河南', '台湾', '香港', '澳门', '北京'].forEach((n) => {
     assert.ok(names.includes(n), 'missing province ' + n);
   });
+  assert.ok(pack.nine && pack.nine.features && pack.nine.features.length >= 1);
+  assert.ok(pack.rivers && pack.rivers.features && pack.rivers.features.length >= 5);
   assert.ok(pack.cities.length >= 20);
   assert.ok(pack.cities.some((c) => c.n === '西安' && c.lat > 34 && c.lng > 108));
   assert.match(panelSrc, /简图/);
   assert.match(panelSrc, /详图/);
   assert.match(panelSrc, /csmap-simple\.json/);
+  assert.match(panelSrc, /ensureScsInset|cs-scs-inset/);
   assert.match(html, /tile\.openstreetmap\.org/);
-  assert.doesNotMatch(html, /cartocdn|World_Light_Gray_Base|webapi\.amap|amap\.com|gaode\.com|jiangshan-map/); assert.ok(!html.includes('CHGIS'));
+  assert.doesNotMatch(html, /cartocdn|World_Light_Gray_Base|webapi\.amap|amap\.com|gaode\.com|jiangshan-map/);
+  assert.ok(!html.includes('CHGIS'));
   assert.match(css, /\.cs-base-tog/);
   assert.match(css, /\.cs-prov/);
+  assert.match(css, /cs-scs-inset/);
 });
 
 test('timeline, year pills, play, encyclopedia fallback, and drag-to-move are in the panel', () => {
@@ -260,6 +283,7 @@ test('timeline, year pills, play, encyclopedia fallback, and drag-to-move are in
   assert.match(panelSrc, /仅当年/);
   assert.match(panelSrc, /前后5年/);
   assert.match(panelSrc, /整个时期/);
+  assert.match(panelSrc, /所有时期/);
   assert.match(panelSrc, /这一时期/);
   assert.match(panelSrc, /cs_yearBig/);
   assert.match(panelSrc, /收起/);
