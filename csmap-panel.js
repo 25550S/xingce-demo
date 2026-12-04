@@ -417,6 +417,30 @@ function findByName(name,pts){
   var exact=place.length?place:people;
   return{exact:exact,loose:loose,all:exact.length?exact:loose};
 }
+function stripTaggedBlock(h,start,open){
+  var i=h.indexOf(start);if(i<0)return h;
+  var mid=h.indexOf(open,i),end,k,d,a,b;
+  if(mid<0)return h.slice(0,i)+h.slice(i+start.length);
+  mid=h.indexOf('>',mid)+1;d=1;k=mid;end=h.length;
+  while(k<h.length&&d>0){
+    a=h.indexOf('<div',k);b=h.indexOf('</div>',k);
+    if(b<0)break;
+    if(a>=0&&a<b){d++;k=a+4}
+    else{d--;k=b+6;if(d===0)end=k}
+  }
+  return h.slice(0,i)+h.slice(end);
+}
+function swapRelBlock(h,p){
+  if(!h)return h;
+  h=stripTaggedBlock(h,'<div class="cs-k">相关点</div>','<div class="cs-rel">');
+  h=stripTaggedBlock(h,'<div class="cs-k">相关</div>','<div class="cs-v">');
+  if(p&&p.rel){
+    var blk='<div class="cs-k">相关</div><div class="cs-v">'+esc(p.rel)+'</div>';
+    var row='<div class="row"><button type="button" class="btn sm" id="cs_cardEdit">';
+    if(h.indexOf(row)>=0)h=h.replace(row,blk+row);else h+=blk;
+  }
+  return h;
+}
 function relList(p){return String((p&&p.rel)||'').split(/[、,，;；]+/).map(function(s){return s.trim()}).filter(Boolean)}
 function setRel(p,arr){
   var seen={},out=[],i,n;
@@ -959,7 +983,10 @@ function runDirectedContacts(text,opts){
       var s=csmapGet(),i,l;
       for(i=0;i<s.links.length;i++){
         l=s.links[i];if(!l||l.del)continue;
-        if((l.a===replaceId||l.b===replaceId)&&!kept[l.id]){l.del=true;l.upd=csmapNow()}
+        if((l.a===replaceId||l.b===replaceId)&&!kept[l.id]){
+          l.del=true;l.upd=csmapNow();
+          try{syncRelForLink(l.a,l.b,false)}catch(e){}
+        }
       }
     }
     csmapSave();CS_FOCUS_LINK=null;CS_FOCUS_CHAIN=null;csmapDrawCard();csmapRefreshMap();
@@ -1761,7 +1788,7 @@ function wrapFns(){
         '<label>结束年份<input id="cs_f_yEnd" type="number" value="'+esc(end)+'" placeholder="可空；至今请勾选" '+(until?'disabled':'')+'></label>'+
         '<label class="cs-until" style="grid-column:1/-1"><input type="checkbox" id="cs_f_untilNow"'+(until?' checked':'')+'>至今（仍在）</label>';
       if(it.img)repl+='<input type="hidden" id="cs_f_img" value="'+esc(it.img)+'">';
-      if(it.rel)repl+='<input type="hidden" id="cs_f_rel" value="'+esc(it.rel)+'">';
+      repl+='<label style="grid-column:1/-1">相关<input id="cs_f_rel" value="'+esc(it.rel||'')+'" placeholder="人物、地点或事件，用、分隔"></label>';
       if(h.indexOf(yearBlock)>=0)h=h.replace(yearBlock,repl);
       return h;
     };
@@ -1775,7 +1802,10 @@ function wrapFns(){
       if(un&&un.checked)it.yEnd='now';
       else if(en){var v=String(en.value||'').trim();it.yEnd=v===''?undefined:(v==='至今'||v==='now'?'now':v)}
       if($('cs_f_img'))it.img=$('cs_f_img').value;
-      if($('cs_f_rel'))it.rel=$('cs_f_rel').value;
+      if($('cs_f_rel')){
+        var rv=String($('cs_f_rel').value||'').trim();
+        if(rv){it.rel=rv;setRel(it,relList(it))}else delete it.rel;
+      }
       return it;
     };
     csmapReadForm._t55=1;
@@ -1789,8 +1819,10 @@ function wrapFns(){
       else if(en){var v=String(en.value||'').trim();if(v)row.yEnd=v==='至今'||v==='now'?'now':v;else if(row.yEnd==null&&CS_EDIT&&CS_EDIT.yEnd&&!(un&&!un.checked))row.yEnd=CS_EDIT.yEnd}
       if($('cs_f_img'))row.img=$('cs_f_img').value;
       else if(row.img==null&&CS_EDIT&&CS_EDIT.img)row.img=CS_EDIT.img;
-      if($('cs_f_rel'))row.rel=$('cs_f_rel').value;
-      else if(row.rel==null&&CS_EDIT&&CS_EDIT.rel)row.rel=CS_EDIT.rel;
+      if($('cs_f_rel')){
+        var rv=String($('cs_f_rel').value||'').trim();
+        if(rv){row.rel=rv;setRel(row,relList(row))}else delete row.rel;
+      }else if(row.rel==null&&CS_EDIT&&CS_EDIT.rel)row.rel=CS_EDIT.rel;
       var nm=normPlaceName(row.place),dups=nm?exactPlacePoints(null,nm).filter(function(p){return p.id!==row.id}):[];
       if(dups.length&&CS_NAME_OK!==nm&&CS_NAME_OK!==String(row.place||'').trim()){
         if(typeof confirm==='function'&&!confirm(nameDupConfirm(String(row.place||'').trim(),dups)))return;
@@ -1824,6 +1856,7 @@ function wrapFns(){
         var img='<img class="cs-card-img" alt="" src="'+esc(p.img)+'">';
         h=h.replace('<div class="cs-card-bd">','<div class="cs-card-bd">'+img);
       }
+      h=swapRelBlock(h,p);
       return h;
     };
     csmapCardHtml._t55=1;
@@ -1850,10 +1883,6 @@ function wrapFns(){
       if(box&&CS_SEL&&!CS_EDIT){
         var p=csmapPoint(CS_SEL);
         if(p)mountContacts(box,p);
-        var rel=box.querySelector('.cs-rel');
-        if(rel&&rel.previousElementSibling&&/相关点/.test(rel.previousElementSibling.textContent||'')){
-          rel.previousElementSibling.style.display='none';rel.style.display='none';
-        }
       }
       return r;
     };
@@ -3127,6 +3156,11 @@ boot.wrapFns=wrapFns;
 boot.parseChain=parseChain;
 boot.findByName=findByName;
 boot.relList=relList;
+boot.setRel=setRel;
+boot.addRelName=addRelName;
+boot.delRelName=delRelName;
+boot.swapRelBlock=swapRelBlock;
+boot.enhanceCard=enhanceCard;
 boot.syncRelForLink=syncRelForLink;
 boot.yearFull=yearFull;
 boot.yearRangeLab=yearRangeLab;
