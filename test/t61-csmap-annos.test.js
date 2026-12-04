@@ -44,9 +44,9 @@ function loadAnnoFns() {
   return ctx;
 }
 
-test('APP_VER 2026120410 under 1MB and changelog mentions annotations', () => {
-  assert.equal(appVer.appVer, 2026120410);
-  assert.match(html, /var APP_VER=2026120410;/);
+test('APP_VER 2026120411 under 1MB and changelog mentions annotations', () => {
+  assert.equal(appVer.appVer, 2026120411);
+  assert.match(html, /var APP_VER=2026120411;/);
   assert.match(html, /\{ver:2026120407,items:\['事件记和介绍可加注解'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
