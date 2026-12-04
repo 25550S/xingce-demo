@@ -74,9 +74,9 @@ function loadPanel(A, pack) {
   )(pack || A.csmapBoot(null), notes);
 }
 
-test('APP_VER 2026120403 under OneDrive 1MB cap; map chrome relocated', () => {
-  assert.equal(appVer.appVer, 2026120403);
-  assert.match(html, /var APP_VER=2026120403/);
+test('APP_VER 2026120404 under OneDrive 1MB cap; map chrome relocated', () => {
+  assert.equal(appVer.appVer, 2026120404);
+  assert.match(html, /var APP_VER=2026120404/);
   assert.ok(Buffer.byteLength(html, 'utf8') <= 1048576);
   assert.match(html, /回到中国/);
   assert.doesNotMatch(html, /按年代看知识点。预置可改可删/);
