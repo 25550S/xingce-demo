@@ -46,9 +46,9 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120407 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120407);
-  assert.match(html, /var APP_VER=2026120407;/);
+test('APP_VER is 2026120408 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120408);
+  assert.match(html, /var APP_VER=2026120408;/);
   assert.match(html, /\{ver:2026120407,items:\[/);
   assert.match(html, /\{ver:2026120315,items:\[/);
   assert.match(html, /\{ver:2026120314,items:\[/);
