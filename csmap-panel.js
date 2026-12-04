@@ -942,66 +942,96 @@ function fitChain(pts){
 function ensureMapPan(){
   try{if(CS_MAP&&CS_MAP.dragging&&!CS_MAP.dragging.enabled())CS_MAP.dragging.enable()}catch(e){}
 }
+var MOVE_ARM=null,ARM_WAIT=2000,TAP_GAP=350,TAP_PX=24;
+function cancelMoveArm(){
+  if(MOVE_ARM&&typeof MOVE_ARM.cancel==='function')MOVE_ARM.cancel();
+  MOVE_ARM=null;
+  ensureMapPan();
+}
+function hookMapMoveGuards(){
+  if(!CS_MAP||CS_MAP._csMoveGuard)return;
+  CS_MAP._csMoveGuard=1;
+  function outside(e){
+    if(!MOVE_ARM||MOVE_ARM.moving)return;
+    var ev=e&&e.originalEvent,t=ev&&(ev.target||(ev.touches&&ev.touches[0]&&ev.touches[0].target)),n=MOVE_ARM.el&&MOVE_ARM.el();
+    if(n&&t&&(n===t||(n.contains&&n.contains(t))))return;
+    cancelMoveArm();
+  }
+  CS_MAP.on('mousedown',outside);
+  CS_MAP.on('touchstart',outside,{passive:true});
+  CS_MAP.on('dragstart',function(){if(MOVE_ARM&&!MOVE_ARM.moving)cancelMoveArm();else ensureMapPan()});
+  CS_MAP.on('mouseup',function(){if(!MOVE_ARM||!MOVE_ARM.moving)ensureMapPan()});
+}
 function bindMove(mk,p){
   if(!mk||!p||mk._csMove||!CS_MAP)return;
-  if(mk.getElement&&mk.getElement()&&mk.getElement().classList.contains('cs-cluster'))return;
+  if(mk._csCluster||(mk.getElement&&mk.getElement()&&mk.getElement().classList.contains('cs-cluster')))return;
   mk._csMove=1;
-  var timer=null,start=null,armed=false,moving=false;
-  // Pins are created draggable so long-press can move them; keep disabled until armed
+  hookMapMoveGuards();
+  var armed=false,moving=false,exp=null,lastT=0,lastP=null,lastTouch=0;
   try{if(mk.dragging&&mk.dragging.enabled())mk.dragging.disable()}catch(e){}
-  function clearT(){if(timer){clearTimeout(timer);timer=null}}
-  function arm(ev){
-    if(CS_PICK||CS_LINK_ON)return;
-    armed=false;moving=false;start=ev&&ev.latlng?ev.latlng:mk.getLatLng();
-    clearT();
-    timer=setTimeout(function(){
-      timer=null;armed=true;
-      try{
-        // Only disable map pan once pin-move is actually armed; always pair with release handlers
-        if(CS_MAP.dragging)CS_MAP.dragging.disable();
-        if(mk.dragging)mk.dragging.enable();
-        var el=mk.getElement&&mk.getElement();if(el)el.classList.add('cs-hold');
-        toast('可以拖到新位置后松开');
-      }catch(e){ensureMapPan()}
-    },480);
-  }
+  function el(){return mk.getElement&&mk.getElement()}
+  function clearExp(){if(exp){clearTimeout(exp);exp=null}}
   function cancel(){
-    clearT();
+    if(MOVE_ARM&&MOVE_ARM.mk===mk)MOVE_ARM=null;
+    clearExp();
     var was=armed||moving;
     armed=false;moving=false;
     try{if(mk.dragging)mk.dragging.disable()}catch(e){}
     ensureMapPan();
-    var el=mk.getElement&&mk.getElement();if(el)el.classList.remove('cs-hold');
+    var n=el();if(n)n.classList.remove('cs-hold');
     return was;
   }
-  function onRelease(){
-    // Critical: if long-press armed but user never dragend, map.dragging must be restored
-    if(timer)clearT();
-    if(armed&&!moving)cancel();
-    else if(!moving)ensureMapPan();
+  function arm(){
+    if(CS_PICK||CS_LINK_ON)return;
+    if(MOVE_ARM&&MOVE_ARM.mk!==mk)cancelMoveArm();
+    clearExp();
+    armed=true;moving=false;
+    HOLD.ignoreClick=p.id;
+    try{
+      if(CS_MAP.dragging)CS_MAP.dragging.disable();
+      if(mk.dragging)mk.dragging.enable();
+      var n=el();if(n)n.classList.add('cs-hold');
+      toast('可以拖到新位置后松开');
+    }catch(e){ensureMapPan()}
+    MOVE_ARM={mk:mk,cancel:cancel,moving:false,el:el};
+    exp=setTimeout(function(){exp=null;if(armed&&!moving)cancel()},ARM_WAIT);
   }
-  mk.on('mousedown',function(e){if(e.originalEvent&&e.originalEvent.button)return;arm(e)});
-  mk.on('touchstart',function(e){arm(e)},{passive:true});
-  mk.on('mouseup',onRelease);
-  mk.on('touchend',onRelease);
-  mk.on('touchcancel',onRelease);
-  // If pointer leaves the pin after arming without dragend, still restore pan
-  mk.on('mouseout',function(){if(armed&&!moving){/* keep armed until mouseup on map */}});
-  if(CS_MAP&&!CS_MAP._csPanRelease){
-    CS_MAP._csPanRelease=1;
-    CS_MAP.on('mouseup',function(){onRelease();ensureMapPan()});
-    CS_MAP.on('dragstart',function(){clearT();armed=false});
+  function isDouble(now,pt){
+    var ok=!!(lastT&&now-lastT>0&&now-lastT<TAP_GAP);
+    if(ok&&lastP&&pt)ok=Math.abs(pt.x-lastP.x)<TAP_PX&&Math.abs(pt.y-lastP.y)<TAP_PX;
+    lastT=now;if(pt)lastP=pt;
+    return ok;
   }
-  mk.on('mousemove',function(e){
-    if(!timer||!start||!e.latlng)return;
-    var d=CS_MAP.latLngToLayerPoint(start).distanceTo(CS_MAP.latLngToLayerPoint(e.latlng));
-    if(d>10)clearT(); // user is panning / moving — do not arm pin-drag
+  mk.on('mousedown',function(e){
+    if(e.originalEvent&&e.originalEvent.button)return;
+    if(Date.now()-lastTouch<500)return;
+    if(armed)return;
+    var oe=e.originalEvent,pt=oe?{x:oe.clientX,y:oe.clientY}:null;
+    if(isDouble(Date.now(),pt)){HOLD.ignoreClick=p.id;arm()}
   });
+  mk.on('dblclick',function(e){
+    if(e&&e.originalEvent)L.DomEvent.stop(e);
+    HOLD.ignoreClick=p.id;
+    if(!armed)arm();
+  });
+  mk.on('touchend',function(e){
+    lastTouch=Date.now();
+    if(armed)return;
+    var oe=e&&e.originalEvent,t=oe&&oe.changedTouches&&oe.changedTouches[0];
+    var pt=t?{x:t.clientX,y:t.clientY}:null;
+    if(isDouble(Date.now(),pt)){HOLD.ignoreClick=p.id;arm()}
+  },{passive:true});
   mk.on('dragstart',function(){
-    moving=true;armed=true;clearT();
+    if(!armed){
+      try{if(mk.dragging)mk.dragging.disable()}catch(e){}
+      ensureMapPan();
+      return;
+    }
+    moving=true;if(MOVE_ARM&&MOVE_ARM.mk===mk)MOVE_ARM.moving=true;
+    clearExp();
     try{if(CS_MAP.dragging)CS_MAP.dragging.disable()}catch(e){}
   });
-  mk.on('dragend',function(e){
+  mk.on('dragend',function(){
     var ll=mk.getLatLng();
     cancel();
     HOLD.ignoreClick=p.id;
@@ -1019,8 +1049,7 @@ function bindMove(mk,p){
   });
   mk.on('click',function(e){
     if(HOLD.ignoreClick===p.id){
-      if(e&&e.originalEvent){L.DomEvent.stop(e)}
-      HOLD.ignoreClick=null;
+      if(e&&e.originalEvent)L.DomEvent.stop(e);
     }
   });
 }
@@ -1631,6 +1660,7 @@ function addClusterMarker(g){
     if(CS_PICK){var ll=e&&e.latlng?e.latlng:L.latLng(cx,cy);CS_FORM_LL={lat:ll.lat,lng:ll.lng};CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');if(typeof csmapOpenForm==='function')csmapOpenForm(CS_EDIT||csmapBlank(),CS_FORM_LL);return}
     SPIDER_OPEN=g.key;csmapRefreshMap();
   });
+  mk.on('dblclick',function(e){L.DomEvent.stop(e)});
   CS_LAYER.addLayer(mk);
 }
 function decorateOverlap(){
@@ -1927,6 +1957,9 @@ boot.showChoices=showChoices;
 boot.csmapDrawLinkFancy=csmapDrawLinkFancy;
 boot.ensureMapPan=ensureMapPan;
 boot.bindMove=bindMove;
+boot.cancelMoveArm=cancelMoveArm;
+boot.ARM_WAIT=ARM_WAIT;
+boot.TAP_GAP=TAP_GAP;
 boot.csLinkBendAuto=csLinkBendAuto;
 boot.csLinkCurvePts=csLinkCurvePts;
 boot.focusLink=focusLink;
