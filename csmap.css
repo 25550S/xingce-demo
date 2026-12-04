@@ -238,8 +238,8 @@ html[data-theme="dark"] .cs-scs-inset .cs-scs-cap{color:#c8d0d6;background:rgba(
 @media(max-width:720px){
   #t-csmap .cs-stage{min-height:min(62vh,560px);height:min(62vh,560px)}
 }
-.cs-map-actions{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.cs-map-actions .btn{box-shadow:0 1px 4px rgba(20,20,30,.14);backdrop-filter:blur(4px);background:rgba(255,255,255,.94);color:var(--txt);border:1px solid var(--line)}
+.cs-map-actions{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
+.cs-map-actions .btn{pointer-events:auto;box-shadow:0 1px 4px rgba(20,20,30,.14);backdrop-filter:blur(4px);background:rgba(255,255,255,.94);color:var(--txt);border:1px solid var(--line)}
 .cs-map-actions .btn.sm:not(.sec){color:var(--acc);font-weight:600;border-color:var(--acc);background:rgba(255,255,255,.96)}
 html[data-theme="dark"] .cs-map-actions .btn{background:rgba(28,30,34,.92);color:var(--txt);border-color:var(--line)}
 html[data-theme="dark"] .cs-map-actions .btn.sm:not(.sec){color:var(--acc);border-color:var(--acc)}
