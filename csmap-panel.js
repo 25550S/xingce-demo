@@ -1161,6 +1161,11 @@ function wrapFns(){
   var nh=typeof csmapEraNoteHtml==='function'?csmapEraNoteHtml:null;
   csmapDrawChrome=function(){dc.apply(this,arguments);onChrome()};
   csmapDrawChrome._panel=1;
+  if(typeof normCsmap==='function'&&!normCsmap._t60){
+    var n0=normCsmap;
+    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);return r};
+    normCsmap._t60=1;
+  }
   csmapDrawCard=function(){card.apply(this,arguments);onCard()};
   csmapSelect=function(){var r=sel.apply(this,arguments);onSelect();return r};
   if(enter&&!enter._panel){
@@ -1640,13 +1645,46 @@ function deconflictLabs(){
     labs[i].lab.style.visibility=(still&&!(labs[i].el.classList.contains('on')))?'hidden':'';
   }
 }
+function normPiles(p){
+  var o={},k,v;
+  if(!p||typeof p!=='object'||Array.isArray(p))return o;
+  for(k in p){v=p[k];if(v==='open'||v==='stacked')o[k]=v}
+  return o;
+}
+function pilePrefs(){
+  try{return normPiles(csmapGet()&&csmapGet().piles)}catch(e){return {}}
+}
+function setPilePref(key,mode){
+  if(!key||(mode!=='open'&&mode!=='stacked'))return;
+  var st;
+  try{st=csmapGet()}catch(e){st=null}
+  if(!st)return;
+  st.piles=normPiles(st.piles);
+  st.piles[key]=mode;
+  if(typeof csmapSave==='function')csmapSave(true);
+}
+function isGeoPile(pts){
+  if(!pts||pts.length<2)return false;
+  var i,s=0,c=0,d,e,k,lim2=0.025*0.025;
+  for(i=0;i<pts.length;i++){s+=+pts[i].lat;c+=+pts[i].lng}
+  s/=pts.length;c/=pts.length;
+  k=Math.cos(s*Math.PI/180);
+  for(i=0;i<pts.length;i++){d=+pts[i].lat-s;e=(+pts[i].lng-c)*k;if(d*d+e*e>lim2)return false}
+  return true;
+}
+function pileIsOpen(g){
+  if(!g||!g.pts||g.pts.length<2)return false;
+  if(isGeoPile(g.pts))return pilePrefs()[g.key]!=='stacked';
+  return SPIDER_OPEN===g.key;
+}
 function bindSpiderClick(){
   if(!CS_MAP||CS_MAP._csSpClick)return;
   CS_MAP._csSpClick=1;
+  // Zoom-clusters only: click empty map restacks. Geo-pile state is user-toggled and must not auto-change.
   CS_MAP.on('click',function(){if(CS_PICK)return;if(SPIDER_OPEN){SPIDER_OPEN=null;csmapRefreshMap()}});
 }
 function addClusterMarker(g){
-  var pts=g.pts,i,cx=0,cy=0,kinds={},nk=0,col='#2f3e8f',title,icon,mk;
+  var pts=g.pts,i,cx=0,cy=0,kinds={},nk=0,col='#2f3e8f',title,icon,mk,geo=isGeoPile(pts);
   for(i=0;i<pts.length;i++){cx+=+pts[i].lat;cy+=+pts[i].lng;if(pts[i].kind)kinds[pts[i].kind]=1}
   for(i in kinds)nk++;
   if(nk===1&&typeof csmapPinColor==='function')col=csmapPinColor(pts[0]);
@@ -1658,7 +1696,22 @@ function addClusterMarker(g){
   mk.on('click',function(e){
     L.DomEvent.stop(e);
     if(CS_PICK){var ll=e&&e.latlng?e.latlng:L.latLng(cx,cy);CS_FORM_LL={lat:ll.lat,lng:ll.lng};CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');if(typeof csmapOpenForm==='function')csmapOpenForm(CS_EDIT||csmapBlank(),CS_FORM_LL);return}
-    SPIDER_OPEN=g.key;csmapRefreshMap();
+    if(geo)setPilePref(g.key,'open');else SPIDER_OPEN=g.key;
+    csmapRefreshMap();
+  });
+  mk.on('dblclick',function(e){L.DomEvent.stop(e)});
+  CS_LAYER.addLayer(mk);
+}
+function addPileHub(g,center){
+  var n=g.pts.length,icon,mk;
+  icon=L.divIcon({className:'cs-pin cs-pile-hub',html:'<i><b>'+n+'</b></i>',iconSize:[0,0],iconAnchor:[0,0]});
+  mk=L.marker(center,{icon:icon,keyboard:true,bubblingMouseEvents:true,zIndexOffset:300,title:'收起这组叠点'});
+  mk._csHub=1;mk._csCluster=g.key;
+  mk.on('click',function(e){
+    L.DomEvent.stop(e);
+    if(CS_PICK){var ll=e&&e.latlng?e.latlng:center;CS_FORM_LL={lat:ll.lat,lng:ll.lng};CS_PICK=false;if($('cs_pickBar'))$('cs_pickBar').classList.remove('on');if(typeof csmapOpenForm==='function')csmapOpenForm(CS_EDIT||csmapBlank(),CS_FORM_LL);return}
+    setPilePref(g.key,'stacked');
+    csmapRefreshMap();
   });
   mk.on('dblclick',function(e){L.DomEvent.stop(e)});
   CS_LAYER.addLayer(mk);
@@ -1669,7 +1722,7 @@ function decorateOverlap(){
   var vis=csmapVisible().filter(function(p){return isFinite(+p.lat)&&isFinite(+p.lng)});
   var byMk=[],used={};
   CS_LAYER.eachLayer(function(mk){
-    if(!mk.getLatLng||mk._csCluster)return;
+    if(!mk.getLatLng||mk._csCluster||mk._csHub)return;
     var p=matchMarker(mk,vis);if(!p||used[p.id])return;
     used[p.id]=1;mk._csId=p.id;byMk.push({mk:mk,p:p});
   });
@@ -1679,11 +1732,13 @@ function decorateOverlap(){
   byMk.forEach(function(x){mkOf[x.p.id]=x.mk});
   var sel=CS_SEL&&csmapPoint(CS_SEL);
   groups.forEach(function(g){
-    var i,mk,off,cpx,center,ll,el,open;
+    var i,mk,off,cpx,center,ll,geo,open;
     if(g.pts.length<2)return;
-    open=SPIDER_OPEN===g.key||(sel&&g.pts.some(function(p){return p.id===sel.id}));
+    geo=isGeoPile(g.pts);
+    open=pileIsOpen(g);
+    if(!geo&&sel&&g.pts.some(function(p){return p.id===sel.id}))open=true;
     if(open){
-      SPIDER_OPEN=g.key;
+      if(!geo)SPIDER_OPEN=g.key;
       center=L.latLng(g.pts.reduce(function(s,p){return s+ +p.lat},0)/g.pts.length,g.pts.reduce(function(s,p){return s+ +p.lng},0)/g.pts.length);
       cpx=CS_MAP.latLngToLayerPoint(center);
       off=spiderOffsets(g.pts.length,isMobile());
@@ -1695,6 +1750,7 @@ function decorateOverlap(){
         setLabSide(mk,labSideFromAng(off[i].a));
         if(sel&&g.pts[i].id===sel.id&&mk.setZIndexOffset)mk.setZIndexOffset(1000);
       }
+      if(geo)addPileHub(g,center);
     }else{
       for(i=0;i<g.pts.length;i++){mk=mkOf[g.pts[i].id];if(mk)CS_LAYER.removeLayer(mk)}
       addClusterMarker(g);
@@ -1860,9 +1916,11 @@ function onSelect(){drawList()}
 
 function bindMoves(){
   if(!CS_LAYER||typeof L==='undefined')return;
-  var vis=typeof csmapVisible==='function'?csmapVisible():[];
+  var vis=typeof csmapVisible==='function'?csmapVisible():[],byId={};
+  vis.forEach(function(p){if(p&&p.id)byId[p.id]=p});
   CS_LAYER.eachLayer(function(mk){
-    var p=matchMarker(mk,vis);if(!p)return;
+    if(mk._csHub||mk._csCluster)return;
+    var p=(mk._csId&&byId[mk._csId])||matchMarker(mk,vis);if(!p)return;
     bindMove(mk,p);
   });
   ensureMapPan();
@@ -1926,6 +1984,12 @@ boot.defListKinds=defListKinds;
 boot.listKindsOf=listKindsOf;
 boot.clusterByPx=clusterByPx;
 boot.spiderOffsets=spiderOffsets;
+boot.isGeoPile=isGeoPile;
+boot.pileIsOpen=pileIsOpen;
+boot.setPilePref=setPilePref;
+boot.normPiles=normPiles;
+boot.pilePrefs=pilePrefs;
+boot.addPileHub=addPileHub;
 boot.effectiveNote=effectiveNote;
 boot.userNote=userNote;
 boot.presetNote=presetNote;

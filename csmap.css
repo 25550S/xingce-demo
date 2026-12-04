@@ -123,6 +123,11 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-lab.b{top:8px}
 .cs-pin.cs-cluster i{width:22px;height:22px;margin:-11px 0 0 -11px}
 .cs-pin.cs-cluster i>b{display:block;color:#fff;font-size:11px;line-height:18px;text-align:center;font-style:normal;font-weight:700}
+.cs-pile-hub{background:transparent!important;border:none!important}
+.cs-pile-hub i{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:rgba(255,255,255,.94);border:1.5px solid var(--acc);box-shadow:0 1px 3px rgba(20,20,30,.18);display:block}
+.cs-pile-hub i>b{display:block;color:var(--acc);font-size:9px;line-height:13px;text-align:center;font-style:normal;font-weight:700}
+@media(max-width:720px){.cs-pile-hub i{width:18px;height:18px;margin:-9px 0 0 -9px}.cs-pile-hub i>b{line-height:15px;font-size:10px}}
+
 .cs-note-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
 .cs-note-edit label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:12px;color:var(--mut)}
 .cs-note-edit input,.cs-note-edit textarea{font:inherit;font-size:14px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
