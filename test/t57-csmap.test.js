@@ -69,9 +69,9 @@ function loadPanel(A, state) {
   )(state, notes, dom);
 }
 
-test('APP_VER 2026120406 under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120406);
-  assert.match(html, /var APP_VER=2026120406;/);
+test('APP_VER 2026120407 under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120407);
+  assert.match(html, /var APP_VER=2026120407;/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
 
