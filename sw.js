@@ -4,7 +4,7 @@ var VER = (function () {
   catch (e) { return '1'; }
 })();
 var CACHE = 'xingce-shell-' + VER;
-var PRE = ['./', './index.html', './app-ver.json', './csmap-presets.json', './csmap.css', './tiku/qb.json', './tiku/zhengzhi.json'];
+var PRE = ['./', './index.html', './app-ver.json', './csmap-presets.json', './csmap-era-notes.json', './csmap-panel.js', './csmap-simple.json', './csmap.css', './tiku/qb.json', './tiku/zhengzhi.json'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

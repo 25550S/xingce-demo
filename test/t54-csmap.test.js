@@ -46,12 +46,12 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120315 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120315);
-  assert.match(html, /var APP_VER=2026120315;/);
+test('APP_VER is 2026120401 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120401);
+  assert.match(html, /var APP_VER=2026120401;/);
+  assert.match(html, /\{ver:2026120401,items:\[/);
   assert.match(html, /\{ver:2026120315,items:\[/);
   assert.match(html, /\{ver:2026120314,items:\[/);
-  assert.match(html, /\{ver:2026120313,items:\[/);
 });
 
 test('nav includes 常识 as csmap, between 申论素材 and 设置', () => {
@@ -138,7 +138,7 @@ test('preset pack covers 夏商周秦汉, keeps Tang, and marks 碎叶 李白 as
   });
   const boot = A.csmapBoot(null);
   assert.equal(boot.seeded, true);
-  assert.equal(boot.seedVer, 3);
+  assert.equal(boot.seedVer, 4);
   assert.equal(boot.year, -221);
   assert.equal(A.csmapLivePoints(boot).length, p.points.length);
   const cleared = A.normCsmap({
@@ -165,7 +165,7 @@ test('seed merge adds history points without restoring deleted Tang pins', () =>
       : x)
   });
   const merged = A.csmapBoot(old);
-  assert.equal(merged.seedVer, 3);
+  assert.equal(merged.seedVer, 4);
   assert.equal(merged.year, 750, 'do not reset an existing user year');
   assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changping'));
   assert.ok(A.csmapLivePoints(merged).some((x) => x.id === 'p_changan'));
@@ -273,10 +273,10 @@ test('merge by id keeps newer edits and extra local points for sync', () => {
   const A = make();
   const a = A.csmapBoot(null);
   const b = A.normCsmap(JSON.parse(JSON.stringify(a)));
-  a.at = '2026-12-04T01:00:00.000Z';
-  b.at = '2026-12-04T00:00:00.000Z';
-  a.points = a.points.map((x) => x.id === 'p_changan' ? Object.assign({}, x, {intro: '本地改过', upd: '2026-12-04T01:00:00.000Z'}) : x);
-  b.points = b.points.concat([A.csmapNormPoint({id: 'p_user', place: '用户点', y: 650, lat: 30, lng: 120, at: '2026-12-04T00:30:00.000Z', upd: '2026-12-04T00:30:00.000Z'})]);
+  a.at = '2026-12-05T12:00:00.000Z';
+  b.at = '2026-12-01T00:00:00.000Z';
+  a.points = a.points.map((x) => x.id === 'p_changan' ? Object.assign({}, x, {intro: '本地改过', upd: '2026-12-05T12:00:00.000Z'}) : x);
+  b.points = b.points.concat([A.csmapNormPoint({id: 'p_user', place: '用户点', y: 650, lat: 30, lng: 120, at: '2026-12-01T00:30:00.000Z', upd: '2026-12-01T00:30:00.000Z'})]);
   const m = A.mergeCsmap(a, b);
   const ch = m.points.filter((x) => x.id === 'p_changan')[0];
   const user = m.points.filter((x) => x.id === 'p_user')[0];

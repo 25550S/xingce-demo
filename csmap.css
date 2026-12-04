@@ -132,3 +132,52 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
   .cs-pin.cs-cluster i>b{line-height:22px;font-size:12px}
   .cs-note-bar .btn{min-height:36px}
 }
+
+/* T-55 简图 / 详图、筛选、时代轴、连线、拖动 */
+.cs-base-tog,.cs-year-modes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cs-base-tog button,.cs-year-modes button{background:#f3f4ef;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
+.cs-base-tog button.on,.cs-year-modes button.on{background:#e7efe6;border-color:#c5d6c3;color:#2f6b46;font-weight:600}
+.cs-year-modes{margin:2px 0 6px}
+.cs-year-count{font-size:13px;color:var(--txt);margin:0 4px 0 0}
+.cs-year-count b{font-weight:600}
+.cs-eras{display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 2px 2px;margin:0 0 4px}
+.cs-eras::-webkit-scrollbar{height:0;display:none}
+.cs-eras button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:32px}
+.cs-eras button.on{color:var(--txt);font-weight:700;border-bottom-color:var(--txt)}
+.cs-yearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.cs-yearbig{font-size:22px;font-weight:700;letter-spacing:.02em;line-height:1.2;color:var(--txt)}
+.cs-yearrow .btn{min-height:32px}
+.cs-play.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.cs-evstrip{position:relative;height:64px;margin:2px 0 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line2)}
+.cs-evstrip[hidden],.cs-era.cs-strip-off .cs-evstrip{display:none}
+.cs-evline{position:relative;height:100%;min-width:100%}
+.cs-evit{position:absolute;top:8px;transform:translateX(-50%);max-width:9.5em;text-align:center;background:none;border:0;padding:0;font:inherit;cursor:pointer;color:var(--txt)}
+.cs-evit b{display:block;font-size:12px;font-weight:600;line-height:1.3;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-evit span{display:block;font-size:10px;color:var(--mut);margin-top:2px}
+.cs-evit.on b{color:var(--acc)}
+.cs-evit.on span{color:var(--acc);font-weight:600}
+#cs_map.cs-simple,html[data-theme="dark"] #t-csmap #cs_map.cs-simple{background:#ecebe4}
+.cs-prov{stroke:#8d917e;stroke-width:1;fill:#f6f4ec;fill-opacity:1}
+.cs-city-lab{background:transparent!important;border:none!important}
+.cs-city-lab span{display:block;font-size:11px;font-weight:600;color:#3d4238;text-shadow:0 0 3px #f6f4ec,0 0 3px #f6f4ec;white-space:nowrap;transform:translate(-50%,-50%)}
+.cs-card-img{display:block;width:100%;max-height:140px;object-fit:cover;border-radius:6px;margin:8px 0 4px;background:var(--line2)}
+.cs-chain{margin-top:10px}
+.cs-chain textarea{width:100%;min-height:58px;font:inherit;font-size:13px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;resize:vertical}
+.cs-choice{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cs-choice button{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.cs-choice button:hover{border-color:var(--acc)}
+.cs-lookup{margin:8px 4px;font-size:13px}
+.cs-pin.cs-hold i{box-shadow:0 0 0 3px var(--acc),0 1px 6px rgba(20,20,30,.35)}
+.cs-until{display:flex;flex-direction:row;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--txt)}
+html[data-theme="dark"] .cs-base-tog button,html[data-theme="dark"] .cs-year-modes button{background:var(--card);border-color:var(--line);color:var(--mut)}
+html[data-theme="dark"] .cs-base-tog button.on,html[data-theme="dark"] .cs-year-modes button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+html[data-theme="dark"] #cs_map.cs-simple{background:#1c1e22}
+html[data-theme="dark"] .cs-prov{stroke:#6a6e62;fill:#2a2c28}
+html[data-theme="dark"] .cs-city-lab span{color:#e8e6dc;text-shadow:0 0 3px #1c1e22,0 0 3px #1c1e22}
+@media(max-width:720px){
+  .cs-yearbig{font-size:18px}
+  .cs-eras button{min-height:36px;padding:6px 9px;font-size:13px}
+  .cs-base-tog button,.cs-year-modes button{min-height:36px;padding:6px 12px;font-size:13px}
+  .cs-evstrip{height:70px}
+  .cs-era.cs-phone-collapse .cs-evstrip{display:none}
+}
