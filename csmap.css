@@ -289,3 +289,23 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
 /* 0404: keep pin labels from eating pan; clicks hit the dot */
 .cs-pin{background:transparent!important;border:none!important}
 .leaflet-marker-icon.cs-pin{cursor:grab}
+
+/* 0407: colored text annotations in 事件记 / 详细介绍 (not on the map) */
+.cs-anno{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;font-weight:650;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;border-radius:2px}
+.cs-anno:focus{outline:2px solid var(--acc);outline-offset:1px}
+.cs-anno-hint{margin:8px 0 0;font-size:12px}
+.cs-anno-tip,.cs-anno-pop{position:fixed;z-index:8000;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(20,20,30,.14);width:min(280px,calc(100vw - 24px));font-size:13px;color:var(--txt)}
+.cs-anno-phrase{font-weight:650;margin:0 0 6px;line-height:1.5;word-break:break-word}
+.cs-anno-colors{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.cs-anno-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(20,20,30,.12)}
+.cs-anno-dot.on{border-color:var(--txt);box-shadow:0 0 0 2px rgba(47,62,143,.2)}
+.cs-anno-tip textarea,.cs-anno-pop textarea{width:100%;box-sizing:border-box;min-height:56px;font:inherit;font-size:13px;color:var(--txt);background:var(--surf,#fff);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.cs-anno-acts{margin-top:8px;gap:6px;flex-wrap:wrap}
+#cs_eraNote,#cs_card .cs-v{-webkit-user-select:text;user-select:text}
+#t-csmap.cs-anno-mode #cs_eraNote,#t-csmap.cs-anno-mode #cs_card .cs-v{outline:0}
+#cs_annoMode.on,#cs_cardAnno.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+@media(max-width:720px){
+  .cs-anno-tip,.cs-anno-pop{width:min(320px,calc(100vw - 16px))}
+  .cs-anno-dot{width:26px;height:26px}
+}
+html[data-theme="dark"] .cs-anno-tip,html[data-theme="dark"] .cs-anno-pop{background:rgba(28,30,34,.96);box-shadow:0 4px 16px rgba(0,0,0,.4)}

@@ -1163,8 +1163,18 @@ function wrapFns(){
   csmapDrawChrome._panel=1;
   if(typeof normCsmap==='function'&&!normCsmap._t60){
     var n0=normCsmap;
-    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);return r};
+    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);r.annos=normAnnos(o&&o.annos,true);return r};
     normCsmap._t60=1;
+  }
+  if(typeof mergeCsmap==='function'&&!mergeCsmap._t61){
+    var m0=mergeCsmap;
+    mergeCsmap=function(a,b){
+      var r=m0.apply(this,arguments);
+      r.annos=mergeAnnos(a&&a.annos,b&&b.annos);
+      r.piles=mergePilePrefs(a&&a.piles,b&&b.piles,a,b);
+      return r;
+    };
+    mergeCsmap._t61=1;
   }
   csmapDrawCard=function(){card.apply(this,arguments);onCard()};
   csmapSelect=function(){var r=sel.apply(this,arguments);onSelect();return r};
@@ -1551,8 +1561,11 @@ function enhanceNote(){
       toast('地图上还没有「'+title+'」这个点');
     });
   });
+  if(era)paintAnnoRoot(note,'era',era.k);
   mountUserNotes(note,era,s);
   bindGo(note);
+  bindAnnoClicks(note);
+  syncAnnoModeBtns();
   applyCollapseChrome();
 }
 
@@ -1565,9 +1578,13 @@ function enhanceCard(box){
     lab=ks[i].textContent||'';v=ks[i].nextElementSibling;
     if(!v||!v.classList||!v.classList.contains('cs-v'))continue;
     if(/口诀|相关真题|常考问法/.test(lab))continue;
-    v.innerHTML=linkify(v.textContent,idx,p.id);
+    var fk=annoFieldFromLab(lab);
+    v.innerHTML=fk?renderMarkedText(v.textContent,annosForEl('point',p.id,fk,v.textContent),idx,p.id):linkify(v.textContent,idx,p.id);
   }
+  ensureCardAnnoBtn(box);
   bindGo(box);
+  bindAnnoClicks(box);
+  syncAnnoModeBtns();
 }
 
 
@@ -1774,12 +1791,13 @@ function effectiveNote(era){
 }
 function noteBarHtml(era){
   var u=userNote(era);
-  return '<button type="button" class="btn sec sm" id="cs_noteCollapse" aria-label="收起事件记">收起</button><button type="button" class="btn sec sm" id="cs_noteEdit">编辑</button>'+(u?'<span class="mut">已按你的修改显示</span><button type="button" class="btn sec sm" id="cs_noteReset">恢复预置</button>':'');
+  return '<button type="button" class="btn sec sm" id="cs_noteCollapse" aria-label="收起事件记">收起</button><button type="button" class="btn sec sm" id="cs_noteEdit">编辑</button><button type="button" class="btn sec sm" id="cs_annoMode" aria-label="给文字着色加注解">注解</button>'+(u?'<span class="mut">已按你的修改显示</span><button type="button" class="btn sec sm" id="cs_noteReset">恢复预置</button>':'');
 }
 function bindNoteBar(root,era){
-  var ed=root.querySelector('#cs_noteEdit'),rs=root.querySelector('#cs_noteReset'),col=root.querySelector('#cs_noteCollapse');
+  var ed=root.querySelector('#cs_noteEdit'),rs=root.querySelector('#cs_noteReset'),col=root.querySelector('#cs_noteCollapse'),am=root.querySelector('#cs_annoMode');
   if(col)col.onclick=function(){setNoteCollapsed(true)};
   if(ed)ed.onclick=function(){NOTE_EDIT=era.k;mountNoteEditor(era)};
+  if(am)am.onclick=function(){toggleAnnoMode()};
   if(rs)rs.onclick=function(){
     if(!confirm('恢复这一朝的预置事件记？你改过的内容将不再显示，预置原文还在。'))return;
     var s=csmapGet();s.notes=s.notes||{};s.notes[era.k]={del:true,at:typeof csmapNow==='function'?csmapNow():new Date().toISOString()};s.at=s.notes[era.k].at;if(typeof csmapSave==='function')csmapSave(true);NOTE_EDIT=null;if(typeof csmapDrawChrome==='function')csmapDrawChrome();
@@ -1962,9 +1980,382 @@ function colorizeKindChips(){
   });
 }
 
+var ANNO_COLORS=[{k:'rose',n:'红',c:'#c45c6a'},{k:'amber',n:'橙',c:'#c47b2b'},{k:'teal',n:'青',c:'#2a8f7a'},{k:'blue',n:'蓝',c:'#3b5fc0'},{k:'violet',n:'紫',c:'#6d4db3'}];
+var ANNO_MODE=false,ANNO_DRAFT=null,ANNO_SEL_T=0;
+function normColor(k){
+  k=String(k||'');
+  var i;for(i=0;i<ANNO_COLORS.length;i++)if(ANNO_COLORS[i].k===k||ANNO_COLORS[i].c===k)return ANNO_COLORS[i].k;
+  return 'rose';
+}
+function colorOfAnno(a){
+  var k=normColor(a&&a.color),i;
+  for(i=0;i<ANNO_COLORS.length;i++)if(ANNO_COLORS[i].k===k)return ANNO_COLORS[i].c;
+  return ANNO_COLORS[0].c;
+}
+function normAnno(a,keepDel){
+  if(!a||typeof a!=='object')return null;
+  var id=String(a.id||'').trim(),phrase=String(a.phrase||'').trim(),at=a.at||'';
+  if(a.del)return(keepDel&&id)?{id:id,del:true,at:at,kind:a.kind==='point'?'point':'era',scope:String(a.scope||'').trim(),phrase:phrase||'?'}:null;
+  if(!phrase||phrase.length>120)return null;
+  var kind=a.kind==='point'?'point':'era',scope=String(a.scope||'').trim();
+  if(!scope)return null;
+  var occ=+a.occ;if(!isFinite(occ)||occ<0)occ=0;
+  return{id:id||'',kind:kind,scope:scope,field:String(a.field||'').trim(),phrase:phrase,ctx:String(a.ctx||'').trim(),occ:occ,color:normColor(a.color),note:String(a.note||'').trim(),at:at};
+}
+function normAnnos(arr,keepDel){
+  var out=[],seen={},i,it,list;
+  if(arr&&typeof arr==='object'&&!Array.isArray(arr)){
+    list=[];for(i in arr)if(Object.prototype.hasOwnProperty.call(arr,i)){
+      it=arr[i];if(it&&typeof it==='object'){if(!it.id)it=Object.assign({id:i},it);list.push(it)}
+    }
+    arr=list;
+  }
+  arr=Array.isArray(arr)?arr:[];
+  for(i=0;i<arr.length;i++){
+    it=normAnno(arr[i],keepDel);if(!it)continue;
+    if(!it.id)it.id=typeof uid==='function'?uid():('a'+i);
+    if(seen[it.id])continue;seen[it.id]=1;out.push(it);
+  }
+  return out;
+}
+function parseAnnoWhen(s){if(typeof parseWhen==='function')return parseWhen(s);var n=Date.parse(s||'');return isNaN(n)?0:n}
+function mergeAnnos(a,b){
+  a=normAnnos(a,true);b=normAnnos(b,true);
+  var m={},i,x;
+  function put(x){var o=m[x.id];if(!o||parseAnnoWhen(x.at)>=parseAnnoWhen(o.at))m[x.id]=x}
+  for(i=0;i<a.length;i++)put(a[i]);
+  for(i=0;i<b.length;i++)put(b[i]);
+  return Object.keys(m).map(function(k){return m[k]});
+}
+function mergePilePrefs(pa,pb,a,b){
+  var na=normPiles(pa),nb=normPiles(pb),o={},k;
+  var aNewer=parseAnnoWhen(a&&a.at)>=parseAnnoWhen(b&&b.at);
+  var first=aNewer?nb:na,second=aNewer?na:nb;
+  for(k in first)o[k]=first[k];
+  for(k in second)o[k]=second[k];
+  return o;
+}
+function annoList(keepDel){
+  var s=typeof csmapGet==='function'?csmapGet():null;
+  return normAnnos(s&&s.annos,keepDel);
+}
+function setAnnos(arr){
+  var s=typeof csmapGet==='function'?csmapGet():null;if(!s)return;
+  s.annos=normAnnos(arr,true);
+  if(typeof csmapSave==='function')csmapSave(true);
+}
+function addAnno(spec){
+  var a=normAnno(spec,true);if(!a||a.del)return null;
+  if(!a.id)a.id=typeof uid==='function'?uid():('a'+Date.now().toString(36));
+  if(!a.at)a.at=typeof csmapNow==='function'?csmapNow():new Date().toISOString();
+  var arr=annoList(true);arr.push(a);setAnnos(arr);return a;
+}
+function updateAnno(id,patch){
+  var arr=annoList(true),i,a;
+  id=String(id||'');
+  for(i=0;i<arr.length;i++)if(arr[i].id===id&&!arr[i].del){
+    a=arr[i];
+    if(patch&&patch.color)a.color=normColor(patch.color);
+    if(patch&&patch.note!=null)a.note=String(patch.note||'').trim();
+    a.at=typeof csmapNow==='function'?csmapNow():new Date().toISOString();
+    setAnnos(arr);return a;
+  }
+  return null;
+}
+function deleteAnno(id){
+  var arr=annoList(true),i;
+  id=String(id||'');
+  for(i=0;i<arr.length;i++)if(arr[i].id===id){
+    arr[i]={id:id,del:true,at:typeof csmapNow==='function'?csmapNow():new Date().toISOString(),kind:arr[i].kind||'era',scope:arr[i].scope||'',phrase:arr[i].phrase||'?'};
+    setAnnos(arr);return true;
+  }
+  return false;
+}
+function locatePhrase(text,phrase,ctx,occ){
+  text=String(text||'');phrase=String(phrase||'');
+  if(!phrase)return -1;
+  var ci,rel;
+  if(ctx){
+    ci=text.indexOf(ctx);
+    if(ci>=0){
+      rel=ctx.indexOf(phrase);
+      if(rel>=0&&text.substr(ci+rel,phrase.length)===phrase)return ci+rel;
+    }
+  }
+  var from=0,i,n=0,want=Math.max(0,+occ||0);
+  while((i=text.indexOf(phrase,from))>=0){
+    if(n===want)return i;
+    n++;from=i+Math.max(1,phrase.length);
+  }
+  return text.indexOf(phrase);
+}
+function makeAnnoCtx(text,start,end){
+  text=String(text||'');start=Math.max(0,+start||0);end=Math.min(text.length,Math.max(start,+end||start));
+  var a=Math.max(0,start-16),b=Math.min(text.length,end+16);
+  return text.slice(a,b);
+}
+function annosForEl(kind,scope,field,text){
+  return annoList().filter(function(a){
+    if(a.del||a.kind!==kind||a.scope!==scope)return false;
+    if(a.field&&field&&a.field!==field)return false;
+    return locatePhrase(text,a.phrase,a.ctx,a.occ)>=0;
+  });
+}
+function renderMarkedText(text,annos,idx,skipId){
+  text=String(text||'');
+  var ranges=[],i,a,pos,end,ok,u,used=[];
+  for(i=0;i<(annos||[]).length;i++){
+    a=annos[i];if(!a||a.del||!a.phrase)continue;
+    pos=locatePhrase(text,a.phrase,a.ctx,a.occ);if(pos<0)continue;
+    end=pos+a.phrase.length;ok=true;
+    for(u=0;u<used.length;u++)if(!(end<=used[u][0]||pos>=used[u][1])){ok=false;break}
+    if(ok){ranges.push({s:pos,e:end,a:a});used.push([pos,end])}
+  }
+  ranges.sort(function(x,y){return x.s-y.s});
+  var out='',cur=0;
+  function link(s){return(typeof linkify==='function'?linkify(s,idx,skipId):esc(s))}
+  for(i=0;i<ranges.length;i++){
+    out+=link(text.slice(cur,ranges[i].s));
+    out+='<button type="button" class="cs-anno" data-cs-anno="'+esc(ranges[i].a.id)+'" style="color:'+esc(colorOfAnno(ranges[i].a))+'" title="查看注解">'+esc(text.slice(ranges[i].s,ranges[i].e))+'</button>';
+    cur=ranges[i].e;
+  }
+  return out+link(text.slice(cur));
+}
+function annoFieldFromLab(lab){
+  lab=String(lab||'');
+  if(/口诀|相关真题|常考问法/.test(lab))return '';
+  if(/是什么|经过|作用/.test(lab))return 'intro';
+  if(/身份/.test(lab))return 'role';
+  if(/相关事件/.test(lab))return 'ev';
+  if(/相关人物|主将/.test(lab))return 'people';
+  if(/结果/.test(lab))return 'result';
+  if(/今地|发生地/.test(lab))return 'nowloc';
+  if(/交战/.test(lab))return 'sides';
+  return '';
+}
+function paintAnnoRoot(root,kind,scope){
+  if(!root||!scope)return;
+  var nodes=root.querySelectorAll('h3, .cs-tl > span, .cs-note-item > b, .cs-note-item > p, .cs-note-ev > p'),i,el,field,text;
+  for(i=0;i<nodes.length;i++){
+    el=nodes[i];text=el.textContent||'';if(!text)continue;
+    if(el.matches('h3'))field='title';
+    else if(el.closest&&el.closest('.cs-tl'))field='tl';
+    else if(el.matches('b'))field='evh';
+    else field='evt';
+    el.innerHTML=renderMarkedText(text,annosForEl(kind,scope,field,text),typeof pointIndex==='function'?pointIndex():null);
+  }
+}
+function bindAnnoClicks(root){
+  if(!root)return;
+  [].forEach.call(root.querySelectorAll('.cs-anno'),function(b){
+    if(b._csAnno)return;b._csAnno=1;
+    b.addEventListener('click',function(e){
+      if(e.target&&e.target.closest&&e.target.closest('.cs-golink'))return;
+      if(e){e.preventDefault();e.stopPropagation()}
+      openAnnoPop(b.getAttribute('data-cs-anno'),b);
+    });
+  });
+}
+function ensureCardAnnoBtn(box){
+  if(!box||box.querySelector('#cs_cardAnno'))return;
+  var row=box.querySelector('.cs-card-bd .row')||box.querySelector('.cs-card-hd');
+  if(!row)return;
+  var b=document.createElement('button');
+  b.type='button';b.className='btn sec sm';b.id='cs_cardAnno';b.textContent='注解';
+  b.setAttribute('aria-label','给介绍着色加注解');
+  b.onclick=function(){toggleAnnoMode()};
+  row.appendChild(b);
+}
+function toggleAnnoMode(on){
+  ANNO_MODE=on==null?!ANNO_MODE:!!on;
+  syncAnnoModeBtns();
+  if(!ANNO_MODE)hideAnnoTip();
+  if(typeof toast==='function')toast(ANNO_MODE?'选中文字，选颜色并可写注解。点已着色文字可查看。':'已退出注解');
+}
+function syncAnnoModeBtns(){
+  try{
+    var root=typeof document!=='undefined'&&$('t-csmap');
+    if(root)root.classList.toggle('cs-anno-mode',!!ANNO_MODE);
+    [].forEach.call((root||document).querySelectorAll('#cs_annoMode, #cs_cardAnno'),function(b){
+      b.textContent=ANNO_MODE?'完成':'注解';
+      b.classList.toggle('on',!!ANNO_MODE);
+    });
+    var host=$('cs_eraNote'),hint=$('cs_annoHint');
+    if(ANNO_MODE&&host&&!hint){
+      hint=document.createElement('p');
+      hint.id='cs_annoHint';hint.className='mut cs-anno-hint';
+      hint.textContent='选中文字，选颜色并可写注解。点已着色文字可查看或修改。';
+      host.appendChild(hint);
+    }
+    if(hint)hint.hidden=!ANNO_MODE;
+  }catch(e){}
+}
+function annoScopeFromNode(node){
+  var el=node&&node.nodeType===3?node.parentElement||node.parentNode:node;
+  if(!el||!el.closest)return null;
+  if(el.closest('textarea,input,select,.cs-n-tlbox,.cs-n-ev,#cs_n_title,.cs-note-bar,.cs-form,.cs-anno-tip,.cs-anno-pop'))return null;
+  var note=el.closest('#cs_eraNote');
+  if(note){
+    if(typeof NOTE_EDIT!=='undefined'&&NOTE_EDIT)return null;
+    var era=typeof csmapEraOf==='function'&&typeof csmapGet==='function'?csmapEraOf(csmapGet().year):null;
+    if(!era)return null;
+    var field='evt',host=el.closest('h3, .cs-tl > span, .cs-note-item > b, .cs-note-item > p, .cs-note-ev > p, .cs-tl span');
+    if(!host)return null;
+    if(host.matches&&host.matches('h3'))field='title';
+    else if(host.closest&&host.closest('.cs-tl'))field='tl';
+    else if(host.matches&&host.matches('b'))field='evh';
+    else field='evt';
+    return{kind:'era',scope:era.k,field:field,host:host,root:note};
+  }
+  var card=el.closest('#cs_card');
+  if(card&&!CS_EDIT&&CS_SEL){
+    var v=el.closest('.cs-v');if(!v)return null;
+    var k=v.previousElementSibling,lab=k&&k.classList&&k.classList.contains('cs-k')?(k.textContent||''):'';
+    var field=annoFieldFromLab(lab);if(!field)return null;
+    return{kind:'point',scope:CS_SEL,field:field,host:v,root:card};
+  }
+  return null;
+}
+function rangeInHost(host,range){
+  if(!host||!range)return null;
+  try{
+    var pre=document.createRange();
+    pre.selectNodeContents(host);
+    pre.setEnd(range.startContainer,range.startOffset);
+    var start=pre.toString().length,phrase=String(range.toString());
+    return{start:start,end:start+phrase.length,text:host.textContent||'',phrase:phrase};
+  }catch(e){return null}
+}
+function hideAnnoTip(){
+  var t=$('cs_annoTip');if(t)t.remove();
+  ANNO_DRAFT=null;
+}
+function hideAnnoPop(){
+  var t=$('cs_annoPop');if(t)t.remove();
+}
+function colorDotsHtml(cur){
+  cur=normColor(cur);
+  return '<div class="cs-anno-colors">'+ANNO_COLORS.map(function(c){
+    return '<button type="button" class="cs-anno-dot'+(c.k===cur?' on':'')+'" data-cs-color="'+c.k+'" style="background:'+c.c+'" title="'+c.n+'" aria-label="'+c.n+'"></button>';
+  }).join('')+'</div>';
+}
+function bindColorDots(root,get,set){
+  if(!root)return;
+  root.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-cs-color]');if(!b)return;
+    if(e){e.preventDefault();e.stopPropagation()}
+    set(b.getAttribute('data-cs-color'));
+    [].forEach.call(root.querySelectorAll('[data-cs-color]'),function(x){x.classList.toggle('on',x.getAttribute('data-cs-color')===get())});
+  });
+}
+function placeFloat(el,near){
+  if(!el)return;
+  var r,vw=window.innerWidth||360,vh=window.innerHeight||640,x,y,w,h;
+  if(near&&near.getBoundingClientRect)r=near.getBoundingClientRect();
+  else r={left:12,right:12,top:80,bottom:80,width:0,height:0};
+  el.style.visibility='hidden';el.style.display='block';
+  w=el.offsetWidth||260;h=el.offsetHeight||120;
+  x=Math.max(8,Math.min(vw-w-8,r.left+(r.width||0)/2-w/2));
+  y=r.bottom+8+h<=vh-8?r.bottom+8:r.top-h-8;
+  if(y<8)y=8;
+  el.style.left=x+'px';el.style.top=y+'px';el.style.visibility='';
+}
+function showAnnoTip(draft,near){
+  hideAnnoPop();hideAnnoTip();
+  ANNO_DRAFT=draft;
+  var tip=document.createElement('div');
+  tip.id='cs_annoTip';tip.className='cs-anno-tip';tip.setAttribute('role','dialog');tip.setAttribute('aria-label','添加注解');
+  tip.innerHTML='<div class="cs-anno-phrase">'+esc(draft.phrase)+'</div>'+colorDotsHtml(draft.color||'rose')+
+    '<textarea id="cs_annoText" rows="2" placeholder="写注解（可空，只着色）">'+esc(draft.note||'')+'</textarea>'+
+    '<div class="row cs-anno-acts"><button type="button" class="btn sm" id="cs_annoSave">保存</button><button type="button" class="btn sec sm" id="cs_annoCancel">取消</button></div>';
+  document.body.appendChild(tip);
+  var color=draft.color||'rose';
+  bindColorDots(tip,function(){return color},function(k){color=k});
+  tip.addEventListener('mousedown',function(e){if(e.target&&e.target.tagName==='TEXTAREA')return;e.preventDefault()});
+  $('cs_annoSave').onclick=function(){
+    var note=$('cs_annoText')?String($('cs_annoText').value||'').trim():'';
+    addAnno({kind:draft.kind,scope:draft.scope,field:draft.field,phrase:draft.phrase,ctx:draft.ctx,occ:draft.occ,color:color,note:note});
+    hideAnnoTip();
+    try{window.getSelection().removeAllRanges()}catch(e){}
+    if(typeof enhanceNote==='function')enhanceNote();
+    if(typeof onCard==='function')onCard();
+  };
+  $('cs_annoCancel').onclick=function(){hideAnnoTip()};
+  placeFloat(tip,near);
+  try{if(!isMobile())$('cs_annoText').focus()}catch(e){}
+}
+function openAnnoPop(id,near){
+  var arr=annoList(true),a=null,i;
+  for(i=0;i<arr.length;i++)if(arr[i].id===id&&!arr[i].del){a=arr[i];break}
+  if(!a)return;
+  hideAnnoTip();hideAnnoPop();
+  var pop=document.createElement('div');
+  pop.id='cs_annoPop';pop.className='cs-anno-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','查看注解');
+  pop.innerHTML='<div class="cs-anno-phrase" style="color:'+esc(colorOfAnno(a))+'">'+esc(a.phrase)+'</div>'+
+    colorDotsHtml(a.color)+
+    '<textarea id="cs_annoEdit" rows="3" placeholder="写注解（可空）">'+esc(a.note||'')+'</textarea>'+
+    '<div class="row cs-anno-acts"><button type="button" class="btn sm" id="cs_annoUpd">保存</button><button type="button" class="btn sec sm" id="cs_annoDel">删除</button><button type="button" class="btn sec sm" id="cs_annoPopX">关闭</button></div>';
+  document.body.appendChild(pop);
+  var color=a.color;
+  bindColorDots(pop,function(){return color},function(k){color=k});
+  pop.addEventListener('mousedown',function(e){if(e.target&&e.target.tagName==='TEXTAREA')return;e.preventDefault()});
+  $('cs_annoUpd').onclick=function(){
+    updateAnno(a.id,{color:color,note:$('cs_annoEdit')?String($('cs_annoEdit').value||'').trim():''});
+    hideAnnoPop();
+    if(typeof enhanceNote==='function')enhanceNote();
+    if(typeof onCard==='function')onCard();
+  };
+  $('cs_annoDel').onclick=function(){
+    deleteAnno(a.id);hideAnnoPop();
+    if(typeof enhanceNote==='function')enhanceNote();
+    if(typeof onCard==='function')onCard();
+  };
+  $('cs_annoPopX').onclick=function(){hideAnnoPop()};
+  placeFloat(pop,near);
+}
+function onAnnoSelect(){
+  if(typeof document==='undefined')return;
+  var sel=window.getSelection&&window.getSelection();
+  if(!sel||sel.isCollapsed)return;
+  var ae=document.activeElement;
+  if(ae&&($('cs_annoTip')&&$('cs_annoTip').contains(ae)||$('cs_annoPop')&&$('cs_annoPop').contains(ae)))return;
+  var phrase=String(sel.toString()||'').trim();
+  if(!phrase)return;
+  if(phrase.length>80){if(typeof toast==='function')toast('选的文字有点长，请缩短后再加注解');return}
+  if(!sel.rangeCount)return;
+  var range=sel.getRangeAt(0),scope=annoScopeFromNode(sel.anchorNode||range.startContainer);
+  if(!scope||!scope.host)return;
+  var off=rangeInHost(scope.host,range);if(!off||off.phrase.trim()!==phrase)return;
+  var text=off.text,start=off.start,occ=0,from=0,i;
+  while((i=text.indexOf(phrase,from))>=0&&i<start){occ++;from=i+Math.max(1,phrase.length)}
+  showAnnoTip({kind:scope.kind,scope:scope.scope,field:scope.field,phrase:phrase,ctx:makeAnnoCtx(text,start,off.end),occ:occ,color:'rose',note:''},range);
+}
+function hookAnnoUi(){
+  if(typeof document==='undefined'||hookAnnoUi._on)return;
+  hookAnnoUi._on=1;
+  document.addEventListener('mouseup',function(e){
+    if(e&&e.target&&e.target.closest&&(e.target.closest('.cs-anno-tip')||e.target.closest('.cs-anno-pop')||e.target.closest('.cs-anno')))return;
+    setTimeout(onAnnoSelect,0);
+  });
+  document.addEventListener('touchend',function(e){
+    if(e&&e.target&&e.target.closest&&(e.target.closest('.cs-anno-tip')||e.target.closest('.cs-anno-pop')||e.target.closest('.cs-anno')))return;
+    setTimeout(onAnnoSelect,60);
+  },{passive:true});
+  document.addEventListener('click',function(e){
+    var t=e&&e.target;
+    if(!t||!t.closest)return;
+    if(t.closest('.cs-anno-tip')||t.closest('.cs-anno-pop')||t.closest('.cs-anno'))return;
+    hideAnnoTip();hideAnnoPop();
+  });
+  document.addEventListener('keydown',function(e){if(e&&e.key==='Escape'){hideAnnoTip();hideAnnoPop()}});
+  window.addEventListener('scroll',function(){if($('cs_annoTip')||$('cs_annoPop')){placeFloat($('cs_annoTip')||$('cs_annoPop'),null)}},true);
+}
+
+
 function boot(){
   try{window.csmapPanelOk=1}catch(e){}
   wrapFns();
+  hookAnnoUi();
   ensureDom();
   onChrome();
   if(!CS_MAP&&typeof csmapEnsureMap==='function'){
@@ -2029,6 +2420,21 @@ boot.csLinkCurvePts=csLinkCurvePts;
 boot.focusLink=focusLink;
 boot.contactSuggest=contactSuggest;
 boot.drawStrip=drawStrip;
+boot.ANNO_COLORS=ANNO_COLORS;
+boot.normAnnos=normAnnos;
+boot.mergeAnnos=mergeAnnos;
+boot.mergePilePrefs=mergePilePrefs;
+boot.locatePhrase=locatePhrase;
+boot.makeAnnoCtx=makeAnnoCtx;
+boot.annosForEl=annosForEl;
+boot.renderMarkedText=renderMarkedText;
+boot.addAnno=addAnno;
+boot.updateAnno=updateAnno;
+boot.deleteAnno=deleteAnno;
+boot.annoList=annoList;
+boot.colorOfAnno=colorOfAnno;
+boot.annoFieldFromLab=annoFieldFromLab;
+boot.toggleAnnoMode=toggleAnnoMode;
 return boot;
 })();
 if(typeof csmapPanelBoot==='function')csmapPanelBoot();
