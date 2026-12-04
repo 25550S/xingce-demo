@@ -76,10 +76,10 @@ function loadPanel(A, pack) {
   )(pack, notes);
 }
 
-test('APP_VER is 2026120404 and index.html stays under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120404);
-  assert.match(html, /var APP_VER=2026120404;/);
-  assert.match(html, /\{ver:2026120404,items:\[/);
+test('APP_VER is 2026120405 and index.html stays under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120405);
+  assert.match(html, /var APP_VER=2026120405;/);
+  assert.match(html, /\{ver:2026120405,items:\[/);
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes');
 });
@@ -295,8 +295,10 @@ test('timeline, year pills, play, encyclopedia fallback, and drag-to-move are in
   assert.doesNotMatch(panelSrc, /corsproxy|cors-anywhere|allorigins/i);
   assert.match(panelSrc, /bindMove/);
   assert.match(panelSrc, /cs-hold/);
-  assert.match(panelSrc, /480/);
+  assert.match(panelSrc, /dblclick/);
+  assert.match(panelSrc, /ARM_WAIT/);
   assert.match(panelSrc, /已更新位置/);
+  assert.doesNotMatch(panelSrc, /,480\)/);
   assert.doesNotMatch(panelSrc, /时代背景|年份对比|1× 标准|1x 标准/);
   assert.match(panelSrc, /开始年份/);
   assert.match(panelSrc, /结束年份/);
