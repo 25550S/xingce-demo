@@ -314,3 +314,25 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
   .cs-anno-dot{width:26px;height:26px}
 }
 html[data-theme="dark"] .cs-anno-tip,html[data-theme="dark"] .cs-anno-pop{background:rgba(28,30,34,.96);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+
+/* 0412: map place search and geocode preview */
+.cs-geo-search{position:absolute;top:10px;left:10px;z-index:500;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:min(280px,calc(100% - 150px));pointer-events:none}
+.cs-geo-search input,.cs-geo-search .btn,.cs-geo-search .cs-geo-hits,.cs-geo-search #cs_geoMsg{pointer-events:auto}
+.cs-geo-search input{flex:1 1 140px;min-width:0;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit;font-size:13px;background:rgba(255,255,255,.94);color:var(--txt);box-shadow:0 1px 4px rgba(20,20,30,.12)}
+.cs-geo-search .btn{box-shadow:0 1px 4px rgba(20,20,30,.14);backdrop-filter:blur(4px);background:rgba(255,255,255,.94)}
+.cs-geo-search #cs_geoMsg{flex:1 0 100%;font-size:12px;margin:0;padding:2px 2px 0;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.cs-geo-hits{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.cs-geo-hits .btn{font-size:12px;padding:4px 8px;max-width:100%;white-space:normal;text-align:left}
+.cs-geo-card{position:absolute;left:10px;bottom:12px;z-index:520;width:min(320px,calc(100% - 20px));background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 4px 16px rgba(20,20,30,.14);color:var(--txt);font-size:13px}
+.cs-geo-card[hidden]{display:none}
+.cs-geo-lab{display:block;margin:0 0 8px;font-size:12px;color:var(--mut)}
+.cs-geo-lab input{display:block;width:100%;margin-top:4px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit;font-size:13px;background:var(--surf,#fff);color:var(--txt)}
+.cs-geo-acts{gap:6px;flex-wrap:wrap;margin:0}
+.cs-pin.cs-geo-preview i{background:var(--acc);box-shadow:0 0 0 3px rgba(47,62,143,.22)}
+.cs-pin.cs-geo-preview .cs-lab{font-weight:600}
+html[data-theme="dark"] .cs-geo-search input,html[data-theme="dark"] .cs-geo-search .btn,html[data-theme="dark"] .cs-geo-card{background:rgba(28,30,34,.94);color:var(--txt);border-color:var(--line)}
+html[data-theme="dark"] .cs-geo-search #cs_geoMsg{text-shadow:none}
+@media(max-width:720px){
+  .cs-geo-search{top:48px;max-width:calc(100% - 20px)}
+  .cs-geo-card{width:calc(100% - 20px)}
+}
