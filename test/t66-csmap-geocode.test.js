@@ -96,9 +96,9 @@ function loadPanel(A, pack, hooks) {
   )(pack, notes, hooks);
 }
 
-test('APP_VER is 2026120412 under 1MB; changelog mentions place search, empty 联系, and 相关可编辑', () => {
-  assert.equal(appVer.appVer, 2026120412);
-  assert.match(html, /var APP_VER=2026120412;/);
+test('APP_VER is 2026120413 under 1MB; changelog mentions place search, empty 联系, and 相关可编辑', () => {
+  assert.equal(appVer.appVer, 2026120413);
+  assert.match(html, /var APP_VER=2026120413;/);
   assert.match(html, /\{ver:2026120412,items:\[/);
   assert.match(html, /可搜地点/);
   assert.match(html, /联系可清空|联系可全部清空/);
