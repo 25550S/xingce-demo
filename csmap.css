@@ -181,3 +181,97 @@ html[data-theme="dark"] .cs-city-lab span{color:#e8e6dc;text-shadow:0 0 3px #1c1
   .cs-evstrip{height:70px}
   .cs-era.cs-phone-collapse .cs-evstrip{display:none}
 }
+
+/* T-56 彩色简图、联系、连线、类型色、收紧视野 */
+#cs_map.cs-simple,html[data-theme="dark"] #t-csmap #cs_map.cs-simple{background:#cfe6f4}
+html[data-theme="dark"] #cs_map.cs-simple{background:#1a2a34}
+.cs-prov{stroke:#6b6f63;stroke-width:1}
+.cs-river{fill:none}
+.cs-nine{fill:none}
+.cs-prov-lab,.cs-city-lab{background:transparent!important;border:none!important}
+.cs-prov-lab span{display:block;font-size:11px;font-weight:700;color:#c62828;letter-spacing:.08em;text-shadow:0 0 3px #f7f4ec,0 0 3px #f7f4ec;white-space:nowrap;transform:translate(-50%,-50%)}
+.cs-city-lab span{display:block;font-size:10px;font-weight:600;color:#2b2f28;text-shadow:0 0 3px #eef6fb,0 0 3px #eef6fb;white-space:nowrap;transform:translate(-50%,4px)}
+.cs-city-lab.star span{color:#c62828;font-weight:700}
+.cs-city-lab .star{display:block;color:#e53935;font-size:14px;line-height:1;transform:translate(-50%,-70%);text-shadow:0 0 2px #fff}
+.cs-simple-note{position:absolute;left:8px;bottom:8px;z-index:450;font-size:10px;color:#5a6570;background:rgba(255,255,255,.72);padding:2px 6px;border-radius:4px;pointer-events:none}
+html[data-theme="dark"] .cs-simple-note{color:#c8d0d6;background:rgba(20,24,28,.7)}
+html[data-theme="dark"] .cs-prov-lab span{color:#f28b82;text-shadow:0 0 3px #1a2a34,0 0 3px #1a2a34}
+html[data-theme="dark"] .cs-city-lab span{color:#e8e6dc;text-shadow:0 0 3px #1a2a34}
+.cs-scs-inset{position:absolute;right:10px;bottom:28px;z-index:450;width:112px;height:128px;background:#cfe6f4;border:1px solid #8aa0ae;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(20,20,30,.12)}
+.cs-scs-inset .cs-scs-map{width:100%;height:calc(100% - 18px);background:#cfe6f4}
+.cs-scs-inset .cs-scs-cap{height:18px;line-height:18px;text-align:center;font-size:10px;color:#4a5560;background:rgba(255,255,255,.75)}
+html[data-theme="dark"] .cs-scs-inset{background:#1a2a34;border-color:#4a5a66}
+html[data-theme="dark"] .cs-scs-inset .cs-scs-map{background:#1a2a34}
+html[data-theme="dark"] .cs-scs-inset .cs-scs-cap{color:#c8d0d6;background:rgba(20,24,28,.75)}
+.cs-arr.big i{border-top-width:7px;border-bottom-width:7px;border-left-width:12px}
+.cs-arr.war i{border-top-width:7px;border-bottom-width:7px;border-left-width:13px;filter:drop-shadow(0 0 1px rgba(0,0,0,.25))}
+.cs-evbag{position:absolute;transform:translateX(-50%);top:8px;z-index:2}
+.cs-evbag .cs-evit{position:relative;left:auto;transform:none}
+.cs-evexp{display:flex;flex-direction:column;gap:2px;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 2px 8px rgba(20,20,30,.08);max-height:140px;overflow:auto}
+.cs-evexp button{background:none;border:0;text-align:left;padding:4px 6px;font:inherit;font-size:12px;cursor:pointer;border-radius:4px;color:var(--txt)}
+.cs-evexp button:hover{background:var(--acc2);color:var(--acc)}
+.cs-contacts{margin-top:10px}
+.cs-contact-list{display:flex;flex-direction:column;gap:6px}
+.cs-contact-it{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cs-contact-it.on{border-color:var(--acc);background:var(--acc2)}
+.cs-contact-it .tag{font-size:10px;color:#b4433b;border:1px solid #e2b6b2;border-radius:999px;padding:0 6px}
+#cs_contactText{width:100%;min-height:72px;font:inherit;font-size:13px;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:7px 8px;resize:vertical}
+.cs-suggest{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cs-suggest button{background:var(--acc2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer;color:var(--acc)}
+.cs-note-jump{cursor:pointer;border-bottom:1px dashed rgba(47,62,143,.35)}
+.cs-note-jump:hover{color:var(--acc)}
+.cs-layers button[data-cs-layer="person"].on,.cs-list-kinds button[data-cs-list-kind="person"].on{background:#2f6fed;border-color:#2f6fed}
+.cs-layers button[data-cs-layer="event"].on,.cs-list-kinds button[data-cs-list-kind="event"].on{background:#2f9e5f;border-color:#2f9e5f}
+.cs-layers button[data-cs-layer="landmark"].on,.cs-list-kinds button[data-cs-list-kind="landmark"].on{background:#d97706;border-color:#d97706}
+.cs-layers button[data-cs-layer="battle"].on,.cs-list-kinds button[data-cs-list-kind="battle"].on{background:#b4433b;border-color:#b4433b}
+.cs-layers button[data-cs-layer="capital"].on,.cs-list-kinds button[data-cs-list-kind="capital"].on{background:#7c3aed;border-color:#7c3aed}
+/* slightly tighter map stage */
+
+#t-csmap #cs_map{background:#d9e7f0}
+
+/* T-56 map chrome: larger viewport, overlay actions */
+#t-csmap .cs-head{display:none!important}
+#t-csmap .cs-stage{min-height:min(72vh,760px);height:min(72vh,760px)}
+@media(max-width:720px){
+  #t-csmap .cs-stage{min-height:min(62vh,560px);height:min(62vh,560px)}
+}
+.cs-map-actions{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cs-map-actions .btn{box-shadow:0 1px 4px rgba(20,20,30,.14);backdrop-filter:blur(4px);background:rgba(255,255,255,.92)}
+html[data-theme="dark"] .cs-map-actions .btn{background:rgba(28,30,34,.9)}
+.cs-list-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cs-list-hd-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cs-list-hd-main b{font-size:14px}
+.cs-list-hd-main #cs_count{font-size:12px;line-height:1.3}
+
+/* T-56 collapse: sidebar + 事件记 → larger map */
+#t-csmap.cs-list-collapsed .cs-list{display:none}
+#t-csmap.cs-list-collapsed .cs-body{gap:0}
+.cs-list-expand{position:absolute;top:52px;right:10px;z-index:500;box-shadow:0 1px 4px rgba(20,20,30,.14);background:rgba(255,255,255,.94)}
+html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
+.cs-list-hd-acts{display:flex;gap:6px;flex:0 0 auto}
+@media(min-width:721px){
+  #cs_listClose{display:none} /* desktop uses 收起, not sheet close */
+}
+@media(max-width:720px){
+  #cs_listCollapse{display:none} /* phone sheet uses 关闭 */
+}
+#t-csmap.cs-note-collapsed #cs_eraNote{
+  padding:8px 12px;margin:8px 0 10px;max-height:44px;overflow:hidden;position:relative;
+}
+#t-csmap.cs-note-collapsed #cs_eraNote > :not(.cs-note-bar){display:none!important}
+#t-csmap.cs-note-collapsed #cs_eraNote .cs-note-bar{margin:0}
+#t-csmap.cs-note-collapsed #cs_eraNote h3{display:none}
+.cs-note-expand{display:none;margin:0 0 10px;width:100%}
+#t-csmap.cs-note-collapsed .cs-note-expand{display:inline-flex}
+/* reclaim height for map when note collapsed */
+#t-csmap.cs-note-collapsed .cs-stage,
+#t-csmap.cs-note-collapsed .cs-body,
+#t-csmap.cs-note-collapsed .cs-body #cs_stage{
+  min-height:min(78vh,820px);height:min(78vh,820px)
+}
+@media(max-width:720px){
+  #t-csmap.cs-note-collapsed .cs-stage,
+  #t-csmap.cs-note-collapsed .cs-body #cs_stage{
+    min-height:min(70vh,640px);height:min(70vh,640px)
+  }
+}
