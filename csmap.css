@@ -280,3 +280,7 @@ html[data-theme="dark"] .cs-list-expand{background:rgba(28,30,34,.92)}
     min-height:min(70vh,640px);height:min(70vh,640px)
   }
 }
+
+/* 0404: keep pin labels from eating pan; clicks hit the dot */
+.cs-pin{background:transparent!important;border:none!important}
+.leaflet-marker-icon.cs-pin{cursor:grab}
