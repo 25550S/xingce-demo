@@ -169,7 +169,7 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-choice button{text-align:left;background:var(--reveal-bg);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 .cs-choice button:hover{border-color:var(--acc)}
 .cs-lookup{margin:8px 4px;font-size:13px}
-.cs-pin.cs-hold i{box-shadow:0 0 0 3px var(--acc),0 1px 6px rgba(20,20,30,.35)}
+.cs-pin.cs-hold{cursor:grabbing}.cs-pin.cs-hold i{box-shadow:0 0 0 3px var(--acc),0 1px 6px rgba(20,20,30,.35)}
 .cs-until{display:flex;flex-direction:row;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--txt)}
 html[data-theme="dark"] .cs-base-tog button,html[data-theme="dark"] .cs-year-modes button{background:var(--card);border-color:var(--line);color:var(--mut)}
 html[data-theme="dark"] .cs-base-tog button.on,html[data-theme="dark"] .cs-year-modes button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
