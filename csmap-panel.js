@@ -13,10 +13,10 @@ function ensureDom(){
   stage.parentNode.insertBefore(wrap,stage);
   wrap.appendChild(stage);
   var side=document.createElement('aside');
-  side.id='cs_list';side.className='cs-list card';side.setAttribute('aria-label','本时期条目');
+  side.id='cs_list';side.className='cs-list card';side.setAttribute('aria-label','条目');
   side.innerHTML='<div class="cs-list-hd"><b>本时期</b><button type="button" class="btn sec sm" id="cs_listClose" aria-label="关闭条目">关闭</button></div>'+
     '<div class="cs-list-kinds" id="cs_listKinds" role="group" aria-label="条目类型"></div>'+
-    '<input id="cs_listQ" type="search" placeholder="搜索本时期条目" aria-label="搜索本时期条目" autocomplete="off">'+
+    '<input id="cs_listQ" type="search" placeholder="搜索全部条目" aria-label="搜索全部条目" autocomplete="off">'+
     '<div class="cs-list-bd" id="cs_listBd"></div>';
   wrap.appendChild(side);
   var mask=document.createElement('div');
@@ -52,6 +52,578 @@ function toggleList(on){
   setTimeout(invalidate,60);
 }
 
+/* T-55..T-60 helpers (inside csmapPanelBoot IIFE) */
+function yearSpan(p){
+  var y0=+((p&&p.y!=null)?p.y:NaN),y1;
+  if(!isFinite(y0))y0=0;
+  if(p&&(p.yEnd==='now'||p.yEnd==='至今'||p.untilNow))return{y0:y0,y1:Infinity,open:1};
+  if(p&&p.yEnd!=null&&p.yEnd!==''){
+    y1=+p.yEnd;
+    if(isFinite(y1))return{y0:Math.min(y0,y1),y1:Math.max(y0,y1),open:0};
+  }
+  return{y0:y0,y1:y0,open:0};
+}
+function inYearWindow(p,a,b){var s=yearSpan(p);return s.y0<=b&&s.y1>=a}
+function yearModeOf(s){s=s||(typeof csmapGet==='function'?csmapGet():{});return s.yearMode==='year'||s.yearMode==='around'||s.yearMode==='era'?s.yearMode:'era'}
+function visibleByYear(state,pts){
+  state=state||csmapGet();
+  var mode=yearModeOf(state),year=+state.year,era=typeof csmapEraOf==='function'?csmapEraOf(year):null;
+  pts=pts||csmapLivePoints(state);
+  return pts.filter(function(p){
+    if(mode==='year')return inYearWindow(p,year,year);
+    if(mode==='around')return inYearWindow(p,year-5,year+5);
+    if(state.eraOnly!==false&&era&&!csmapInEra(p,era))return false;
+    return true;
+  });
+}
+function yearFull(y){y=+y;if(!isFinite(y))return'';return y<0?('公元前 '+Math.abs(y)+' 年'):('公元 '+y+' 年')}
+function yearRangeLab(p){
+  var s=yearSpan(p);
+  function lab(y){return y<0?('前'+Math.abs(y)):String(y)}
+  if(s.open)return lab(s.y0)+'～至今';
+  if(s.y0===s.y1)return lab(s.y0);
+  return lab(s.y0)+'～'+lab(s.y1);
+}
+function parseChain(text){
+  return String(text||'').split(/[-—–−→＞>~～,，、;；|/／]+/).map(function(s){return s.trim()}).filter(Boolean);
+}
+function findByName(name,pts){
+  pts=pts||csmapLivePoints();
+  name=String(name||'').trim();
+  if(!name)return{exact:[],loose:[],all:[]};
+  var place=[],people=[],loose=[],i,p,pl,pe;
+  for(i=0;i<pts.length;i++){
+    p=pts[i];if(!p||p.del)continue;
+    pl=String(p.place||'').trim();pe=String(p.people||'').trim();
+    if(pl===name)place.push(p);
+    else if(pe===name)people.push(p);
+    else if((pl&&pl.indexOf(name)>=0)||(pe&&pe.indexOf(name)>=0))loose.push(p);
+  }
+  var exact=place.length?place:people;
+  return{exact:exact,loose:loose,all:exact.length?exact:loose};
+}
+function relList(p){return String((p&&p.rel)||'').split(/[、,，;；]+/).map(function(s){return s.trim()}).filter(Boolean)}
+function setRel(p,arr){
+  var seen={},out=[],i,n;
+  for(i=0;i<arr.length;i++){n=arr[i];if(n&&!seen[n]){seen[n]=1;out.push(n)}}
+  if(out.length)p.rel=out.join('、');else delete p.rel;
+}
+function addRelName(p,name){var a=relList(p);if(name&&a.indexOf(name)<0)a.push(name);setRel(p,a)}
+function delRelName(p,name){setRel(p,relList(p).filter(function(n){return n!==name}))}
+function syncRelForLink(a,b,on){
+  var pa=csmapPoint(a),pb=csmapPoint(b);
+  if(!pa||!pb)return;
+  var na=pa.place||'',nb=pb.place||'';
+  if(!na||!nb)return;
+  if(on){addRelName(pa,nb);addRelName(pb,na)}
+  else{delRelName(pa,nb);delRelName(pb,na)}
+  if(typeof csmapNow==='function'){pa.upd=csmapNow();pb.upd=csmapNow()}
+}
+function goToPoint(id){
+  var p=id?csmapPoint(id):null;
+  if(!p||p.del)return;
+  var s=csmapGet();
+  if(p.y!=null&&+s.year!==+p.y){
+    s.year=csmapClampY(p.y);s.at=csmapNow();
+    if(typeof csmapSave==='function')csmapSave(true);
+    if(typeof csmapDrawChrome==='function')csmapDrawChrome();
+  }
+  CS_LINK_ON=false;
+  csmapSelect(id);
+}
+
+function setYearMode(mode){
+  var s=csmapGet();
+  if(mode!=='year'&&mode!=='around'&&mode!=='era')mode='era';
+  s.yearMode=mode;
+  if(mode==='era')s.eraOnly=true;
+  s.at=csmapNow();
+  csmapSave(true);
+  if(typeof csmapDrawChrome==='function')csmapDrawChrome();
+  if(typeof csmapRefreshMap==='function')csmapRefreshMap();
+  drawList();
+}
+function setBaseMode(mode){
+  var s=csmapGet();
+  s.baseMode=mode==='simple'?'simple':'detail';
+  s.at=csmapNow();
+  csmapSave(true);
+  if(CS_MAP&&typeof csmapBasemap==='function')csmapBasemap(CS_MAP);
+  drawBaseTog();
+}
+
+var SIMPLE_PACK=null,SIMPLE_P=null,CS_SIMPLE_LY=null,CS_CITY_LY=null,STRIP_OFF=false,PLAY_T=null,HOLD={};
+
+function loadSimple(){
+  if(SIMPLE_PACK)return Promise.resolve(SIMPLE_PACK);
+  if(SIMPLE_P)return SIMPLE_P;
+  function first(list,i){
+    i=i||0;
+    if(i>=list.length)return Promise.reject(new Error('简图数据暂时无法加载'));
+    return fetch(list[i],{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()}).catch(function(){return first(list,i+1)});
+  }
+  SIMPLE_P=first(csmapAssetUrls('csmap-simple.json')).then(function(pack){SIMPLE_PACK=pack;return pack}).catch(function(e){SIMPLE_P=null;throw e});
+  return SIMPLE_P;
+}
+function clearSimpleLayers(map){
+  [CS_SIMPLE_LY,CS_CITY_LY].forEach(function(ly){
+    if(!ly)return;
+    try{if(map)map.removeLayer(ly)}catch(e){}
+  });
+  CS_SIMPLE_LY=null;CS_CITY_LY=null;
+  if(map&&map.getContainer)map.getContainer().classList.remove('cs-simple');
+}
+function addSimpleLayers(map,pack){
+  if(!map||typeof L==='undefined'||!pack)return;
+  clearSimpleLayers(map);
+  map.getContainer().classList.add('cs-simple');
+  var dark=typeof isDarkTheme==='function'&&isDarkTheme();
+  CS_SIMPLE_LY=L.geoJSON(pack.provinces,{
+    interactive:false,
+    style:function(){return{className:'cs-prov',color:dark?'#6a6e62':'#8d917e',weight:1,fillColor:dark?'#2a2c28':'#f6f4ec',fillOpacity:1}}
+  });
+  CS_SIMPLE_LY.addTo(map);
+  CS_CITY_LY=L.layerGroup();
+  (pack.cities||[]).forEach(function(c){
+    CS_CITY_LY.addLayer(L.marker([c.lat,c.lng],{
+      interactive:false,keyboard:false,
+      icon:L.divIcon({className:'cs-city-lab',html:'<span>'+esc(c.n)+'</span>',iconSize:[0,0],iconAnchor:[0,0]})
+    }));
+  });
+  CS_CITY_LY.addTo(map);
+}
+function applyBasemap(map){
+  map=map||CS_MAP;
+  if(!map||typeof L==='undefined')return;
+  var simple=yearModeOf&&csmapGet&&csmapGet().baseMode==='simple';
+  // always clear previous simple overlay first
+  clearSimpleLayers(map);
+  if(!simple){
+    if(typeof BASE0==='function')BASE0(map);
+    else if(CS_BASE_APPLY)CS_BASE_APPLY(map);
+    return;
+  }
+  (CS_TILES||[]).forEach(function(ly){try{map.removeLayer(ly)}catch(e){}});
+  CS_TILES=[];
+  map.getContainer().classList.add('cs-simple');
+  CS_BASE_DARK=typeof isDarkTheme==='function'&&isDarkTheme();
+  loadSimple().then(function(pack){
+    if(csmapGet().baseMode!=='simple')return;
+    addSimpleLayers(map,pack);
+  }).catch(function(){toast('简图边界暂时无法加载，已保持空白底图')});
+}
+
+function enhanceChrome(){
+  var tab=$('t-csmap'),eraBox=tab&&tab.querySelector('.cs-era');
+  if(!eraBox)return;
+  var s=csmapGet(),era=csmapEraOf(s.year),mode=yearModeOf(s),visN=csmapVisible(s).length;
+  if(!$('cs_eras')){
+    var eras=document.createElement('div');
+    eras.id='cs_eras';eras.className='cs-eras';eras.setAttribute('role','tablist');eras.setAttribute('aria-label','朝代');
+    eraBox.insertBefore(eras,eraBox.firstChild);
+  }
+  if(!$('cs_yearrow')){
+    var row=document.createElement('div');
+    row.id='cs_yearrow';row.className='cs-yearrow';
+    row.innerHTML='<div class="cs-yearbig" id="cs_yearBig"></div>'+
+      '<button type="button" class="btn sec sm" id="cs_stripTog">收起</button>'+
+      '<button type="button" class="btn sec sm" id="cs_play" aria-label="逐年播放">播放</button>';
+    var lab=$('cs_eraLab');
+    var hook=(lab&&lab.parentNode&&lab.parentNode.parentNode===eraBox)?lab.parentNode:(eraBox.querySelector('.row')||$('cs_year'));
+    eraBox.insertBefore(row,hook||null);
+    if(lab)lab.style.display='none';
+    if($('cs_stripTog'))$('cs_stripTog').onclick=function(){STRIP_OFF=!STRIP_OFF;enhanceChrome()};
+    if($('cs_play'))$('cs_play').onclick=function(){togglePlay()};
+  }
+  if(!$('cs_yearModes')){
+    var modes=document.createElement('div');
+    modes.id='cs_yearModes';modes.className='cs-year-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','展示范围');
+    var only=$('cs_eraOnly');
+    if(only){only.style.display='none';only.parentNode.insertBefore(modes,only)}
+    else eraBox.insertBefore(modes,$('cs_year')||null);
+    modes.addEventListener('click',function(e){
+      var b=e.target.closest('[data-cs-ym]');if(!b)return;
+      stopPlay();
+      setYearMode(b.getAttribute('data-cs-ym'));
+    });
+  }
+  if(!$('cs_evstrip')){
+    var strip=document.createElement('div');
+    strip.id='cs_evstrip';strip.className='cs-evstrip';strip.setAttribute('aria-label','事件带');
+    eraBox.insertBefore(strip,$('cs_year')||null);
+  }
+  if(!$('cs_baseTog')){
+    var tools=$('t-csmap')&&$('t-csmap').querySelector('.cs-tools');
+    if(tools){
+      var tog=document.createElement('div');
+      tog.id='cs_baseTog';tog.className='cs-base-tog';tog.setAttribute('role','group');tog.setAttribute('aria-label','底图显示');
+      tools.insertBefore(tog,tools.firstChild);
+      tog.addEventListener('click',function(e){
+        var b=e.target.closest('[data-cs-base]');if(!b)return;
+        setBaseMode(b.getAttribute('data-cs-base'));
+      });
+    }
+  }
+  var eras=$('cs_eras');
+  if(eras){
+    eras.innerHTML=CSMAP_ERAS.map(function(e){
+      return'<button type="button" role="tab" data-cs-era="'+e.k+'" class="'+(era&&era.k===e.k?'on':'')+'" aria-selected="'+(era&&era.k===e.k?'true':'false')+'">'+esc(e.short||e.n)+'</button>';
+    }).join('');
+    if(!eras._csE){
+      eras._csE=1;
+      eras.addEventListener('click',function(e){
+        var b=e.target.closest('[data-cs-era]');if(!b)return;
+        var er=null,i;
+        for(i=0;i<CSMAP_ERAS.length;i++)if(CSMAP_ERAS[i].k===b.getAttribute('data-cs-era'))er=CSMAP_ERAS[i];
+        if(!er)return;
+        stopPlay();
+        var s=csmapGet();
+        s.year=csmapClampY(er.y0);
+        s.at=csmapNow();
+        csmapSave(true);
+        FIT_ERA=null;
+        csmapDrawChrome();
+        csmapRefreshMap();
+      });
+    }
+  }
+  if($('cs_yearBig'))$('cs_yearBig').textContent=yearFull(s.year);
+  if($('cs_stripTog'))$('cs_stripTog').textContent=STRIP_OFF?'展开事件':'收起';
+  if($('cs_play')){
+    $('cs_play').textContent=PLAY_T?'暂停':'播放';
+    $('cs_play').classList.toggle('on',!!PLAY_T);
+  }
+  var modes=$('cs_yearModes');
+  if(modes){
+    modes.innerHTML='<span class="cs-year-count">这一时期 <b>'+visN+'</b>件</span>'+
+      [['year','仅当年'],['around','前后5年'],['era','整个时期']].map(function(x){
+        return'<button type="button" data-cs-ym="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';
+      }).join('');
+  }
+  drawBaseTog();
+  drawStrip();
+  eraBox.classList.toggle('cs-strip-off',!!STRIP_OFF);
+}
+function drawBaseTog(){
+  var box=$('cs_baseTog');if(!box)return;
+  var mode=(csmapGet().baseMode==='simple')?'simple':'detail';
+  box.innerHTML='<button type="button" data-cs-base="simple" class="'+(mode==='simple'?'on':'')+'">简图</button>'+
+    '<button type="button" data-cs-base="detail" class="'+(mode==='detail'?'on':'')+'">详图</button>';
+}
+function drawStrip(){
+  var box=$('cs_evstrip');if(!box)return;
+  if(STRIP_OFF){box.setAttribute('hidden','');box.innerHTML='';return}
+  box.removeAttribute('hidden');
+  var s=csmapGet(),mode=yearModeOf(s),era=csmapEraOf(s.year),year=+s.year;
+  var pts=visibleByYear(s).slice();
+  pts.sort(function(a,b){return yearSpan(a).y0-yearSpan(b).y0||String(a.id).localeCompare(String(b.id))});
+  if(!pts.length){box.innerHTML='<p class="mut" style="margin:10px 8px;font-size:12px">这一筛选下没有条目。</p>';return}
+  var y0,y1;
+  if(mode==='era'&&era){y0=era.y0;y1=Math.min(era.y1,CSMAP_Y1)}
+  else{y0=year-40;y1=year+40}
+  if(y1<=y0)y1=y0+1;
+  var span=y1-y0,slot=Math.max(2,Math.round(span/18));
+  var bags=[],i,p,ys,key,cur=null;
+  for(i=0;i<pts.length;i++){
+    p=pts[i];ys=yearSpan(p);
+    // place by start year; if span covers current year, prefer current for current cluster
+    var py=ys.y0;
+    if(ys.y0<=year&&year<=ys.y1)py=year;
+    if(py<y0-slot||py>y1+slot)continue;
+    key=Math.round((py-y0)/slot);
+    if(!cur||cur.key!==key){cur={key:key,y:py,pts:[]};bags.push(cur)}
+    cur.pts.push(p);
+    cur.y=Math.round((cur.y*(cur.pts.length-1)+py)/cur.pts.length);
+  }
+  var width=Math.max(100, bags.length?Math.max(100, bags.length*88):100);
+  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+bags.map(function(g){
+    var pct=((g.y-y0)/span*100);
+    pct=Math.max(2,Math.min(98,pct));
+    var title=g.pts[0].place||'未命名';
+    var sub=(g.y<0?'前':'')+Math.abs(g.y);
+    if(g.pts.length===2)title=title+' +1';
+    else if(g.pts.length>2){title=title;sub=sub+' · '+g.pts.length+'件事件'}
+    var on=g.pts.some(function(x){var s2=yearSpan(x);return s2.y0<=year&&year<=s2.y1});
+    return'<button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evy="'+g.y+'" style="left:'+pct.toFixed(2)+'%"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></button>';
+  }).join('')+'</div>';
+  if(!box._csS){
+    box._csS=1;
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('[data-cs-evy]');if(!b)return;
+      stopPlay();
+      var s=csmapGet();
+      s.year=csmapClampY(+b.getAttribute('data-cs-evy'));
+      s.at=csmapNow();
+      csmapSave(true);
+      csmapDrawChrome();
+      csmapRefreshMap();
+    });
+  }
+}
+
+function stopPlay(){
+  if(PLAY_T){clearInterval(PLAY_T);PLAY_T=null}
+  if($('cs_play')){$('cs_play').textContent='播放';$('cs_play').classList.remove('on')}
+}
+function togglePlay(){
+  if(PLAY_T){stopPlay();return}
+  var s=csmapGet();
+  s.yearMode='year';
+  s.at=csmapNow();
+  csmapSave(true);
+  csmapDrawChrome();
+  csmapRefreshMap();
+  PLAY_T=setInterval(function(){
+    var s=csmapGet(),era=csmapEraOf(s.year),end=era?Math.min(era.y1,CSMAP_Y1):CSMAP_Y1;
+    if(s.year>=end){
+      stopPlay();
+      toast(era?('已到'+era.n+'末年'):'已到时间轴尽头');
+      return;
+    }
+    s.year=csmapClampY(s.year+1);
+    s.at=csmapNow();
+    csmapSave(true);
+    csmapDrawChrome();
+    csmapRefreshMap();
+  },800);
+}
+
+function openChainForm(seed){
+  var box=$('cs_card');if(!box)return;
+  CS_LINK_ON=false;
+  var start=seed||((CS_SEL&&csmapPoint(CS_SEL)&&csmapPoint(CS_SEL).place)||'');
+  box.style.display='flex';
+  box.innerHTML='<div class="cs-card-hd row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">按顺序连接</h3><button type="button" class="btn sec sm" id="cs_formCancel">取消</button></div>'+
+    '<div class="cs-card-bd"><p class="mut">按顺序输入多个名称，用短横线分隔，例如：齐桓公-宋襄公-晋文公-楚庄王-秦穆公。会按相邻顺序连上，并写入彼此的「相关」。</p>'+
+    '<div class="cs-chain"><textarea id="cs_chainNames" placeholder="齐桓公-宋襄公-晋文公-楚庄王-秦穆公">'+esc(start?start+'-':'')+'</textarea></div>'+
+    '<div id="cs_chainMsg" class="mut" style="margin-top:8px"></div>'+
+    '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="cs_chainGo">连接</button></div></div>';
+  if(typeof csmapGuardLayer==='function')csmapGuardLayer(box);
+  if($('cs_formCancel'))$('cs_formCancel').onclick=function(){CS_EDIT=null;csmapDrawCard()};
+  if($('cs_chainGo'))$('cs_chainGo').onclick=function(){runChain($('cs_chainNames')?$('cs_chainNames').value:'')};
+  var ta=$('cs_chainNames');if(ta){ta.focus();ta.selectionStart=ta.value.length}
+}
+function showChoices(name,cands,onPick){
+  var box=$('cs_chainMsg');if(!box)return;
+  box.innerHTML='「'+esc(name)+'」有多条记录，请选择：<div class="cs-choice">'+cands.map(function(p,i){
+    return'<button type="button" data-cs-pick="'+i+'"><b>'+esc(p.place||'未命名')+'</b><div class="mut">'+esc((p.period||'')+(p.y!=null?' · '+yearRangeLab(p):'')+(csmapKindOf(p)?' · '+kindName(p):''))+'</div></button>';
+  }).join('')+'</div>';
+  box.onclick=function(e){
+    var b=e.target.closest('[data-cs-pick]');if(!b)return;
+    var p=cands[+b.getAttribute('data-cs-pick')];
+    if(p)onPick(p);
+  };
+}
+function runChain(text,resolved){
+  var names=parseChain(text),msg=$('cs_chainMsg');
+  if(names.length<2){if(msg)msg.textContent='请至少输入两个名称。';toast('请至少输入两个名称');return}
+  resolved=resolved?resolved.slice():[];
+  function step(){
+    if(resolved.length>=names.length){commitChain(resolved,names);return}
+    var i=resolved.length,name=names[i],found=findByName(name),all=found.all;
+    if(!all.length){
+      if(msg)msg.textContent='找不到「'+name+'」，请改名或先在地图上添加这个点。其他名称尚未连接。';
+      toast('找不到「'+name+'」');
+      return;
+    }
+    if(all.length===1){resolved.push(all[0]);step();return}
+    showChoices(name,all,function(p){resolved.push(p);if(msg)msg.innerHTML='';step()});
+  }
+  step();
+}
+function commitChain(pts){
+  var i,a,b,n=0,ids=[];
+  for(i=0;i<pts.length;i++)ids.push(pts[i].id);
+  for(i=0;i<pts.length-1;i++){
+    a=pts[i];b=pts[i+1];
+    if(!a||!b||a.id===b.id){toast('「'+(a&&a.place||'')+'」与「'+(b&&b.place||'')+'」无法连接');return}
+    addSeqLink(a.id,b.id,'');
+    n++;
+  }
+  csmapSave();
+  CS_LINK_ON=false;
+  CS_SEL=pts[0].id;
+  csmapDrawCard();
+  csmapRefreshMap();
+  fitChain(pts);
+  toast('已按顺序连接 '+n+' 段');
+}
+function addSeqLink(a,b,note){
+  var s=csmapGet(),exist=csmapLiveLinks(s).filter(function(l){return(l.a===a&&l.b===b)||(l.a===b&&l.b===a)})[0];
+  var it=csmapNormLink({id:exist?exist.id:uid(),a:a,b:b,note:note||(exist&&exist.note)||'',kind:'seq',at:(exist&&exist.at)||csmapNow(),upd:csmapNow(),del:false});
+  if(!it)return;
+  var i,found=false;
+  for(i=0;i<s.links.length;i++)if(s.links[i].id===it.id){s.links[i]=it;found=true;break}
+  if(!found)s.links.push(it);
+  syncRelForLink(a,b,true);
+}
+function fitChain(pts){
+  if(!CS_MAP||typeof L==='undefined'||!pts||!pts.length)return;
+  var ll=pts.filter(function(p){return isFinite(+p.lat)&&isFinite(+p.lng)}).map(function(p){return[p.lat,p.lng]});
+  if(!ll.length)return;
+  try{
+    if(ll.length===1)CS_MAP.setView(ll[0],7,{animate:true});
+    else CS_MAP.fitBounds(L.latLngBounds(ll),{padding:[48,48],maxZoom:8,animate:true});
+  }catch(e){}
+}
+
+function bindMove(mk,p){
+  if(!mk||!p||mk._csMove||!CS_MAP)return;
+  if(mk.getElement&&mk.getElement()&&mk.getElement().classList.contains('cs-cluster'))return;
+  mk._csMove=1;
+  var timer=null,start=null,armed=false;
+  function clearT(){if(timer){clearTimeout(timer);timer=null}}
+  function arm(ev){
+    if(CS_PICK||CS_LINK_ON)return;
+    armed=false;start=ev&&ev.latlng?ev.latlng:mk.getLatLng();
+    clearT();
+    timer=setTimeout(function(){
+      timer=null;armed=true;
+      try{
+        if(CS_MAP.dragging)CS_MAP.dragging.disable();
+        if(mk.dragging)mk.dragging.enable();
+        var el=mk.getElement&&mk.getElement();if(el)el.classList.add('cs-hold');
+        toast('可以拖到新位置后松开');
+      }catch(e){}
+    },480);
+  }
+  function cancel(){
+    clearT();
+    if(!armed)return;
+    armed=false;
+    try{if(mk.dragging)mk.dragging.disable();if(CS_MAP.dragging)CS_MAP.dragging.enable()}catch(e){}
+    var el=mk.getElement&&mk.getElement();if(el)el.classList.remove('cs-hold');
+  }
+  mk.on('mousedown',function(e){if(e.originalEvent&&e.originalEvent.button)return;arm(e)});
+  mk.on('touchstart',function(e){arm(e)});
+  mk.on('mouseup',function(){if(!armed)clearT()});
+  mk.on('mousemove',function(e){
+    if(!timer||!start||!e.latlng)return;
+    var d=CS_MAP.latLngToLayerPoint(start).distanceTo(CS_MAP.latLngToLayerPoint(e.latlng));
+    if(d>10)clearT();
+  });
+  mk.on('dragend',function(e){
+    var ll=mk.getLatLng();
+    cancel();
+    HOLD.ignoreClick=p.id;
+    if(!ll||!isFinite(ll.lat)||!isFinite(ll.lng))return;
+    var it=csmapPoint(p.id);if(!it||it.del)return;
+    it.lat=Math.round(ll.lat*1e5)/1e5;
+    it.lng=Math.round(ll.lng*1e5)/1e5;
+    it.upd=csmapNow();
+    csmapSave();
+    SPIDER_OPEN=null;
+    csmapRefreshMap();
+    toast('已更新位置');
+    setTimeout(function(){if(HOLD.ignoreClick===p.id)HOLD.ignoreClick=null},400);
+  });
+  mk.on('click',function(e){
+    if(HOLD.ignoreClick===p.id){
+      if(e&&e.originalEvent){L.DomEvent.stop(e)}
+      HOLD.ignoreClick=null;
+    }
+  });
+}
+
+function shortIntro(text){
+  text=String(text||'').replace(/\s+/g,' ').trim();
+  if(!text)return'';
+  var parts=text.replace(/([。！？!?])/g,'$1\n').split(/\n+/).filter(Boolean),out='',i;
+  for(i=0;i<parts.length;i++){
+    if(out&&(out+parts[i]).length>180)break;
+    out+=parts[i];
+    if(out.length>=120)break;
+  }
+  out=out||text.slice(0,160);
+  if(out.length>180)out=out.slice(0,180)+'…';
+  return out;
+}
+function wikiYear(v){
+  if(v==null)return null;
+  if(typeof v==='number'&&isFinite(v))return Math.round(v);
+  var s=String(v),m=s.match(/^([+-]?\d+)/);
+  if(!m)return null;
+  var y=+m[1];
+  return isFinite(y)?y:null;
+}
+function parseWikiTime(val){
+  if(!val)return null;
+  if(typeof val==='object'&&val.time)val=val.time;
+  var s=String(val),m=s.match(/^([+-])(\d{1,16})/);
+  if(!m)return wikiYear(s);
+  var y=parseInt(m[2],10);
+  if(!isFinite(y))return null;
+  return m[1]==='-'?-y:y;
+}
+function claimYear(ent,pid){
+  try{
+    var c=ent.claims&&ent.claims[pid];
+    if(!c||!c[0]||!c[0].mainsnak||!c[0].mainsnak.datavalue)return null;
+    return parseWikiTime(c[0].mainsnak.datavalue.value);
+  }catch(e){return null}
+}
+function claimCoord(ent){
+  try{
+    var c=ent.claims&&ent.claims.P625;
+    var v=c&&c[0]&&c[0].mainsnak&&c[0].mainsnak.datavalue&&c[0].mainsnak.datavalue.value;
+    if(v&&isFinite(+v.latitude)&&isFinite(+v.longitude))return{lat:+v.latitude,lng:+v.longitude};
+  }catch(e){}
+  return null;
+}
+function lookupWiki(q){
+  q=String(q||'').trim();
+  if(!q)return Promise.reject(new Error('请输入名称'));
+  var search='https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&srlimit=5&utf8=1&format=json&origin=*';
+  return fetch(search).then(function(r){if(!r.ok)throw new Error('百科查询失败');return r.json()}).then(function(d){
+    var hits=(d.query&&d.query.search)||[];
+    if(!hits.length)throw new Error('没有找到「'+q+'」');
+    var title=hits[0].title;
+    var info='https://zh.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|coordinates|pageprops&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=400&titles='+encodeURIComponent(title)+'&format=json&origin=*';
+    return fetch(info).then(function(r){if(!r.ok)throw new Error('条目读取失败');return r.json()}).then(function(info){
+      var pages=info.query&&info.query.pages||{},k,page=null;
+      for(k in pages)if(pages[k]&&pages[k].pageid)page=pages[k];
+      if(!page)throw new Error('条目读取失败');
+      var data={source:'zhwiki',title:page.title,name:page.title,intro:shortIntro(page.extract||''),img:'',lat:null,lng:null,y:null,yEnd:null,qid:page.pageprops&&page.pageprops.wikibase_item||''};
+      if(page.thumbnail&&page.thumbnail.source)data.img=page.thumbnail.source;
+      if(page.coordinates&&page.coordinates[0]){data.lat=+page.coordinates[0].lat;data.lng=+page.coordinates[0].lon}
+      if(!data.qid)return data;
+      return fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+encodeURIComponent(data.qid)+'&props=claims|labels&languages=zh&format=json&origin=*').then(function(r){return r.ok?r.json():null}).then(function(wd){
+        var ent=wd&&wd.entities&&wd.entities[data.qid];
+        if(!ent)return data;
+        var birth=claimYear(ent,'P569'),death=claimYear(ent,'P570'),inc=claimYear(ent,'P571'),end=claimYear(ent,'P576')||claimYear(ent,'P582'),start=claimYear(ent,'P580');
+        if(birth!=null)data.y=birth;
+        else if(inc!=null)data.y=inc;
+        else if(start!=null)data.y=start;
+        if(death!=null)data.yEnd=death;
+        else if(end!=null)data.yEnd=end;
+        if(data.lat==null){var c=claimCoord(ent);if(c){data.lat=c.lat;data.lng=c.lng}}
+        return data;
+      }).catch(function(){return data});
+    });
+  });
+}
+function fillFormFromLookup(data){
+  var it=typeof csmapBlank==='function'?csmapBlank():{place:'',layers:['capital'],kind:'capital'};
+  it.place=data.name||data.title||it.place;
+  if(data.intro)it.intro=data.intro;
+  if(data.y!=null)it.y=csmapClampY(data.y);
+  if(data.yEnd!=null)it.yEnd=data.yEnd;
+  if(data.img)it.img=data.img;
+  if(data.lat!=null&&data.lng!=null){it.lat=data.lat;it.lng=data.lng;CS_FORM_LL={lat:data.lat,lng:data.lng}}
+  var era=csmapEraOf(it.y);if(era)it.period=era.n;
+  CS_EDIT=it;
+  if(it.lat==null){
+    toast('已填入名称和介绍，请在地图上选定位置，并核对年代');
+    csmapBeginPick(it);
+    return it;
+  }
+  if(typeof csmapOpenForm==='function')csmapOpenForm(it,CS_FORM_LL);
+  toast('已填入，请核对后保存。资料来自中文维基百科 / 维基数据。');
+  return it;
+}
+
+var BASE0=null,CS_BASE_APPLY=null;
+
 function wrapFns(){
   if(csmapDrawChrome._panel)return;
   var dc=csmapDrawChrome,card=csmapDrawCard,sel=csmapSelect,enter=csmapEnter;
@@ -73,6 +645,7 @@ function wrapFns(){
       if(z!=null)LAST_Z=z;
       rf.apply(this,arguments);
       decorateOverlap();
+      bindMoves();
     };
     csmapRefreshMap._panel=1;
   }
@@ -94,8 +667,129 @@ function wrapFns(){
     };
     csmapEraNoteHtml._panel=1;
   }
+
+  if(typeof csmapVisible==='function'&&!csmapVisible._t55){
+    csmapVisible=function(state){
+      state=state||csmapGet();
+      var layers=state.layers||csmapDefLayers();
+      return visibleByYear(state,csmapLivePoints(state)).filter(function(p){
+        var k=csmapKindOf(p);
+        return!k||!!layers[k];
+      });
+    };
+    csmapVisible._t55=1;
+  }
+  if(typeof csmapBasemap==='function'&&!csmapBasemap._t55){
+    BASE0=csmapBasemap;CS_BASE_APPLY=csmapBasemap;
+    csmapBasemap=function(map){applyBasemap(map||CS_MAP)};
+    csmapBasemap._t55=1;
+  }
+  if(typeof csmapAddLink==='function'&&!csmapAddLink._t55){
+    var addL=csmapAddLink;
+    csmapAddLink=function(a,b,note){
+      var r=addL.apply(this,arguments);
+      try{syncRelForLink(a,b,true);if(typeof csmapSave==='function')csmapSave(true)}catch(e){}
+      return r;
+    };
+    csmapAddLink._t55=1;
+  }
+  if(typeof csmapFormHtml==='function'&&!csmapFormHtml._t55){
+    var fh=csmapFormHtml;
+    csmapFormHtml=function(it,ll){
+      it=it||(typeof csmapBlank==='function'?csmapBlank():{});
+      var h=fh.apply(this,arguments);
+      var end=it.yEnd==='now'||it.yEnd==='至今'||it.untilNow?'':(it.yEnd==null?'':it.yEnd);
+      var until=it.yEnd==='now'||it.yEnd==='至今'||it.untilNow;
+      var yearBlock='<label>年份（可改）<input id="cs_f_year" type="number" value="'+esc(it.y)+'"></label>';
+      var repl='<label>开始年份<input id="cs_f_year" type="number" value="'+esc(it.y)+'"></label>'+
+        '<label>结束年份<input id="cs_f_yEnd" type="number" value="'+esc(end)+'" placeholder="可空；至今请勾选" '+(until?'disabled':'')+'></label>'+
+        '<label class="cs-until" style="grid-column:1/-1"><input type="checkbox" id="cs_f_untilNow"'+(until?' checked':'')+'>至今（仍在）</label>';
+      if(it.img)repl+='<input type="hidden" id="cs_f_img" value="'+esc(it.img)+'">';
+      if(it.rel)repl+='<input type="hidden" id="cs_f_rel" value="'+esc(it.rel)+'">';
+      if(h.indexOf(yearBlock)>=0)h=h.replace(yearBlock,repl);
+      return h;
+    };
+    csmapFormHtml._t55=1;
+  }
+  if(typeof csmapReadForm==='function'&&!csmapReadForm._t55){
+    var rf0=csmapReadForm;
+    csmapReadForm=function(it){
+      it=rf0.apply(this,arguments);
+      var un=$('cs_f_untilNow'),en=$('cs_f_yEnd');
+      if(un&&un.checked)it.yEnd='now';
+      else if(en){var v=String(en.value||'').trim();it.yEnd=v===''?undefined:(v==='至今'||v==='now'?'now':v)}
+      if($('cs_f_img'))it.img=$('cs_f_img').value;
+      if($('cs_f_rel'))it.rel=$('cs_f_rel').value;
+      return it;
+    };
+    csmapReadForm._t55=1;
+  }
+  if(typeof csmapSavePoint==='function'&&!csmapSavePoint._t55){
+    var sp=csmapSavePoint;
+    csmapSavePoint=function(row){
+      row=row||{};
+      var un=$('cs_f_untilNow'),en=$('cs_f_yEnd');
+      if(un&&un.checked)row.yEnd='now';
+      else if(en){var v=String(en.value||'').trim();if(v)row.yEnd=v==='至今'||v==='now'?'now':v;else if(row.yEnd==null&&CS_EDIT&&CS_EDIT.yEnd&&!(un&&!un.checked))row.yEnd=CS_EDIT.yEnd}
+      if($('cs_f_img'))row.img=$('cs_f_img').value;
+      else if(row.img==null&&CS_EDIT&&CS_EDIT.img)row.img=CS_EDIT.img;
+      if($('cs_f_rel'))row.rel=$('cs_f_rel').value;
+      else if(row.rel==null&&CS_EDIT&&CS_EDIT.rel)row.rel=CS_EDIT.rel;
+      return sp.call(this,row);
+    };
+    csmapSavePoint._t55=1;
+  }
+  if(typeof csmapBindForm==='function'&&!csmapBindForm._t55){
+    var bf=csmapBindForm;
+    csmapBindForm=function(){
+      var r=bf.apply(this,arguments);
+      var un=$('cs_f_untilNow'),en=$('cs_f_yEnd');
+      if(un)un.onchange=function(){if(en){en.disabled=!!un.checked;if(un.checked)en.value=''}};
+      return r;
+    };
+    csmapBindForm._t55=1;
+  }
+  if(typeof csmapCardHtml==='function'&&!csmapCardHtml._t55){
+    var ch=csmapCardHtml;
+    csmapCardHtml=function(p){
+      var h=ch.apply(this,arguments);
+      if(!p||!h)return h;
+      var oldYear=(p.period||'')+(p.y!=null?' · '+(p.y<0?'前'+Math.abs(p.y):p.y)+' 年':'');
+      var neu=(p.period||'')+(p.y!=null?' · '+yearRangeLab(p)+' 年':'');
+      if(oldYear&&neu&&h.indexOf(oldYear)>=0)h=h.replace(oldYear,neu);
+      if(p.img){
+        var img='<img class="cs-card-img" alt="" src="'+esc(p.img)+'">';
+        h=h.replace('<div class="cs-card-bd">','<div class="cs-card-bd">'+img);
+      }
+      return h;
+    };
+    csmapCardHtml._t55=1;
+  }
+  if(typeof csmapDrawCard==='function'&&!csmapDrawCard._t55c){
+    var dc0=csmapDrawCard;
+    // already wrapped as _panel; add after by chaining current
+    csmapDrawCard=function(){
+      var r=dc0.apply(this,arguments);
+      var link=$('cs_cardLink');
+      if(link&&!CS_EDIT){
+        link.textContent=CS_LINK_ON?'点另一个点完成连接':'添加连接';
+        link.onclick=function(){openChainForm()};
+      }
+      return r;
+    };
+    csmapDrawCard._t55c=1;
+  }
+  if(typeof csmapOnMarkerClick==='function'&&!csmapOnMarkerClick._t55){
+    var om=csmapOnMarkerClick;
+    csmapOnMarkerClick=function(id){
+      if(HOLD&&HOLD.ignoreClick===id){HOLD.ignoreClick=null;return}
+      return om.apply(this,arguments);
+    };
+    csmapOnMarkerClick._t55=1;
+  }
   try{if(window.XG&&XG._csmap){XG._csmap.select=csmapSelect;XG._csmap.enter=csmapEnter}}catch(e){}
 }
+
 
 var FIT_ERA=null,FIT_T=0;
 function fitEra(force){
@@ -159,7 +853,7 @@ function bindGo(root){
   if(!root)return;
   [].forEach.call(root.querySelectorAll('[data-cs-go]'),function(b){
     if(b._csP)return;b._csP=1;
-    b.addEventListener('click',function(e){if(e){e.preventDefault();e.stopPropagation()}CS_LINK_ON=false;csmapSelect(b.getAttribute('data-cs-go'));if(isMobile())toggleList(false)});
+    b.addEventListener('click',function(e){if(e){e.preventDefault();e.stopPropagation()}CS_LINK_ON=false;goToPoint(b.getAttribute('data-cs-go'));if(isMobile())toggleList(false)});
   });
 }
 
@@ -452,12 +1146,14 @@ function mountNoteEditor(era){
 function defListKinds(){return{person:true,event:false,landmark:false,battle:false,capital:false}}
 var LIST_KINDS=defListKinds();
 function listKindsOf(o){var d={person:false,event:false,landmark:false,battle:false,capital:false},i,k;if(o==null)return defListKinds();for(i=0;i<CSMAP_LAYERS.length;i++){k=CSMAP_LAYERS[i].k;d[k]=!!o[k]}return d}
-function eraListed(s){s=s||csmapGet();var era=s.eraOnly===false?null:csmapEraOf(s.year);return csmapLivePoints(s).filter(function(p){return!(era&&!csmapInEra(p,era))})}
+function eraListed(s){s=s||csmapGet();return visibleByYear(s,csmapLivePoints(s))}
 function listPoints(s,kinds,q){
   s=s||csmapGet();kinds=listKindsOf(kinds||LIST_KINDS);
-  var vis=eraListed(s).filter(function(p){var k=csmapKindOf(p);return k&&!!kinds[k]});
-  q=q==null?'':String(q).trim().toLowerCase();
-  if(q)vis=vis.filter(function(p){return [p.place,p.people,p.intro,p.period,p.nowloc,p.ev,p.role,p.exam].join(' ').toLowerCase().indexOf(q)>=0});
+  q=q==null?'':String(q).trim();
+  var src=q?csmapLivePoints(s):visibleByYear(s,csmapLivePoints(s));
+  var vis=src.filter(function(p){var k=csmapKindOf(p);return k&&!!kinds[k]});
+  var ql=q.toLowerCase();
+  if(q)vis=vis.filter(function(p){return [p.place,p.people,p.intro,p.period,p.nowloc,p.ev,p.role,p.exam,p.rel].join(' ').toLowerCase().indexOf(ql)>=0});
   return vis;
 }
 function drawKinds(){
@@ -487,10 +1183,17 @@ function drawList(){
   var s=csmapGet(),era=csmapEraOf(s.year),vis=listPoints(s,LIST_KINDS,$('cs_listQ')?$('cs_listQ').value:'');
   var hd=$('cs_list')&&$('cs_list').querySelector('.cs-list-hd b');
   var nOn=CSMAP_LAYERS.filter(function(x){return LIST_KINDS[x.k]}).length;
-  if(hd)hd.textContent=(s.eraOnly===false?'全部':(era?era.n:'本时期'))+' · '+vis.length;
+  var qel=$('cs_listQ'),q=qel?String(qel.value||'').trim():'';
+  if(hd)hd.textContent=(q?'全部':(s.eraOnly===false&&yearModeOf(s)==='era'?'全部':(era?era.n:'本时期')))+' · '+vis.length;
   drawKinds();
   if(!nOn){bd.innerHTML='<p class="mut" style="margin:8px">请选择要查看的类型，可多选。</p>';return}
-  if(!vis.length){bd.innerHTML='<p class="mut" style="margin:8px">本时期没有这类条目。可改选类型或换一个朝代。</p>';return}
+  if(!vis.length){
+    var empty='<p class="mut" style="margin:8px">'+(q?'没有找到「'+esc(q)+'」。':'这一筛选下没有这类条目。可改选类型、筛选或换一个朝代。')+'</p>';
+    if(q)empty+='<div class="cs-lookup"><p class="mut" style="margin:0 0 6px">应用内没有这条。可以直接查中文维基百科 / 维基数据（浏览器无法直接读取百度百科）。</p><button type="button" class="btn sm" id="cs_lookup">查找并添加「'+esc(q)+'」</button><div id="cs_lookupMsg" class="mut" style="margin-top:6px"></div></div>';
+    bd.innerHTML=empty;
+    if($('cs_lookup'))$('cs_lookup').onclick=function(){doLookup(q)};
+    return;
+  }
   var groups=[],i,x,rows;
   for(i=0;i<CSMAP_LAYERS.length;i++){
     x=CSMAP_LAYERS[i];
@@ -500,15 +1203,37 @@ function drawList(){
   }
   bd.innerHTML=groups.map(function(g){
     return (nOn>1?'<div class="cs-list-k">'+esc(g.n)+'</div>':'')+g.rows.map(function(p){
-      return '<button type="button" class="cs-list-it'+(CS_SEL===p.id?' on':'')+'" data-cs-go="'+esc(p.id)+'"><b>'+esc(p.place||'未命名')+'</b><span class="mut">'+esc(yearLab(p.y))+'</span></button>';
+      return '<button type="button" class="cs-list-it'+(CS_SEL===p.id?' on':'')+'" data-cs-go="'+esc(p.id)+'"><b>'+esc(p.place||'未命名')+'</b><span class="mut">'+esc((q?((p.period||'')+' · '):'')+yearRangeLab(p))+'</span></button>';
     }).join('');
   }).join('');
   bindGo(bd);
 }
 
-function onChrome(){ensureDom();drawList();enhanceNote();fitEra();invalidate()}
+function onChrome(){ensureDom();enhanceChrome();drawList();enhanceNote();if(yearModeOf(csmapGet())==='era'&&!PLAY_T)fitEra();invalidate()}
 function onCard(){enhanceCard($('cs_card'))}
 function onSelect(){drawList()}
+
+function bindMoves(){
+  if(!CS_LAYER||typeof L==='undefined')return;
+  var vis=typeof csmapVisible==='function'?csmapVisible():[];
+  CS_LAYER.eachLayer(function(mk){
+    var p=matchMarker(mk,vis);if(!p)return;
+    bindMove(mk,p);
+  });
+}
+function doLookup(q){
+  var msg=$('cs_lookupMsg'),btn=$('cs_lookup');
+  if(msg)msg.textContent='正在查找…';
+  if(btn)btn.disabled=true;
+  lookupWiki(q).then(function(data){
+    if(msg)msg.textContent='找到「'+data.title+'」，已打开表单，请核对后保存。来源：中文维基百科 / 维基数据。';
+    fillFormFromLookup(data);
+    if(isMobile())toggleList(false);
+  }).catch(function(e){
+    if(msg)msg.textContent=(e&&e.message)||'查找失败，请检查网络或改用其他名称。';
+    toast((e&&e.message)||'查找失败');
+  }).then(function(){if(btn)btn.disabled=false});
+}
 
 function boot(){
   try{window.csmapPanelOk=1}catch(e){}
@@ -537,6 +1262,25 @@ boot.userNote=userNote;
 boot.presetNote=presetNote;
 boot.readNoteForm=readNoteForm;
 boot.saveNote=saveNote;
+boot.yearSpan=yearSpan;
+boot.inYearWindow=inYearWindow;
+boot.yearModeOf=yearModeOf;
+boot.visibleByYear=visibleByYear;
+boot.parseChain=parseChain;
+boot.findByName=findByName;
+boot.relList=relList;
+boot.syncRelForLink=syncRelForLink;
+boot.yearFull=yearFull;
+boot.yearRangeLab=yearRangeLab;
+boot.shortIntro=shortIntro;
+boot.goToPoint=goToPoint;
+boot.openChainForm=openChainForm;
+boot.runChain=runChain;
+boot.addSeqLink=addSeqLink;
+boot.lookupWiki=lookupWiki;
+boot.fillFormFromLookup=fillFormFromLookup;
+boot.setYearMode=setYearMode;
+boot.setBaseMode=setBaseMode;
 return boot;
 })();
 if(typeof csmapPanelBoot==='function')csmapPanelBoot();
