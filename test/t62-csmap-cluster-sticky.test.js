@@ -29,9 +29,9 @@ function loadPileFns() {
   return ctx;
 }
 
-test('APP_VER 2026120410 under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120410);
-  assert.match(html, /var APP_VER=2026120410;/);
+test('APP_VER 2026120411 under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120411);
+  assert.match(html, /var APP_VER=2026120411;/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
 
