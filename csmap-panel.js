@@ -1470,7 +1470,14 @@ function wrapFns(){
       else if(row.img==null&&CS_EDIT&&CS_EDIT.img)row.img=CS_EDIT.img;
       if($('cs_f_rel'))row.rel=$('cs_f_rel').value;
       else if(row.rel==null&&CS_EDIT&&CS_EDIT.rel)row.rel=CS_EDIT.rel;
-      return sp.call(this,row);
+      var nm=normPlaceName(row.place),dups=nm?exactPlacePoints(null,nm).filter(function(p){return p.id!==row.id}):[];
+      if(dups.length&&CS_NAME_OK!==nm&&CS_NAME_OK!==String(row.place||'').trim()){
+        if(typeof confirm==='function'&&!confirm(nameDupConfirm(String(row.place||'').trim(),dups)))return;
+        CS_NAME_OK=nm;
+      }
+      var saved=sp.call(this,row);
+      CS_NAME_OK=null;
+      return saved;
     };
     csmapSavePoint._t55=1;
   }
@@ -2122,6 +2129,80 @@ function defListKinds(){return{person:true,event:false,landmark:false,battle:fal
 var LIST_KINDS=defListKinds();
 function listKindsOf(o){var d={person:false,event:false,landmark:false,battle:false,capital:false},i,k;if(o==null)return defListKinds();for(i=0;i<CSMAP_LAYERS.length;i++){k=CSMAP_LAYERS[i].k;d[k]=!!o[k]}return d}
 function eraListed(s){s=s||csmapGet();return visibleByYear(s,csmapLivePoints(s))}
+function normPlaceName(s){return String(s||'').replace(/\s+/g,'').trim()}
+function exactPlacePoints(s,name,pts){
+  name=normPlaceName(name);
+  pts=pts||(typeof csmapLivePoints==='function'?csmapLivePoints(s):[]);
+  if(!name)return [];
+  return pts.filter(function(p){return p&&!p.del&&normPlaceName(p.place)===name});
+}
+function searchAddState(s,kinds,q){
+  q=String(q||'').trim();
+  var exact=q?exactPlacePoints(s,q):[],vis=listPoints(s,kinds,q),ids={},related;
+  exact.forEach(function(p){ids[p.id]=1});
+  related=vis.filter(function(p){return !ids[p.id]});
+  return {q:q,exact:exact,related:related,canAdd:!!q,warn:!!(q&&exact.length)};
+}
+function nameDupConfirm(name,exact){
+  var bits=(exact||[]).map(function(p){return [p.period||'',p.y!=null?yearRangeLab(p):''].filter(Boolean).join(' ')}).filter(Boolean);
+  return '已有'+(exact&&exact.length>1?exact.length+' 个':'')+'同名点「'+name+'」'+(bits.length?('（'+bits.join('；')+'）'):'')+'。仍要再添加一个（例如另一个时代）？';
+}
+var CS_NAME_OK=null;
+function startAddNamed(name,confirmed){
+  name=String(name||'').trim();
+  if(!name)return;
+  var exact=exactPlacePoints(null,name);
+  if(exact.length&&!confirmed){
+    if(typeof confirm==='function'&&!confirm(nameDupConfirm(name,exact)))return;
+  }
+  CS_NAME_OK=name;
+  var it=typeof csmapBlank==='function'?csmapBlank():{place:'',kind:'capital',layers:['capital']};
+  it.place=name;
+  CS_EDIT=it;
+  if(typeof toast==='function')toast('请在地图上选定位置，并核对年代和类型');
+  if(typeof csmapBeginPick==='function')csmapBeginPick(it);
+  else if(typeof csmapOpenForm==='function')csmapOpenForm(it,CS_FORM_LL);
+  return it;
+}
+function lookupBoxHtml(q,exact){
+  var has=!!(exact&&exact.length);
+  var hint=has?('已有'+exact.length+' 个同名点「'+esc(q)+'」。可打开已有的，或确认后再添加（例如另一个时代）。'):('应用内没有叫「'+esc(q)+'」的点。可以直接查中文维基百科 / 维基数据（浏览器无法直接读取百度百科），或直接添加。');
+  var addLab=has?('仍要添加「'+esc(q)+'」'):('查找并添加「'+esc(q)+'」');
+  return '<div class="cs-lookup"><p class="mut" style="margin:0 0 6px">'+hint+'</p>'+
+    '<div class="row cs-lookup-btns">'+
+    '<button type="button" class="btn sm" id="cs_lookup">'+addLab+'</button>'+
+    '<button type="button" class="btn sec sm" id="cs_lookupDirect">直接添加</button>'+
+    '</div><div id="cs_lookupMsg" class="mut" style="margin-top:6px"></div></div>';
+}
+function bindLookupBox(q,exact){
+  exact=exact||[];
+  function gate(fn){
+    return function(){
+      if(exact.length){
+        if(typeof confirm==='function'&&!confirm(nameDupConfirm(q,exact)))return;
+        CS_NAME_OK=q;
+      }
+      fn();
+    };
+  }
+  if($('cs_lookup'))$('cs_lookup').onclick=gate(function(){doLookup(q)});
+  if($('cs_lookupDirect'))$('cs_lookupDirect').onclick=gate(function(){startAddNamed(q,true)});
+}
+function listItemHtml(p,q){
+  return '<button type="button" class="cs-list-it'+(CS_SEL===p.id?' on':'')+'" data-cs-go="'+esc(p.id)+'"><b>'+esc(p.place||'未命名')+'</b><span class="mut">'+esc((q?((p.period||'')+' · '):'')+yearRangeLab(p))+'</span></button>';
+}
+function listGroupsHtml(rows,nOn,q){
+  var groups=[],i,x,part;
+  for(i=0;i<CSMAP_LAYERS.length;i++){
+    x=CSMAP_LAYERS[i];
+    if(!LIST_KINDS[x.k])continue;
+    part=rows.filter(function(p){return csmapKindOf(p)===x.k});
+    if(part.length)groups.push({n:x.n,rows:part});
+  }
+  return groups.map(function(g){
+    return (nOn>1?'<div class="cs-list-k">'+esc(g.n)+'</div>':'')+g.rows.map(function(p){return listItemHtml(p,q)}).join('');
+  }).join('');
+}
 function listPoints(s,kinds,q){
   s=s||csmapGet();kinds=listKindsOf(kinds||LIST_KINDS);
   q=q==null?'':String(q).trim();
@@ -2155,33 +2236,37 @@ function setListKind(k,on){
 }
 function drawList(){
   var bd=$('cs_listBd');if(!bd)return;
-  var s=csmapGet(),era=csmapEraOf(s.year),vis=listPoints(s,LIST_KINDS,$('cs_listQ')?$('cs_listQ').value:'');
+  var s=csmapGet(),era=csmapEraOf(s.year),qel=$('cs_listQ'),q=qel?String(qel.value||'').trim():'';
+  var vis=listPoints(s,LIST_KINDS,q),st=q?searchAddState(s,LIST_KINDS,q):null;
   var hd=$('cs_list')&&$('cs_list').querySelector('.cs-list-hd b');
   var nOn=CSMAP_LAYERS.filter(function(x){return LIST_KINDS[x.k]}).length;
-  var qel=$('cs_listQ'),q=qel?String(qel.value||'').trim():'';
-  if(hd)hd.textContent=(q||yearModeOf(s)==='all'?'全部':(yearModeOf(s)==='junction'?junctionLab(nearestJunction(s.year),false):(era?era.n:'本时期')))+' · '+vis.length;
-  if($('cs_count')){var all=csmapLivePoints(s).length;$('cs_count').textContent=(yearModeOf(s)==='junction'?'交接 ':'本期 ')+vis.length+' 个点 · 共 '+all+' 个'}
+  var head;
+  if(q&&st)head='「'+q+'」 · 同名 '+st.exact.length+(st.related.length?(' · 相关 '+st.related.length):'');
+  else head=(yearModeOf(s)==='all'?'全部':(yearModeOf(s)==='junction'?junctionLab(nearestJunction(s.year),false):(era?era.n:'本时期')))+' · '+vis.length;
+  if(hd)hd.textContent=head;
+  if($('cs_count')){var all=csmapLivePoints(s).length;$('cs_count').textContent=(yearModeOf(s)==='junction'?'交接 ':'本期 ')+(q&&st?st.exact.length:vis.length)+' 个点 · 共 '+all+' 个'}
   drawKinds();
   if(!nOn){bd.innerHTML='<p class="mut" style="margin:8px">请选择要查看的类型，可多选。</p>';return}
-  if(!vis.length){
-    var empty='<p class="mut" style="margin:8px">'+(q?'没有找到「'+esc(q)+'」。':'这一筛选下没有这类条目。可改选类型、筛选或换一个朝代。')+'</p>';
-    if(q)empty+='<div class="cs-lookup"><p class="mut" style="margin:0 0 6px">应用内没有这条。可以直接查中文维基百科 / 维基数据（浏览器无法直接读取百度百科）。</p><button type="button" class="btn sm" id="cs_lookup">查找并添加「'+esc(q)+'」</button><div id="cs_lookupMsg" class="mut" style="margin-top:6px"></div></div>';
-    bd.innerHTML=empty;
-    if($('cs_lookup'))$('cs_lookup').onclick=function(){doLookup(q)};
+  if(q){
+    var html='';
+    if(st.exact.length){
+      html+='<div class="cs-list-k">同名点</div>'+st.exact.map(function(p){return listItemHtml(p,q)}).join('');
+    }
+    if(st.related.length){
+      html+='<div class="cs-list-k">相关</div><p class="mut cs-list-ref">这些条目提到了「'+esc(q)+'」，但名称不是这个。</p>'+listGroupsHtml(st.related,nOn,q);
+    }
+    if(!st.exact.length&&!st.related.length)html+='<p class="mut" style="margin:8px">没有找到「'+esc(q)+'」。</p>';
+    html+=lookupBoxHtml(q,st.exact);
+    bd.innerHTML=html;
+    bindGo(bd);
+    bindLookupBox(q,st.exact);
     return;
   }
-  var groups=[],i,x,rows;
-  for(i=0;i<CSMAP_LAYERS.length;i++){
-    x=CSMAP_LAYERS[i];
-    if(!LIST_KINDS[x.k])continue;
-    rows=vis.filter(function(p){return csmapKindOf(p)===x.k});
-    if(rows.length)groups.push({n:x.n,rows:rows});
+  if(!vis.length){
+    bd.innerHTML='<p class="mut" style="margin:8px">这一筛选下没有这类条目。可改选类型、筛选或换一个朝代。</p>';
+    return;
   }
-  bd.innerHTML=groups.map(function(g){
-    return (nOn>1?'<div class="cs-list-k">'+esc(g.n)+'</div>':'')+g.rows.map(function(p){
-      return '<button type="button" class="cs-list-it'+(CS_SEL===p.id?' on':'')+'" data-cs-go="'+esc(p.id)+'"><b>'+esc(p.place||'未命名')+'</b><span class="mut">'+esc((q?((p.period||'')+' · '):'')+yearRangeLab(p))+'</span></button>';
-    }).join('');
-  }).join('');
+  bd.innerHTML=listGroupsHtml(vis,nOn,'');
   bindGo(bd);
 }
 
@@ -2202,6 +2287,7 @@ function bindMoves(){
 }
 function doLookup(q){
   var msg=$('cs_lookupMsg'),btn=$('cs_lookup');
+  q=String(q||'').trim();
   if(msg)msg.textContent='正在查找…';
   if(btn)btn.disabled=true;
   lookupWiki(q).then(function(data){
@@ -2662,6 +2748,12 @@ boot.fitEra=fitEra;
 boot.drawList=drawList;
 boot.toggleList=toggleList;
 boot.listPoints=listPoints;
+boot.exactPlacePoints=exactPlacePoints;
+boot.searchAddState=searchAddState;
+boot.normPlaceName=normPlaceName;
+boot.nameDupConfirm=nameDupConfirm;
+boot.startAddNamed=startAddNamed;
+boot.lookupBoxHtml=lookupBoxHtml;
 boot.listKinds=function(){return listKindsOf(LIST_KINDS)};
 boot.setListKind=setListKind;
 boot.defListKinds=defListKinds;
