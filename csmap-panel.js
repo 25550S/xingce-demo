@@ -4,7 +4,7 @@ try{if(typeof CS_FOCUS_LINK==="undefined")CS_FOCUS_LINK=null}catch(e){}
 try{if(typeof CS_FOCUS_CHAIN==="undefined")CS_FOCUS_CHAIN=null}catch(e){}
 function yearLab(y){y=+y;if(!isFinite(y))return '';return y<0?('前'+Math.abs(y)):String(y)}
 function kindName(p){var k=csmapKindOf(p),x;for(x=0;x<CSMAP_LAYERS.length;x++)if(CSMAP_LAYERS[x].k===k)return CSMAP_LAYERS[x].n;return ''}
-function invalidate(){try{if(CS_MAP)CS_MAP.invalidateSize()}catch(e){}}
+function invalidate(){try{if(CS_MAP)CS_MAP.invalidateSize()}catch(e){}ensureMapPan()}
 function isMobile(){try{return !!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches)}catch(e){return false}}
 
 function ensureDom(){
@@ -939,40 +939,67 @@ function fitChain(pts){
   }catch(e){}
 }
 
+function ensureMapPan(){
+  try{if(CS_MAP&&CS_MAP.dragging&&!CS_MAP.dragging.enabled())CS_MAP.dragging.enable()}catch(e){}
+}
 function bindMove(mk,p){
   if(!mk||!p||mk._csMove||!CS_MAP)return;
   if(mk.getElement&&mk.getElement()&&mk.getElement().classList.contains('cs-cluster'))return;
   mk._csMove=1;
-  var timer=null,start=null,armed=false;
+  var timer=null,start=null,armed=false,moving=false;
+  // Pins are created draggable so long-press can move them; keep disabled until armed
+  try{if(mk.dragging&&mk.dragging.enabled())mk.dragging.disable()}catch(e){}
   function clearT(){if(timer){clearTimeout(timer);timer=null}}
   function arm(ev){
     if(CS_PICK||CS_LINK_ON)return;
-    armed=false;start=ev&&ev.latlng?ev.latlng:mk.getLatLng();
+    armed=false;moving=false;start=ev&&ev.latlng?ev.latlng:mk.getLatLng();
     clearT();
     timer=setTimeout(function(){
       timer=null;armed=true;
       try{
+        // Only disable map pan once pin-move is actually armed; always pair with release handlers
         if(CS_MAP.dragging)CS_MAP.dragging.disable();
         if(mk.dragging)mk.dragging.enable();
         var el=mk.getElement&&mk.getElement();if(el)el.classList.add('cs-hold');
         toast('可以拖到新位置后松开');
-      }catch(e){}
+      }catch(e){ensureMapPan()}
     },480);
   }
   function cancel(){
     clearT();
-    if(!armed)return;
-    armed=false;
-    try{if(mk.dragging)mk.dragging.disable();if(CS_MAP.dragging)CS_MAP.dragging.enable()}catch(e){}
+    var was=armed||moving;
+    armed=false;moving=false;
+    try{if(mk.dragging)mk.dragging.disable()}catch(e){}
+    ensureMapPan();
     var el=mk.getElement&&mk.getElement();if(el)el.classList.remove('cs-hold');
+    return was;
+  }
+  function onRelease(){
+    // Critical: if long-press armed but user never dragend, map.dragging must be restored
+    if(timer)clearT();
+    if(armed&&!moving)cancel();
+    else if(!moving)ensureMapPan();
   }
   mk.on('mousedown',function(e){if(e.originalEvent&&e.originalEvent.button)return;arm(e)});
-  mk.on('touchstart',function(e){arm(e)});
-  mk.on('mouseup',function(){if(!armed)clearT()});
+  mk.on('touchstart',function(e){arm(e)},{passive:true});
+  mk.on('mouseup',onRelease);
+  mk.on('touchend',onRelease);
+  mk.on('touchcancel',onRelease);
+  // If pointer leaves the pin after arming without dragend, still restore pan
+  mk.on('mouseout',function(){if(armed&&!moving){/* keep armed until mouseup on map */}});
+  if(CS_MAP&&!CS_MAP._csPanRelease){
+    CS_MAP._csPanRelease=1;
+    CS_MAP.on('mouseup',function(){onRelease();ensureMapPan()});
+    CS_MAP.on('dragstart',function(){clearT();armed=false});
+  }
   mk.on('mousemove',function(e){
     if(!timer||!start||!e.latlng)return;
     var d=CS_MAP.latLngToLayerPoint(start).distanceTo(CS_MAP.latLngToLayerPoint(e.latlng));
-    if(d>10)clearT();
+    if(d>10)clearT(); // user is panning / moving — do not arm pin-drag
+  });
+  mk.on('dragstart',function(){
+    moving=true;armed=true;clearT();
+    try{if(CS_MAP.dragging)CS_MAP.dragging.disable()}catch(e){}
   });
   mk.on('dragend',function(e){
     var ll=mk.getLatLng();
@@ -986,6 +1013,7 @@ function bindMove(mk,p){
     csmapSave();
     SPIDER_OPEN=null;
     csmapRefreshMap();
+    ensureMapPan();
     toast('已更新位置');
     setTimeout(function(){if(HOLD.ignoreClick===p.id)HOLD.ignoreClick=null},400);
   });
@@ -1807,6 +1835,7 @@ function bindMoves(){
     var p=matchMarker(mk,vis);if(!p)return;
     bindMove(mk,p);
   });
+  ensureMapPan();
 }
 function doLookup(q){
   var msg=$('cs_lookupMsg'),btn=$('cs_lookup');
@@ -1896,6 +1925,8 @@ boot.runDirectedContacts=runDirectedContacts;
 boot.upsertDirectedLink=upsertDirectedLink;
 boot.showChoices=showChoices;
 boot.csmapDrawLinkFancy=csmapDrawLinkFancy;
+boot.ensureMapPan=ensureMapPan;
+boot.bindMove=bindMove;
 boot.csLinkBendAuto=csLinkBendAuto;
 boot.csLinkCurvePts=csLinkCurvePts;
 boot.focusLink=focusLink;
