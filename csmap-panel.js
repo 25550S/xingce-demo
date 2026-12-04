@@ -48,6 +48,7 @@ function ensureDom(){
       setListKind(b.getAttribute('data-cs-list-kind'));
     });
   }
+  ensureGeoSearch();
 }
 
 
@@ -1607,6 +1608,29 @@ function setGeoSearchMsg(t){
   if(!m)return;
   if(t){m.textContent=t;m.removeAttribute('hidden')}
   else{m.textContent='';m.setAttribute('hidden','')}
+  syncGeoClose();
+}
+function geoResultsOpen(){
+  var list=$('cs_geoHits'),msg=$('cs_geoMsg');
+  return!!((list&&!list.hidden&&list.innerHTML)||(msg&&!msg.hidden&&String(msg.textContent||'').trim()));
+}
+function syncGeoClose(){
+  var close=$('cs_geoClose');
+  if(!close)return;
+  if(geoResultsOpen())close.removeAttribute('hidden');
+  else close.setAttribute('hidden','');
+}
+function hideGeoResults(){
+  var list=$('cs_geoHits');
+  if(list){list.innerHTML='';list.setAttribute('hidden','');list._hits=null}
+  var m=$('cs_geoMsg');
+  if(m){m.textContent='';m.setAttribute('hidden','')}
+  syncGeoClose();
+}
+function geoSearchContains(t){
+  var box=$('cs_geoSearch');
+  if(!box||!t)return false;
+  try{return t===box||(box.contains&&box.contains(t))}catch(e){return false}
 }
 function runGeoSearch(){
   var q=$('cs_geoQ')?String($('cs_geoQ').value||'').trim():'';
@@ -1629,6 +1653,7 @@ function runGeoSearch(){
         list._hits=hits;
       }else{list.innerHTML='';list.setAttribute('hidden','')}
     }
+    syncGeoClose();
     return hits;
   }).catch(function(e){
     done();
@@ -1636,20 +1661,31 @@ function runGeoSearch(){
     return [];
   });
 }
-function ensureGeoSearch(){
-  if(typeof document==='undefined')return;
-  var stage=$('cs_stage');
-  if(!stage||$('cs_geoSearch'))return;
-  var box=document.createElement('div');
-  box.id='cs_geoSearch';box.className='cs-geo-search';
-  box.innerHTML='<input id="cs_geoQ" type="search" placeholder="查找地点（只移动地图）" aria-label="查找地图地点" autocomplete="off">'+
-    '<button type="button" class="btn sec sm" id="cs_geoGo">定位</button>'+
-    '<div id="cs_geoMsg" class="mut" hidden></div>'+
-    '<div id="cs_geoHits" class="cs-geo-hits" hidden></div>';
-  stage.appendChild(box);
-  if($('cs_geoGo'))$('cs_geoGo').onclick=function(){runGeoSearch()};
-  if($('cs_geoQ'))$('cs_geoQ').addEventListener('keydown',function(e){if(e&&e.key==='Enter'){e.preventDefault();runGeoSearch()}});
-  var list=$('cs_geoHits');
+function bindGeoSearchDismiss(box){
+  if(!box||box._csDismiss)return;
+  box._csDismiss=1;
+  var q=$('cs_geoQ'),close=$('cs_geoClose'),list=$('cs_geoHits');
+  if(close)close.onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}hideGeoResults()};
+  function onClear(){
+    var el=$('cs_geoQ');
+    if(!el||String(el.value||'').trim())return;
+    hideGeoResults();
+  }
+  if(q){
+    q.addEventListener('input',onClear);
+    q.addEventListener('search',onClear);
+  }
+  if(typeof document!=='undefined'&&!document._csGeoDismiss){
+    document._csGeoDismiss=1;
+    document.addEventListener('keydown',function(e){if(e&&e.key==='Escape')hideGeoResults()});
+    function onOut(e){
+      var t=e&&(e.target||(e.touches&&e.touches[0]&&e.touches[0].target));
+      if(geoSearchContains(t))return;
+      hideGeoResults();
+    }
+    document.addEventListener('mousedown',onOut,true);
+    document.addEventListener('touchstart',onOut,{capture:true,passive:true});
+  }
   if(list&&!list._csB){
     list._csB=1;
     list.addEventListener('click',function(e){
@@ -1660,6 +1696,47 @@ function ensureGeoSearch(){
       setGeoSearchMsg('已定位到「'+(h.label||'')+'」。这只会移动地图，不会添加知识点。');
     });
   }
+}
+function ensureGeoSearch(){
+  if(typeof document==='undefined')return;
+  var side=$('cs_list');
+  if(!side)return;
+  var box=$('cs_geoSearch');
+  if(box&&box.parentNode!==side){
+    try{box.parentNode.removeChild(box)}catch(e){}
+    box=null;
+  }
+  if(!box){
+    box=document.createElement('div');
+    box.id='cs_geoSearch';box.className='cs-geo-search';
+    box.innerHTML='<div class="cs-geo-side-lab" id="cs_geoLab">查找地点（只移动地图）</div>'+
+      '<div class="cs-geo-side-row">'+
+      '<input id="cs_geoQ" type="search" placeholder="如：临淄、泰山" aria-label="查找地点（只移动地图）" autocomplete="off">'+
+      '<button type="button" class="btn sec sm" id="cs_geoGo">定位</button>'+
+      '</div>'+
+      '<div class="cs-geo-side-status">'+
+      '<div id="cs_geoMsg" class="mut" hidden></div>'+
+      '<button type="button" class="btn sec sm" id="cs_geoClose" hidden aria-label="关闭地点结果">关闭</button>'+
+      '</div>'+
+      '<div id="cs_geoHits" class="cs-geo-hits" hidden></div>';
+  }
+  var q=$('cs_listQ');
+  if(q&&q.parentNode===side){
+    if(box.parentNode!==side||box.nextSibling!==q)side.insertBefore(box,q);
+  }else if(box.parentNode!==side){
+    var bd=$('cs_listBd');
+    if(bd&&bd.parentNode===side)side.insertBefore(box,bd);
+    else side.appendChild(box);
+  }
+  if($('cs_geoGo')&&!$('cs_geoGo')._csBound){
+    $('cs_geoGo')._csBound=1;
+    $('cs_geoGo').onclick=function(){runGeoSearch()};
+  }
+  if($('cs_geoQ')&&!$('cs_geoQ')._csBound){
+    $('cs_geoQ')._csBound=1;
+    $('cs_geoQ').addEventListener('keydown',function(e){if(e&&e.key==='Enter'){e.preventDefault();runGeoSearch()}});
+  }
+  bindGeoSearchDismiss(box);
 }
 function beginGeoAdd(it){
   it=it||(typeof csmapBlank==='function'?csmapBlank():{place:''});
@@ -3110,6 +3187,10 @@ boot.offerPreview=offerPreview;
 boot.showPlaceCard=showPlaceCard;
 boot.acceptHit=acceptHit;
 boot.runGeoSearch=runGeoSearch;
+boot.hideGeoResults=hideGeoResults;
+boot.geoResultsOpen=geoResultsOpen;
+boot.ensureGeoSearch=ensureGeoSearch;
+boot.syncGeoClose=syncGeoClose;
 boot.geoMissText=geoMissText;
 boot.clearGeoCache=clearGeoCache;
 boot.setGeoFetch=setGeoFetch;

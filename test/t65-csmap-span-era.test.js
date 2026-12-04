@@ -122,9 +122,9 @@ function taiFixture() {
   return {A, s, boot, tai, onlyChunqiu};
 }
 
-test('APP_VER is 2026120412 under 1MB and changelog mentions span visibility', () => {
-  assert.equal(appVer.appVer, 2026120412);
-  assert.match(html, /var APP_VER=2026120412;/);
+test('APP_VER is 2026120413 under 1MB and changelog mentions span visibility', () => {
+  assert.equal(appVer.appVer, 2026120413);
+  assert.match(html, /var APP_VER=2026120413;/);
   assert.match(html, /\{ver:2026120411,items:\['跨朝至今可见'\]/);
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes');
