@@ -1624,7 +1624,7 @@ function addClusterMarker(g){
   cx/=pts.length;cy/=pts.length;
   title=(pts[0].place||'点')+' 等'+pts.length+'个';
   icon=L.divIcon({className:'cs-pin cs-cluster',html:'<i style="background:'+col+'"><b>'+pts.length+'</b></i><span class="cs-lab">'+esc(title)+'</span>',iconSize:[0,0],iconAnchor:[0,0]});
-  mk=L.marker(L.latLng(cx,cy),{icon:icon,keyboard:true,title:title});
+  mk=L.marker(L.latLng(cx,cy),{icon:icon,keyboard:true,bubblingMouseEvents:true,title:title});
   mk._csCluster=g.key;
   mk.on('click',function(e){
     L.DomEvent.stop(e);

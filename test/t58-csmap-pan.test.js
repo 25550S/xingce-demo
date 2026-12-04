@@ -44,3 +44,18 @@ test('map action overlays do not block pan through empty areas', () => {
   assert.match(css, /\.cs-map-actions\{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.cs-map-actions \.btn\{[^}]*pointer-events:\s*auto/);
 });
+
+test('point and cluster markers bubble mouse events so piles do not block pan', () => {
+  // Leaflet Marker defaults bubblingMouseEvents:false, which stops mousedown and blocks map drag
+  assert.match(html, /L\.marker\(\[p\.lat,p\.lng\],\{[^}]*bubblingMouseEvents:true/);
+  assert.match(panelSrc, /L\.marker\(L\.latLng\(cx,cy\),\{[^}]*bubblingMouseEvents:true/);
+});
+
+test('cluster markers skip bindMove long-press (click opens spider only)', () => {
+  assert.match(panelSrc, /classList\.contains\('cs-cluster'\)\)return/);
+  assert.match(panelSrc, /function addClusterMarker\(/);
+});
+
+test('pin labels do not capture pointer events', () => {
+  assert.match(css, /\.cs-lab\{[^}]*pointer-events:\s*none/);
+});
