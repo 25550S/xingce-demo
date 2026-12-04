@@ -69,9 +69,9 @@ function loadPanel(A, state) {
   )(state, notes, dom);
 }
 
-test('APP_VER 2026120411 under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120411);
-  assert.match(html, /var APP_VER=2026120411;/);
+test('APP_VER 2026120412 under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120412);
+  assert.match(html, /var APP_VER=2026120412;/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
 
@@ -188,4 +188,57 @@ test('T-57 mid-line arrows, fan bends, pin padding', () => {
   assert.match(css, /\.cs-arr\.mid/);
   // destination-end .88 placement removed from fancy path
   assert.doesNotMatch(panelSrc, /p1\.x\+\(p2\.x-p1\.x\)\*\.88/);
+});
+
+
+test('编辑联系 can save empty text and deletes all of that point\'s links', () => {
+  const A = make();
+  const points = [
+    {id: 'huan', place: '齐桓公', people: '齐桓公', y: -685, lat: 36.8, lng: 118.3, kind: 'person', layers: ['person'], period: '春秋'},
+    {id: 'guan', place: '管仲', people: '管仲', y: -685, lat: 36.7, lng: 118.2, kind: 'person', layers: ['person'], period: '春秋'},
+    {id: 'linzi', place: '临淄', y: -685, lat: 36.8, lng: 118.3, kind: 'capital', layers: ['capital'], period: '春秋'},
+    {id: 'song', place: '宋襄公', people: '宋襄公', y: -650, lat: 34.4, lng: 115.6, kind: 'person', layers: ['person'], period: '春秋'}
+  ].map(p => A.csmapNormPoint(p));
+  const links = [
+    A.csmapNormLink({id: 'l1', a: 'huan', b: 'guan', note: '辅佐', kind: 'seq', dir: 'ab'}),
+    A.csmapNormLink({id: 'l2', a: 'huan', b: 'linzi', note: '都城', kind: 'seq', dir: 'ab'}),
+    A.csmapNormLink({id: 'l3', a: 'song', b: 'linzi', note: '无关联系', kind: 'seq', dir: 'ab'})
+  ];
+  const state = A.normCsmap({year: -650, points, links, layers: A.csmapDefLayers()});
+  const {boot, S, dom} = loadPanel(A, state);
+  const huan = S.csmap.points.find(p => p.id === 'huan');
+  boot.runDirectedContacts('', {anchor: huan, replace: true, replaceForId: 'huan'});
+  assert.notEqual(dom._toast, '请先填写联系');
+  assert.equal(dom._toast, '已清空联系');
+  assert.ok(dom._saved >= 1, 'empty replace must still save');
+  const liveHuan = S.csmap.links.filter(l => !l.del && (l.a === 'huan' || l.b === 'huan'));
+  assert.equal(liveHuan.length, 0, 'all of this point\'s links are gone');
+  assert.ok(S.csmap.links.some(l => l.id === 'l1' && l.del), 'soft-delete for sync');
+  assert.ok(S.csmap.links.some(l => l.id === 'l2' && l.del));
+  const other = S.csmap.links.filter(l => !l.del && l.id === 'l3');
+  assert.equal(other.length, 1, 'links of other points stay');
+  // whitespace-only is also empty
+  S.csmap.links.forEach(l => { if (l.id === 'l1' || l.id === 'l2') l.del = false; });
+  boot.runDirectedContacts('  \n\n  ', {anchor: huan, replace: true, replaceForId: 'huan'});
+  assert.equal(S.csmap.links.filter(l => !l.del && (l.a === 'huan' || l.b === 'huan')).length, 0);
+});
+
+test('adding with an empty 联系 field saves no links and does not error', () => {
+  const A = make();
+  const points = [
+    {id: 'huan', place: '齐桓公', y: -685, lat: 36.8, lng: 118.3, kind: 'person', layers: ['person'], period: '春秋'},
+    {id: 'guan', place: '管仲', y: -685, lat: 36.7, lng: 118.2, kind: 'person', layers: ['person'], period: '春秋'}
+  ].map(p => A.csmapNormPoint(p));
+  const links = [
+    A.csmapNormLink({id: 'l1', a: 'huan', b: 'guan', note: '辅佐', kind: 'seq', dir: 'ab'})
+  ];
+  const state = A.normCsmap({year: -650, points, links, layers: A.csmapDefLayers()});
+  const {boot, S, dom} = loadPanel(A, state);
+  const saved = dom._saved || 0;
+  boot.runDirectedContacts('', {});
+  assert.notEqual(dom._toast, '请先填写联系');
+  assert.equal(dom._saved || 0, saved, 'non-replace empty does not rewrite links');
+  assert.equal(S.csmap.links.filter(l => !l.del).length, 1, 'existing links stay when not replacing');
+  assert.match(panelSrc, /if\(replaceId\)\{finish\(\);return\}/);
+  assert.doesNotMatch(panelSrc, /请先填写联系/);
 });
