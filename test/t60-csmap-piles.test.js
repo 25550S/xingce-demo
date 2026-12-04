@@ -29,9 +29,9 @@ function loadPileFns() {
   return ctx;
 }
 
-test('APP_VER 2026120410 under 1MB and changelog still mentions pile toggle', () => {
-  assert.equal(appVer.appVer, 2026120410);
-  assert.match(html, /var APP_VER=2026120410;/);
+test('APP_VER 2026120411 under 1MB and changelog still mentions pile toggle', () => {
+  assert.equal(appVer.appVer, 2026120411);
+  assert.match(html, /var APP_VER=2026120411;/);
   assert.match(html, /\{ver:2026120406,items:\['叠点默认散开，点中心可收起'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });

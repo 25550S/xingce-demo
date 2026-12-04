@@ -169,6 +169,26 @@ function yearSpan(p){
   return{y0:y0,y1:y0,open:0};
 }
 function inYearWindow(p,a,b){var s=yearSpan(p);return s.y0<=b&&s.y1>=a}
+function periodEraOf(period){
+  if(typeof csmapPeriodEra==='function')return csmapPeriodEra(period);
+  period=String(period||'').trim();
+  if(!period)return null;
+  if(period==='唐')period='隋唐';
+  var i,e,eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[];
+  for(i=0;i<eras.length;i++){e=eras[i];if(e.n===period||e.short===period)return e}
+  return null;
+}
+function inEra(p,era){
+  if(!era)return true;
+  var s=yearSpan(p),pe=periodEraOf(p&&p.period),y0;
+  if(s.open||s.y0!==s.y1){
+    y0=s.y0;
+    if(pe&&pe.y0<y0)y0=pe.y0;
+    return y0<=era.y1&&s.y1>=era.y0;
+  }
+  if(pe)return pe.k===era.k;
+  return s.y0>=era.y0&&s.y0<=era.y1;
+}
 function yearModeOf(s){s=s||(typeof csmapGet==='function'?csmapGet():{});if(s.yearMode==='handover')return'junction';if(s.yearMode==='year'||s.yearMode==='around'||s.yearMode==='all'||s.yearMode==='junction')return s.yearMode;if(s.yearMode==='era')return s.eraOnly===false?'all':'era';return s.eraOnly===false?'all':'era'}
 var JUNCTION_PAD=40,JUNCTION_LINK_PAD=80;
 function eraShort(e){return (e&&(e.short||e.n))||''}
@@ -367,8 +387,7 @@ function visibleByYear(state,pts){
     if(mode==='year')return inYearWindow(p,year,year);
     if(mode==='around')return inYearWindow(p,year-5,year+5);
     if(mode==='all')return true;
-    if(era&&!csmapInEra(p,era))return false;
-    return true;
+    return inEra(p,era);
   });
 }
 function yearFull(y){y=+y;if(!isFinite(y))return'';return y<0?('公元前 '+Math.abs(y)+' 年'):('公元 '+y+' 年')}
@@ -1403,6 +1422,10 @@ function wrapFns(){
     csmapEraNoteHtml._panel=1;
   }
 
+  if(typeof csmapInEra!=='function'||!csmapInEra._t65){
+    csmapInEra=inEra;
+    csmapInEra._t65=1;
+  }
   if(typeof csmapVisible==='function'&&!csmapVisible._t55){
     csmapVisible=function(state){
       state=state||csmapGet();
@@ -2773,6 +2796,8 @@ boot.readNoteForm=readNoteForm;
 boot.saveNote=saveNote;
 boot.yearSpan=yearSpan;
 boot.inYearWindow=inYearWindow;
+boot.inEra=inEra;
+boot.csmapInEra=inEra;
 boot.yearModeOf=yearModeOf;
 boot.visibleByYear=visibleByYear;
 boot.JUNCTION_PAD=JUNCTION_PAD;

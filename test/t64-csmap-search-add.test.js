@@ -81,9 +81,9 @@ function loadPanel(A, pack) {
 const personOnly = {person: true, event: false, landmark: false, battle: false, capital: false};
 const allKinds = {person: true, event: true, landmark: true, battle: true, capital: true};
 
-test('APP_VER 2026120410 under 1MB and changelog mentions search add', () => {
-  assert.equal(appVer.appVer, 2026120410);
-  assert.match(html, /var APP_VER=2026120410;/);
+test('APP_VER 2026120411 under 1MB and changelog mentions search add', () => {
+  assert.equal(appVer.appVer, 2026120411);
+  assert.match(html, /var APP_VER=2026120411;/);
   assert.match(html, /\{ver:2026120410,items:\['无同名仍可添加'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });

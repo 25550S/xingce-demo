@@ -76,9 +76,9 @@ function loadPanel(A, pack) {
   )(pack, notes);
 }
 
-test('APP_VER is 2026120410 and index.html stays under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120410);
-  assert.match(html, /var APP_VER=2026120410;/);
+test('APP_VER is 2026120411 and index.html stays under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120411);
+  assert.match(html, /var APP_VER=2026120411;/);
   assert.match(html, /\{ver:2026120407,items:\[/);
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes');
