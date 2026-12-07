@@ -150,5 +150,5 @@ test('submit, startSession, sync, backup and update notes all carry option notes
   assert.match(html, /html\[data-theme="dark"\] \.onote/);
   assert.match(html, /bindOnotes\(\)/);
   assert.match(html, /ver:2026120118/);
-  assert.match(html, /可以在选项旁写短笔记/);
+  assert.match(html, /选项短笔记/);
 });

@@ -63,7 +63,7 @@ function loadPanel(A, pack) {
     'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
     'function csmapDefLayers(){return{person:true,event:true,landmark:true,battle:true,capital:true}}' +
     'function csmapNormLink(x){if(!x||!x.a||!x.b||x.a===x.b)return null;return{id:x.id||uid(),a:String(x.a),b:String(x.b),note:String(x.note||""),kind:x.kind==="seq"?"seq":"rel",at:x.at||"",upd:x.upd||"",del:!!x.del}}' +
-    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
     'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)return e;if(Math.abs((e.y0+e.y1)/2-y)<Math.abs((best.y0+best.y1)/2-y))best=e}return best}' +
     'function csmapVisible(s){return csmapLivePoints(s)}' +
     'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
@@ -97,9 +97,9 @@ function fixture(extraPts, extraLinks) {
   return {A, boot, pack};
 }
 
-test('APP_VER 2026120413 under 1MB and changelog mentions 交接', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER 2026120701 under 1MB and changelog mentions 交接', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.match(html, /\{ver:2026120409,items:\['交接可看两朝边界'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
@@ -111,7 +111,7 @@ test('year-filter row has 交接 beside the other four pills; phone pills do not
   assert.match(css, /cs-year-modes button\{padding:5px 8px/);
 });
 
-test('nearest boundary: late 商 / 前1046 is 商–西周; early 商 is 夏–商; mid-Han prefers 汉–魏晋', () => {
+test('nearest boundary: late 商 / 前1046 is 商–西周; early 商 is 夏–商; mid-汉 prefers 西汉–东汉', () => {
   const {boot} = fixture();
   const shangZhou = boot.nearestJunction(-1046);
   assert.equal(shangZhou.a.k, 'shang');
@@ -121,13 +121,14 @@ test('nearest boundary: late 商 / 前1046 is 商–西周; early 商 is 夏–�
   assert.equal(boot.nearestJunction(-1100).key, 'shang|xizhou');
   assert.equal(boot.nearestJunction(-1550).key, 'xia|shang');
   assert.equal(boot.nearestJunction(-1600).key, 'xia|shang');
-  assert.equal(boot.nearestJunction(50).key, 'han|weijin', 'mid-Han nearer 汉–魏晋');
-  assert.equal(boot.nearestJunction(7).key, 'han|weijin', 'tie at mid-Han prefers the upcoming 汉–魏晋 joint');
-  assert.equal(boot.nearestJunction(-100).key, 'qin|han');
+  assert.equal(boot.nearestJunction(50).key, 'xihan|donghan', 'mid-西汉/东汉 nearer 西汉–东汉');
+  assert.equal(boot.nearestJunction(7).key, 'xihan|donghan', 'near 25 prefers 西汉–东汉 joint');
+  assert.equal(boot.nearestJunction(-100).key, 'qin|xihan');
   assert.equal(boot.nearestJunction(1949).key, 'modern|prc');
-  assert.equal(boot.eraJoints().length, boot ? 16 : 16);
+  assert.equal(boot.eraJoints().length, 22);
   const keys = boot.eraJoints().map((j) => j.key);
-  assert.ok(keys.includes('sanhuang|xia') && keys.includes('qing|modern') && keys.includes('song|yuan'));
+  assert.ok(keys.includes('sanhuang|xia') && keys.includes('qing|modern') && keys.includes('nansong|yuan'));
+  assert.ok(keys.includes('donghan|sanguo') && keys.includes('nanbeichao|sui') && keys.includes('beisong|nansong'));
 });
 
 test('商–周 交接 includes 牧野 / 武王 / 商纣王 and excludes far-away same-dynasty points', () => {

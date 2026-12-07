@@ -9,9 +9,9 @@ const panelSrc = fs.readFileSync(path.join(root, 'csmap-panel.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'csmap.css'), 'utf8');
 const appVer = JSON.parse(fs.readFileSync(path.join(root, 'app-ver.json'), 'utf8'));
 
-test('APP_VER 2026120413 under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER 2026120701 under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
 

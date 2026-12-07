@@ -61,7 +61,7 @@ function loadPanel(A, pack) {
     'function csmapLiveLinks(o){return ((o||S.csmap).links||[]).filter(function(l){return l&&!l.del})}' +
     'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
     'function csmapDefLayers(){return{person:true,event:true,landmark:true,battle:true,capital:true}}' +
-    'function csmapPeriodEra(period){period=String(period||"").trim();if(!period)return null;if(period==="唐")period="隋唐";var i,e;for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period)return e}return null}' +
+    'function csmapPeriodEra(period){period=String(period||"").trim();if(!period)return null;var i,e;for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period)return e}return null}' +
     'function csmapInEra(p,era){if(!era)return true;var pe=csmapPeriodEra(p&&p.period);if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
     'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)return e;if(Math.abs((e.y0+e.y1)/2-y)<Math.abs((best.y0+best.y1)/2-y))best=e}return best}' +
     'function csmapVisible(s){return csmapLivePoints(s)}' +
@@ -122,9 +122,9 @@ function taiFixture() {
   return {A, s, boot, tai, onlyChunqiu};
 }
 
-test('APP_VER is 2026120413 under 1MB and changelog mentions span visibility', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER is 2026120701 under 1MB and changelog mentions span visibility', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.match(html, /\{ver:2026120411,items:\['跨朝至今可见'\]/);
   const bytes = fs.statSync(path.join(root, 'index.html')).size;
   assert.ok(bytes <= 1048576, 'index.html is ' + bytes + ' bytes');
@@ -133,7 +133,7 @@ test('APP_VER is 2026120413 under 1MB and changelog mentions span visibility', (
 test('春秋→至今 landmark stays visible in later 整个时期 eras, not only the start era', () => {
   const {A, s, boot} = taiFixture();
   s.yearMode = 'era';
-  const later = ['chunqiu', 'zhanguo', 'qin', 'han', 'suitang', 'song', 'qing', 'prc'];
+  const later = ['chunqiu', 'zhanguo', 'qin', 'xihan', 'donghan', 'tang', 'beisong', 'qing', 'prc'];
   later.forEach((k) => {
     const era = eraOf(A, k);
     s.year = era.y0;
@@ -158,14 +158,14 @@ test('a same-era point without yEnd still only appears in that era; exact 至今
   assert.ok(hasId(boot, s, 'u_only_cq'));
   s.year = mid(eraOf(A, 'zhanguo'));
   assert.ok(!hasId(boot, s, 'u_only_cq'), 'no range → not in later era');
-  s.year = mid(eraOf(A, 'han'));
+  s.year = mid(eraOf(A, 'xihan'));
   assert.ok(!hasId(boot, s, 'u_only_cq'));
   assert.ok(hasId(boot, s, 'u_taishan'));
 });
 
 test('yEnd 至今 / now / untilNow all span to later eras; panel overrides stub csmapInEra', () => {
   const {A, s, boot} = taiFixture();
-  const han = eraOf(A, 'han');
+  const han = eraOf(A, 'xihan');
   const cq = eraOf(A, 'chunqiu');
   const xz = eraOf(A, 'xizhou');
   const variants = [
@@ -175,7 +175,7 @@ test('yEnd 至今 / now / untilNow all span to later eras; panel overrides stub 
   ].map((x) => A.csmapNormPoint(Object.assign({place: '泰山标志建筑', kind: 'landmark', layers: ['landmark'], lat: 36.2, lng: 117.1}, x)));
   variants.forEach((p) => {
     assert.equal(p.yEnd, 'now');
-    assert.equal(boot.inEra(p, han), true, p.id + ' in 汉');
+    assert.equal(boot.inEra(p, han), true, p.id + ' in 西汉');
     assert.equal(boot.inEra(p, cq), true, p.id + ' in 春秋');
     assert.equal(boot.inEra(p, xz), false, p.id + ' not in 西周');
   });
@@ -184,19 +184,19 @@ test('yEnd 至今 / now / untilNow all span to later eras; panel overrides stub 
   assert.equal(boot.csmapInEra(p, han), true);
 });
 
-test('preset 都江堰 (战国→至今) appears in 汉 整个时期 but not in 春秋; 汉武帝 stays Han-only', () => {
+test('preset 都江堰 (战国→至今) appears in 西汉 整个时期 but not in 春秋; 汉武帝 stays 西汉-only', () => {
   const {A, s, boot} = taiFixture();
   s.yearMode = 'era';
-  s.year = mid(eraOf(A, 'han'));
+  s.year = mid(eraOf(A, 'xihan'));
   const ids = idsIn(boot, s);
-  assert.ok(ids.includes('p_dujiangyan'), '都江堰 still standing in 汉');
-  assert.ok(ids.includes('p_lingqu'), '灵渠 still standing in 汉');
-  assert.ok(ids.includes('p_wudi'), '汉武帝 in 汉');
+  assert.ok(ids.includes('p_dujiangyan'), '都江堰 still standing in 西汉');
+  assert.ok(ids.includes('p_lingqu'), '灵渠 still standing in 西汉');
+  assert.ok(ids.includes('p_wudi'), '汉武帝 in 西汉');
   s.year = mid(eraOf(A, 'chunqiu'));
   const cq = idsIn(boot, s);
   assert.ok(!cq.includes('p_dujiangyan'), '都江堰 not yet in 春秋');
   assert.ok(!cq.includes('p_wudi'));
-  s.year = mid(eraOf(A, 'suitang'));
+  s.year = mid(eraOf(A, 'tang'));
   assert.ok(idsIn(boot, s).includes('p_dujiangyan'));
 });
 
@@ -216,7 +216,7 @@ test('仅当年 / 前后5年 / 交接 / 所有时期 are unchanged for a 春秋�
   s.year = -1000;
   assert.ok(hasId(boot, s, 'u_taishan'));
   s.yearMode = 'junction';
-  s.year = -206; // 秦–汉交接
+  s.year = -206; // 秦–西汉交接
   assert.ok(hasId(boot, s, 'u_taishan'), '交接 after start still includes open-ended point');
   s.year = -1600; // 夏–商
   const j = boot.nearestJunction(s.year);

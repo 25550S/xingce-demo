@@ -85,9 +85,9 @@ function loadPanel(A, state, hooks) {
 
 const KINDS = ['person', 'event', 'landmark', 'battle', 'capital'];
 
-test('APP_VER 2026120413 changelog includes 相关可编辑; HTML under 1MB', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER 2026120701 changelog includes 相关可编辑; HTML under 1MB', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.match(html, /相关可编辑/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });

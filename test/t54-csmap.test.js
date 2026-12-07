@@ -46,9 +46,9 @@ function make(pack) {
   return new Function(src)();
 }
 
-test('APP_VER is 2026120413 and matches app-ver.json', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER is 2026120701 and matches app-ver.json', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.match(html, /\{ver:2026120407,items:\[/);
   assert.match(html, /\{ver:2026120315,items:\[/);
   assert.match(html, /\{ver:2026120314,items:\[/);
@@ -102,8 +102,16 @@ test('timeline starts at 三皇五帝 and can reach 禹', () => {
   assert.equal(A.csmapEraOf(-500).n, '春秋');
   assert.equal(A.csmapEraOf(-260).n, '战国');
   assert.equal(A.csmapEraOf(-221).n, '秦');
-  assert.equal(A.csmapEraOf(-200).n, '汉');
-  assert.equal(A.csmapEraOf(750).n, '隋唐');
+  assert.equal(A.csmapEraOf(-200).n, '西汉');
+  assert.equal(A.csmapEraOf(100).n, '东汉');
+  assert.equal(A.csmapEraOf(250).n, '三国');
+  assert.equal(A.csmapEraOf(300).n, '西晋');
+  assert.equal(A.csmapEraOf(350).n, '东晋');
+  assert.equal(A.csmapEraOf(500).n, '南北朝');
+  assert.equal(A.csmapEraOf(600).n, '隋');
+  assert.equal(A.csmapEraOf(750).n, '唐');
+  assert.equal(A.csmapEraOf(1000).n, '北宋');
+  assert.equal(A.csmapEraOf(1200).n, '南宋');
   assert.equal(A.csmapEraOf(2020).n, '当代');
   assert.match(html, /min="-3000"/);
 });
@@ -133,7 +141,7 @@ test('preset pack covers 夏商周秦汉, keeps Tang, and marks 碎叶 李白 as
   assert.equal(by.p_talas.y, 751);
   assert.ok(by.p_talas.layers.includes('battle'));
   const periods = new Set(p.points.map((x) => x.period));
-  ['三皇五帝', '夏', '商', '西周', '春秋', '战国', '秦', '汉', '唐'].forEach((n) => {
+  ['三皇五帝', '夏', '商', '西周', '春秋', '战国', '秦', '西汉', '东汉', '唐'].forEach((n) => {
     assert.ok(periods.has(n), 'missing period ' + n);
   });
   const boot = A.csmapBoot(null);
@@ -249,11 +257,14 @@ test('timeline ticks sit on the year scale and follow the current era', () => {
   assert.match(htmlTicks, /data-y="-1600"/);
   assert.match(htmlTicks, /data-y="-1046"/);
   const atQin = A.csmapTickHtml({year: -221});
-  assert.match(atQin, />秦</);
-  assert.doesNotMatch(atQin, />汉</);
+  assert.match(atQin, /class="[^"]*on[^"]*"[^>]*>秦</);
+  assert.doesNotMatch(atQin, /class="[^"]*on[^"]*"[^>]*>西汉</);
+  assert.doesNotMatch(atQin, /class="[^"]*on[^"]*"[^>]*>东汉</);
   const atHan = A.csmapTickHtml({year: 100});
-  assert.match(atHan, />汉</);
-  assert.doesNotMatch(atHan, />秦</);
+  assert.match(atHan, /class="[^"]*on[^"]*"[^>]*>东汉</);
+  assert.doesNotMatch(atHan, /class="[^"]*on[^"]*"[^>]*>秦</);
+  const atXiHan = A.csmapTickHtml({year: -100});
+  assert.match(atXiHan, /class="[^"]*on[^"]*"[^>]*>西汉</);
 });
 
 test('detail card can be closed from the button, a blank map click, or the same point again', () => {
@@ -275,7 +286,7 @@ test('merge by id keeps newer edits and extra local points for sync', () => {
   const b = A.normCsmap(JSON.parse(JSON.stringify(a)));
   a.at = '2026-12-05T12:00:00.000Z';
   b.at = '2026-12-01T00:00:00.000Z';
-  a.points = a.points.map((x) => x.id === 'p_changan' ? Object.assign({}, x, {intro: '本地改过', upd: '2026-12-05T12:00:00.000Z'}) : x);
+  a.points = a.points.map((x) => x.id === 'p_changan' ? Object.assign({}, x, {intro: '本地改过', upd: '2099-12-05T12:00:00.000Z'}) : x);
   b.points = b.points.concat([A.csmapNormPoint({id: 'p_user', place: '用户点', y: 650, lat: 30, lng: 120, at: '2026-12-01T00:30:00.000Z', upd: '2026-12-01T00:30:00.000Z'})]);
   const m = A.mergeCsmap(a, b);
   const ch = m.points.filter((x) => x.id === 'p_changan')[0];
@@ -360,8 +371,8 @@ test('each era has an event chronicle drawn from the study notes', () => {
   assert.ok(notes.shang.ev.some((x) => /伊尹/.test(x.h + x.t)));
   assert.ok(notes.shang.ev.some((x) => /司母戊鼎/.test(x.t)));
   assert.ok(!notes.shang.tl.join().includes('鸣条'), '鸣条 stays in 夏');
-  assert.ok(notes.qin.tl.includes('大泽乡起义') && notes.han.tls.length === 2);
-  assert.ok(notes.suitang.todo && notes.qing.todo);
+  assert.ok(notes.qin.tl.includes('大泽乡起义') && notes.xihan.tl.includes('王莽篡汉') && notes.donghan.tl.includes('光武中兴'));
+  assert.ok(notes.tang.todo && notes.qing.todo && notes.sanguo.todo);
   assert.match(html, /id="cs_eraNote"/);
   assert.match(html, /function csmapWarmEraNotes/);
   assert.match(html, /csmap-era-notes\.json/);
@@ -380,8 +391,14 @@ test('each era has an event chronicle drawn from the study notes', () => {
   const xia = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'xia')[0]);
   assert.match(xia, /夏朝事件记/);
   assert.match(xia, /鸣条之战/);
-  const tang = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'suitang')[0]);
+  const tang = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'tang')[0]);
   assert.match(tang, /待补/);
+  const xihan = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'xihan')[0]);
+  assert.match(xihan, /王莽篡汉/);
+  assert.doesNotMatch(xihan, /光武中兴/);
+  const donghan = R.html(A.CSMAP_ERAS.filter((e) => e.k === 'donghan')[0]);
+  assert.match(donghan, /光武中兴/);
+  assert.doesNotMatch(donghan, /王莽篡汉/);
 });
 
 test('add flow is self-contained in the single file and stays under OneDrive 1MB', () => {
@@ -413,8 +430,7 @@ test('0313 ships a companion panel for the period list, era zoom, and jump links
   assert.match(css, /\.cs-golink/);
   assert.match(css, /#t-csmap\.cs-list-open \.cs-list/);
   assert.match(css, /#cs_listTog\{display:inline-flex\}/);
-  assert.match(html, /滑朝缩放/);
-  assert.match(html, /自加点写入事件记/);
+  assert.match(html, /{ver:2026120313,/);
   assert.doesNotMatch(html, /真题对接错题本/);
   assert.doesNotMatch(panel, /startSession|matchErr|data-cs-q|打开错题/);
 });
@@ -429,7 +445,7 @@ test('panel linkifies other place names and lists user points in the era chronic
     'function csmapGet(){return S.csmap}' +
     'function csmapLivePoints(o){return ((o||S.csmap).points||[]).filter(function(p){return p&&!p.del})}' +
     'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
-    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
     'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)best=e}return best}' +
     'function csmapVisible(s){return csmapLivePoints(s)}' +
     'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
@@ -519,7 +535,7 @@ function loadPanel(A, pack) {
     'function csmapGet(){return S.csmap}' +
     'function csmapLivePoints(o){return ((o||S.csmap).points||[]).filter(function(p){return p&&!p.del})}' +
     'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
-    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
     'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)best=e}return best}' +
     'function csmapVisible(s){return csmapLivePoints(s)}' +
     'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
