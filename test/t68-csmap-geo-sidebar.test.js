@@ -105,10 +105,10 @@ function loadPanel(A, pack, hooks) {
   )(pack, notes, hooks);
 }
 
-test('APP_VER 2026120413 under 1MB; changelog says 侧栏搜地点', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
-  assert.match(html, /\{ver:2026120413,items:\['侧栏搜地点'\]/);
+test('APP_VER 2026120701 under 1MB; changelog says 朝代细分', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
+  assert.match(html, /\{ver:2026120701,items:\['朝代细分'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
 

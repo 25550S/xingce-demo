@@ -76,7 +76,7 @@ test('app-ver.json matches APP_VER (>= 2026120304)', function () {
   const pageVer = (html.match(/var APP_VER=(\d+);/) || [])[1];
   assert.ok(Number(pageVer) >= 2026120304);
   assert.equal(verFile.appVer, Number(pageVer));
-  assert.match(html, /修复同步读超大云端文件时被误报为断网的问题/);
+  assert.match(html, /同步误报断网/);
 });
 
 test('utf8Bytes counts CJK by UTF-8 bytes, not JS characters', function () {
