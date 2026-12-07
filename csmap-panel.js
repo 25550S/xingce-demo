@@ -171,23 +171,61 @@ function yearSpan(p){
   return{y0:y0,y1:y0,open:0};
 }
 function inYearWindow(p,a,b){var s=yearSpan(p);return s.y0<=b&&s.y1>=a}
-function periodEraOf(period){
-  if(typeof csmapPeriodEra==='function')return csmapPeriodEra(period);
+function eraByK(k){var eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[],i;for(i=0;i<eras.length;i++)if(eras[i].k===k)return eras[i];return null}
+function periodErasOf(period,y){
   period=String(period||'').trim();
   if(!period)return null;
-  if(period==='唐')period='隋唐';
-  var i,e,eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[];
-  for(i=0;i<eras.length;i++){e=eras[i];if(e.n===period||e.short===period)return e}
+  var eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[],i,e,hit,out,yy;
+  if(period==='三皇')period='三皇五帝';
+  if(period==='五代')period='五代十国';
+  if(period==='近现代')period='近代';
+  if(period==='汉'||period==='魏晋'||period==='魏晋南北朝'||period==='隋唐'||period==='宋'){
+    if(period==='汉')out=['xihan','donghan'];
+    else if(period==='宋')out=['beisong','nansong'];
+    else if(period==='隋唐')out=['sui','tang'];
+    else out=['sanguo','xijin','dongjin','nanbeichao'];
+    out=out.map(eraByK).filter(Boolean);
+    if(y!=null&&y!==''){
+      yy=+y;
+      if(isFinite(yy)){
+        hit=out.filter(function(e){return yy>=e.y0&&yy<=e.y1});
+        if(hit.length)return hit;
+      }
+    }
+    return out;
+  }
+  for(i=0;i<eras.length;i++){e=eras[i];if(e.n===period||e.short===period)return [e]}
   return null;
+}
+function periodEraOf(period){
+  if(typeof csmapPeriodEra==='function'){
+    var pe=csmapPeriodEra(period);
+    if(pe)return pe;
+    // fall through for coarse tags the HTML stub returns null for
+  }
+  var list=periodErasOf(period);
+  return list&&list.length===1?list[0]:null;
 }
 function inEra(p,era){
   if(!era)return true;
-  var s=yearSpan(p),pe=periodEraOf(p&&p.period),y0;
+  var s=yearSpan(p),list=periodErasOf(p&&p.period,p&&p.y),pe,y0,minY0,i;
   if(s.open||s.y0!==s.y1){
     y0=s.y0;
-    if(pe&&pe.y0<y0)y0=pe.y0;
+    if(list&&list.length){
+      minY0=list[0].y0;
+      for(i=1;i<list.length;i++)if(list[i].y0<minY0)minY0=list[i].y0;
+      if(minY0<y0)y0=minY0;
+    }else{
+      pe=periodEraOf(p&&p.period);
+      if(pe&&pe.y0<y0)y0=pe.y0;
+    }
     return y0<=era.y1&&s.y1>=era.y0;
   }
+  if(list&&list.length){
+    for(i=0;i<list.length;i++)if(list[i].k===era.k)return true;
+    return false;
+  }
+  pe=periodEraOf(p&&p.period);
   if(pe)return pe.k===era.k;
   return s.y0>=era.y0&&s.y0<=era.y1;
 }
@@ -657,9 +695,16 @@ function enhanceChrome(){
   }
   var eras=$('cs_eras');
   if(eras){
-    eras.innerHTML=CSMAP_ERAS.map(function(e){
-      return'<button type="button" role="tab" data-cs-era="'+e.k+'" class="'+(era&&era.k===e.k?'on':'')+'" aria-selected="'+(era&&era.k===e.k?'true':'false')+'">'+esc(e.short||e.n)+'</button>';
-    }).join('');
+    eras.innerHTML=(function(){
+      var html='',i,e,openDong=false;
+      for(i=0;i<CSMAP_ERAS.length;i++){
+        e=CSMAP_ERAS[i];
+        if(e.k==='chunqiu'){html+='<span class="cs-era-group" title="东周（春秋、战国）"><span class="cs-era-group-lab">东周</span>';openDong=true}
+        html+='<button type="button" role="tab" data-cs-era="'+e.k+'" class="'+(era&&era.k===e.k?'on':'')+'" aria-selected="'+(era&&era.k===e.k?'true':'false')+'">'+esc(e.short||e.n)+'</button>';
+        if(openDong&&e.k==='zhanguo'){html+='</span>';openDong=false}
+      }
+      return html;
+    })();
     if(!eras._csE){
       eras._csE=1;
       eras.addEventListener('click',function(e){
@@ -3219,6 +3264,8 @@ boot.saveNote=saveNote;
 boot.yearSpan=yearSpan;
 boot.inYearWindow=inYearWindow;
 boot.inEra=inEra;
+  boot.periodErasOf=periodErasOf;
+  boot.periodEraOf=periodEraOf;
 boot.csmapInEra=inEra;
 boot.yearModeOf=yearModeOf;
 boot.visibleByYear=visibleByYear;

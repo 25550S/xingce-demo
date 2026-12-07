@@ -147,10 +147,12 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-year-modes{margin:2px 0 6px}
 .cs-year-count{font-size:13px;color:var(--txt);margin:0 4px 0 0}
 .cs-year-count b{font-weight:600}
-.cs-eras{display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 2px 2px;margin:0 0 4px}
-.cs-eras::-webkit-scrollbar{height:0;display:none}
+.cs-eras{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;overflow-x:visible;padding:0 2px 2px;margin:0 0 4px}
 .cs-eras button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:32px}
 .cs-eras button.on{color:var(--txt);font-weight:700;border-bottom-color:var(--txt)}
+.cs-era-group{display:inline-flex;align-items:stretch;flex:0 0 auto;margin:1px 2px;padding:0 1px;border:1px solid var(--line);border-radius:6px;background:var(--surf)}
+.cs-era-group-lab{display:inline-flex;align-items:center;padding:0 5px 0 6px;font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap}
+.cs-era-group button{padding-left:6px;padding-right:6px}
 .cs-yearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
 .cs-yearbig{font-size:22px;font-weight:700;letter-spacing:.02em;line-height:1.2;color:var(--txt)}
 .cs-yearrow .btn{min-height:32px}
