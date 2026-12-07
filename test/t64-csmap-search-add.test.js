@@ -62,7 +62,7 @@ function loadPanel(A, pack) {
     'function csmapLiveLinks(o){return ((o||S.csmap).links||[]).filter(function(l){return l&&!l.del})}' +
     'function csmapKindOf(p){return (p&&p.kind)||((p&&p.layers&&p.layers[0])||"")}' +
     'function csmapDefLayers(){return{person:true,event:true,landmark:true,battle:true,capital:true}}' +
-    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();if(period==="唐")period="隋唐";for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
+    'function csmapInEra(p,era){if(!era)return true;var pe=null,i,e,period=String(p&&p.period||"").trim();for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(e.n===period||e.short===period){pe=e;break}}if(pe)return pe.k===era.k;var y=+p.y;return y>=era.y0&&y<=era.y1}' +
     'function csmapEraOf(y){y=+y;var i,e,best=CSMAP_ERAS[0];for(i=0;i<CSMAP_ERAS.length;i++){e=CSMAP_ERAS[i];if(y>=e.y0&&y<=e.y1)return e;if(Math.abs((e.y0+e.y1)/2-y)<Math.abs((best.y0+best.y1)/2-y))best=e}return best}' +
     'function csmapVisible(s){return csmapLivePoints(s)}' +
     'function csmapPoint(id){return csmapLivePoints().filter(function(p){return p.id===id})[0]}' +
@@ -81,9 +81,9 @@ function loadPanel(A, pack) {
 const personOnly = {person: true, event: false, landmark: false, battle: false, capital: false};
 const allKinds = {person: true, event: true, landmark: true, battle: true, capital: true};
 
-test('APP_VER 2026120413 under 1MB and changelog mentions search add', () => {
-  assert.equal(appVer.appVer, 2026120413);
-  assert.match(html, /var APP_VER=2026120413;/);
+test('APP_VER 2026120701 under 1MB and changelog mentions search add', () => {
+  assert.equal(appVer.appVer, 2026120701);
+  assert.match(html, /var APP_VER=2026120701;/);
   assert.match(html, /\{ver:2026120410,items:\['无同名仍可添加'\]/);
   assert.ok(fs.statSync(path.join(root, 'index.html')).size <= 1048576);
 });
