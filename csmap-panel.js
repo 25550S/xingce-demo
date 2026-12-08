@@ -580,7 +580,7 @@ function setYearMode(mode){
 }
 function setBaseMode(mode){
   var s=csmapGet();
-  s.baseMode=(mode==='simple'||mode==='topo'||mode==='sat')?mode:'detail';
+  s.baseMode=(mode==='simple'||mode==='topo'||mode==='sat'||mode==='sat1')?mode:'detail';
   s.at=csmapNow();
   csmapSave(true);
   if(CS_MAP)applyBasemap(CS_MAP);
@@ -854,8 +854,8 @@ function enhanceChrome(){
 function drawBaseTog(){
   var box=$('cs_baseTog');if(!box)return;
   var mode=csmapGet().baseMode||'detail';
-  if(mode!=='simple'&&mode!=='topo'&&mode!=='sat')mode='detail';
-  box.innerHTML=[['detail','标准'],['topo','地形'],['sat','卫星'],['simple','简图']].map(function(x){
+  if(mode!=='simple'&&mode!=='topo'&&mode!=='sat'&&mode!=='sat1')mode='detail';
+  box.innerHTML=[['detail','标准'],['topo','地形'],['sat','卫星'],['sat1','卫星1'],['simple','简图']].map(function(x){
     return'<button type="button" data-cs-base="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';
   }).join('');
 }
