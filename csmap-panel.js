@@ -209,7 +209,7 @@ function applyCollapseChrome(){
   var tab=$('t-csmap');if(!tab)return;
   collapseDefaults();
   tab.classList.toggle('cs-list-collapsed',!!LIST_COLLAPSED && !isMobile());
-  tab.classList.toggle('cs-note-collapsed',!!NOTE_COLLAPSED && !cs_sideTabs);
+  tab.classList.toggle('cs-note-collapsed',!!NOTE_COLLAPSED && !$('cs_sideTabs'));
   var listBtn=$('cs_listCollapse');
   if(listBtn)listBtn.textContent='收起';
   var noteBtn=$('cs_noteCollapse');
