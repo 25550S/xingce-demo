@@ -214,6 +214,33 @@ function layoutDesk(){
   }
   var expBtn=$('cs_listExpand'),acts=$('cs_mapActions');
   if(expBtn&&acts&&!acts.contains(expBtn))acts.insertBefore(expBtn,acts.firstChild);
+  /* 控制台总收起 */
+  var deckTog=$('cs_deckTog');
+  if(!deckTog){
+    var eraBox3=tab.querySelector('.cs-era');
+    if(eraBox3){
+      deckTog=document.createElement('button');
+      deckTog.type='button';deckTog.id='cs_deckTog';deckTog.className='cs-deck-tog';
+      deckTog.onclick=function(){
+        var off=tab.classList.toggle('cs-deck-off');
+        try{localStorage.setItem('xingce_rpg_cs_deck',off?'1':'0')}catch(e){}
+        syncDeckTog();
+        try{invalidate()}catch(e){}
+      };
+      eraBox3.appendChild(deckTog);
+    }
+  }
+  function syncDeckTog(){
+    var b=$('cs_deckTog');if(!b)return;
+    var off=tab.classList.contains('cs-deck-off');
+    b.textContent=off?'展开控制台':'收起控制台';
+    b.setAttribute('aria-expanded',off?'false':'true');
+  }
+  if(deckTog){
+    var savedDeck=null;try{savedDeck=localStorage.getItem('xingce_rpg_cs_deck')}catch(e){}
+    if(savedDeck==='1')tab.classList.add('cs-deck-off');else tab.classList.remove('cs-deck-off');
+    syncDeckTog();
+  }
   var modesEl=$('cs_yearModes'),prosEl=$('cs_prosperity');
   if(modesEl&&prosEl&&prosEl.parentNode!==modesEl){
     var mseg=modesEl.querySelector('.cs-match');
