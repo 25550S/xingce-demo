@@ -154,6 +154,22 @@ function layoutDesk(){
     window._csFit=1;
     window.addEventListener('resize',function(){try{fitStage()}catch(e){}});
   }
+  setTimeout(function(){try{fitStage()}catch(e){}},500);
+  setTimeout(function(){try{fitStage()}catch(e){}},1600);
+  setTimeout(function(){try{fitStage()}catch(e){}},3200);
+  if(!window._csFitIv){
+    window._csFitIv=setInterval(function(){try{fitStage()}catch(e){}},600);
+    setTimeout(function(){clearInterval(window._csFitIv);window._csFitIv=0},8000);
+  }
+  setTimeout(function(){try{fitStage()}catch(e){}},5000);
+  if(!window._csFitObs&&typeof MutationObserver!=='undefined'){
+    window._csFitObs=1;
+    try{
+      var fitHost=document.querySelector('main')||document.body;
+      var fitMo=new MutationObserver(function(){try{fitStage()}catch(e){}});
+      fitMo.observe(fitHost,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+    }catch(e){}
+  }
   if(tabs&&list){
     if(!list.contains(tabs))list.insertBefore(tabs,list.firstChild);
     tabs.hidden=false;
