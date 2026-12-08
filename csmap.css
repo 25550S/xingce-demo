@@ -466,3 +466,11 @@ html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:
 #t-csmap .cs-match{margin-left:auto!important;padding-left:8px}
 #t-csmap .cs-prosp.cs-prosp-inline{margin:0;order:99}
 #t-csmap .cs-prosp.cs-prosp-inline .cs-prosp-lab{font-size:11px}
+
+/* 0830 地图高度固定，避免首次进页被「本版更新」挤到屏幕外 */
+#t-csmap .cs-body{height:auto;min-height:640px}
+#t-csmap .cs-stage{height:640px;min-height:640px}
+@media (max-height:820px){
+  #t-csmap .cs-body{min-height:520px}
+  #t-csmap .cs-stage{height:520px;min-height:520px}
+}
