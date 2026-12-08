@@ -179,10 +179,11 @@ function periodErasOf(period,y){
   if(period==='三皇')period='三皇五帝';
   if(period==='五代')period='五代十国';
   if(period==='近现代')period='近代';
-  if(period==='汉'||period==='魏晋'||period==='魏晋南北朝'||period==='隋唐'||period==='宋'){
+  if(period==='汉'||period==='唐'||period==='魏晋'||period==='魏晋南北朝'||period==='隋唐'||period==='宋'){
     if(period==='汉')out=['xihan','donghan'];
+    else if(period==='唐')out=['tang_qian','tang_zhong','tang_hou'];
     else if(period==='宋')out=['beisong','nansong'];
-    else if(period==='隋唐')out=['sui','tang'];
+    else if(period==='隋唐')out=['sui','tang_qian','tang_zhong','tang_hou'];
     else out=['sanguo','xijin','dongjin','nanbeichao'];
     out=out.map(eraByK).filter(Boolean);
     if(y!=null&&y!==''){
@@ -232,6 +233,19 @@ function inEra(p,era){
 function yearModeOf(s){s=s||(typeof csmapGet==='function'?csmapGet():{});if(s.yearMode==='handover')return'junction';if(s.yearMode==='year'||s.yearMode==='around'||s.yearMode==='all'||s.yearMode==='junction')return s.yearMode;if(s.yearMode==='era')return s.eraOnly===false?'all':'era';return s.eraOnly===false?'all':'era'}
 var JUNCTION_PAD=40,JUNCTION_LINK_PAD=80;
 function eraShort(e){return (e&&(e.short||e.n))||''}
+/* 唐拆成前/中/后后，事件记仍沿用原来「唐」那份内容 */
+var ERA_NOTE_ALIAS={tang_qian:'tang',tang_zhong:'tang',tang_hou:'tang'};
+function eraNoteKeys(k){return ERA_NOTE_ALIAS[k]?[k,ERA_NOTE_ALIAS[k]]:[k]}
+function eraRangeTxt(e){if(!e)return'';function y(v){v=+v;return v<0?'前'+Math.abs(v):String(v)}return y(e.y0)+'–'+y(e.y1)}
+/* 朝代栏默认收起，调朝代时再展开（偏好存在本机） */
+var ERA_BAR_KEY='xingce_rpg_cs_erabar';
+function eraBarOpen(){try{return localStorage.getItem(ERA_BAR_KEY)==='1'}catch(e){return false}}
+function setEraBar(on){
+  try{localStorage.setItem(ERA_BAR_KEY,on?'1':'0')}catch(e){}
+  var e=$('cs_eras'),t=$('cs_eraTog');
+  if(e)e.hidden=!on;
+  if(t){t.textContent=on?'收起':'展开朝代';t.setAttribute('aria-expanded',on?'true':'false')}
+}
 function eraJoints(){
   var eras=typeof CSMAP_ERAS!=='undefined'?CSMAP_ERAS:[],out=[],i,a,b;
   for(i=0;i<eras.length-1;i++){
@@ -651,6 +665,16 @@ function enhanceChrome(){
     eras.id='cs_eras';eras.className='cs-eras';eras.setAttribute('role','tablist');eras.setAttribute('aria-label','朝代');
     eraBox.insertBefore(eras,eraBox.firstChild);
   }
+  if(!$('cs_eraBar')){
+    var ebar=document.createElement('div');
+    ebar.id='cs_eraBar';ebar.className='cs-era-bar';
+    eraBox.insertBefore(ebar,$('cs_eras'));
+    ebar.addEventListener('click',function(e){
+      var t=e.target&&e.target.closest?e.target.closest('#cs_eraTog'):null;
+      if(!t)return;
+      setEraBar(!eraBarOpen());
+    });
+  }
   if(!$('cs_yearrow')){
     var row=document.createElement('div');
     row.id='cs_yearrow';row.className='cs-yearrow';
@@ -695,20 +719,20 @@ function enhanceChrome(){
   }
   var eras=$('cs_eras');
   if(eras){
-    eras.innerHTML=(function(){
-      var html='',i,e,openDong=false;
-      for(i=0;i<CSMAP_ERAS.length;i++){
-        e=CSMAP_ERAS[i];
-        if(e.k==='chunqiu'){html+='<span class="cs-era-group" title="东周（春秋、战国）"><span class="cs-era-group-lab">东周</span>';openDong=true}
-        html+='<button type="button" role="tab" data-cs-era="'+e.k+'" class="'+(era&&era.k===e.k?'on':'')+'" aria-selected="'+(era&&era.k===e.k?'true':'false')+'">'+esc(e.short||e.n)+'</button>';
-        if(openDong&&e.k==='zhanguo'){html+='</span>';openDong=false}
-      }
-      return html;
-    })();
-    if(!eras._csE){
-      eras._csE=1;
+    if(!eras._csBuilt){
+      eras._csBuilt=1;
+      eras.innerHTML=(function(){
+        var html='',i,e,openDong=false;
+        for(i=0;i<CSMAP_ERAS.length;i++){
+          e=CSMAP_ERAS[i];
+          if(e.k==='chunqiu'){html+='<span class="cs-era-group" title="东周（春秋、战国）"><span class="cs-era-group-lab">东周</span>';openDong=true}
+          html+='<button type="button" role="tab" data-cs-era="'+e.k+'" aria-selected="false"><b>'+esc(e.short||e.n)+'</b><i>'+esc(eraRangeTxt(e))+'</i></button>';
+          if(openDong&&e.k==='zhanguo'){html+='</span>';openDong=false}
+        }
+        return html;
+      })();
       eras.addEventListener('click',function(e){
-        var b=e.target.closest('[data-cs-era]');if(!b)return;
+        var b=e.target.closest?e.target.closest('[data-cs-era]'):null;if(!b)return;
         var er=null,i;
         for(i=0;i<CSMAP_ERAS.length;i++)if(CSMAP_ERAS[i].k===b.getAttribute('data-cs-era'))er=CSMAP_ERAS[i];
         if(!er)return;
@@ -721,6 +745,20 @@ function enhanceChrome(){
         csmapDrawChrome();
         csmapRefreshMap();
       });
+    }
+    // 只更新选中态，不重建按钮（重建会导致按下/抬起之间节点被替换，click 丢失）
+    var ebs=eras.querySelectorAll('[data-cs-era]');
+    for(var ei=0;ei<ebs.length;ei++){
+      var eon=!!(era&&ebs[ei].getAttribute('data-cs-era')===era.k);
+      if(ebs[ei].classList.contains('on')!==eon)ebs[ei].classList.toggle('on',eon);
+      ebs[ei].setAttribute('aria-selected',eon?'true':'false');
+    }
+    var ebar2=$('cs_eraBar');
+    if(ebar2){
+      var open=eraBarOpen();
+      ebar2.innerHTML='<span class="cs-era-now"><b>'+esc(era?eraShort(era):'')+'</b><i>'+esc(era?eraRangeTxt(era):'')+'</i></span>'+
+        '<button type="button" class="cs-era-tog" id="cs_eraTog" aria-expanded="'+(open?'true':'false')+'" aria-controls="cs_eras">'+(open?'收起':'展开朝代')+'</button>';
+      setEraBar(open);
     }
   }
   if($('cs_yearBig'))$('cs_yearBig').textContent=yearFull(s.year);
@@ -2513,11 +2551,25 @@ function decorateOverlap(){
   LAB_T=setTimeout(deconflictLabs,0);
 }
 
-function presetNote(era){return (era&&typeof CS_ERA_NOTES!=='undefined'&&CS_ERA_NOTES&&CS_ERA_NOTES[era.k])||{}}
+function presetNote(era){
+  var k=era&&era.k;
+  if(!k)return {};
+  var keys=eraNoteKeys(k);
+  for(var i=0;i<keys.length;i++){
+    var n=typeof CS_ERA_NOTES!=='undefined'&&CS_ERA_NOTES&&CS_ERA_NOTES[keys[i]];
+    if(n)return n;
+  }
+  return {};
+}
 function userNote(era){
-  var n=era&&csmapGet()&&csmapGet().notes;
-  n=n&&n[era.k];
-  return n&&typeof n==='object'&&!n.del?n:null;
+  var s=era&&csmapGet()&&csmapGet().notes;
+  if(!s)return null;
+  var keys=eraNoteKeys(era.k);
+  for(var i=0;i<keys.length;i++){
+    var n=s[keys[i]];
+    if(n&&typeof n==='object'&&!n.del)return n;
+  }
+  return null;
 }
 function effectiveNote(era){
   var pre=presetNote(era),over=userNote(era),o={},k;

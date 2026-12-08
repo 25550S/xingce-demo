@@ -147,12 +147,24 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-year-modes{margin:2px 0 6px}
 .cs-year-count{font-size:13px;color:var(--txt);margin:0 4px 0 0}
 .cs-year-count b{font-weight:600}
-.cs-eras{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;overflow-x:visible;padding:0 2px 2px;margin:0 0 4px}
-.cs-eras button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:32px}
-.cs-eras button.on{color:var(--txt);font-weight:700;border-bottom-color:var(--txt)}
-.cs-era-group{display:inline-flex;align-items:stretch;flex:0 0 auto;margin:1px 2px;padding:0 1px;border:1px solid var(--line);border-radius:6px;background:var(--surf)}
-.cs-era-group-lab{display:inline-flex;align-items:center;padding:0 5px 0 6px;font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap}
-.cs-era-group button{padding-left:6px;padding-right:6px}
+.cs-eras{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;overflow-x:visible;padding:2px 2px 4px;margin:0 0 6px}
+.cs-eras button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--surf);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap;min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .12s,border-color .12s,color .12s}
+.cs-eras button b{font-weight:600;font-size:12.5px;line-height:1.15}
+.cs-eras button i{font-style:normal;font-size:10px;line-height:1.15;color:var(--mut);letter-spacing:.01em}
+.cs-eras button:hover{border-color:var(--acc)}
+.cs-eras button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.cs-eras button.on b{font-weight:700}
+.cs-eras button.on i{color:var(--acc);opacity:.9}
+.cs-era-group{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:2px 4px;border:1px dashed var(--line);border-radius:12px;background:var(--line2)}
+.cs-era-group-lab{display:inline-flex;align-items:center;padding:0 1px;font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap}
+.cs-era-group button{min-height:38px;padding:3px 9px}
+/* 朝代栏折叠：默认只显示当前朝代 + 「展开朝代」 */
+.cs-era-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 2px}
+.cs-era-now{display:inline-flex;align-items:center;gap:7px;background:var(--acc2);border:1px solid var(--acc);color:var(--acc);border-radius:9px;padding:4px 11px;font-size:12.5px;font-weight:600;min-height:32px;white-space:nowrap}
+.cs-era-now i{font-style:normal;font-size:11px;font-weight:400;opacity:.85}
+.cs-era-tog{background:var(--surf);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:4px 11px;font:inherit;font-size:12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.cs-era-tog:hover{border-color:var(--acc);color:var(--acc)}
+.cs-eras[hidden]{display:none!important}
 .cs-yearrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
 .cs-yearbig{font-size:22px;font-weight:700;letter-spacing:.02em;line-height:1.2;color:var(--txt)}
 .cs-yearrow .btn{min-height:32px}
@@ -187,7 +199,12 @@ html[data-theme="dark"] .cs-prov{stroke:#6a6e62;fill:#2a2c28}
 html[data-theme="dark"] .cs-city-lab span{color:#e8e6dc;text-shadow:0 0 3px #1c1e22,0 0 3px #1c1e22}
 @media(max-width:720px){
   .cs-yearbig{font-size:18px}
-  .cs-eras button{min-height:36px;padding:6px 9px;font-size:13px}
+  .cs-eras{gap:7px}
+  .cs-eras button{min-height:48px;padding:5px 11px}
+  .cs-eras button b{font-size:13.5px}
+  .cs-eras button i{font-size:10.5px}
+  .cs-era-group button{min-height:42px}
+  .cs-era-now,.cs-era-tog{min-height:36px;font-size:13px}
   .cs-base-tog button,.cs-year-modes button{min-height:36px;padding:6px 12px;font-size:13px}
   .cs-year-modes{gap:4px}
   .cs-year-modes .cs-year-count{flex:1 0 100%;margin:0 0 2px;font-size:12px}

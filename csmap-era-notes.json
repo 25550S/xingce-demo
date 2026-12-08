@@ -412,6 +412,36 @@
       }
     ]
   },
+  "tang_qian": {
+    "title": "唐",
+    "todo": true,
+    "ev": [
+      {
+        "h": "朝代歌",
+        "t": "隋唐五代传。"
+      }
+    ]
+  },
+  "tang_zhong": {
+    "title": "唐",
+    "todo": true,
+    "ev": [
+      {
+        "h": "朝代歌",
+        "t": "隋唐五代传。"
+      }
+    ]
+  },
+  "tang_hou": {
+    "title": "唐",
+    "todo": true,
+    "ev": [
+      {
+        "h": "朝代歌",
+        "t": "隋唐五代传。"
+      }
+    ]
+  },
   "wudai": {
     "title": "五代十国",
     "todo": true,
