@@ -247,6 +247,28 @@ function eraShort(e){return (e&&(e.short||e.n))||''}
 /* 唐拆成前/中/后后，事件记仍沿用原来「唐」那份内容 */
 var ERA_NOTE_ALIAS={tang_qian:'tang',tang_zhong:'tang',tang_hou:'tang'};
 function eraNoteKeys(k){return ERA_NOTE_ALIAS[k]?[k,ERA_NOTE_ALIAS[k]]:[k]}
+/* ---------- 盛世 / 中兴 时间段 ---------- */
+var PROSPERITY=null,PROSPERITY_P=null;
+function csmapWarmProsperity(){
+  if(PROSPERITY)return Promise.resolve(PROSPERITY);
+  if(PROSPERITY_P)return PROSPERITY_P;
+  function first(list,i){
+    i=i||0;
+    if(i>=list.length)return Promise.reject(new Error('盛世数据暂时无法加载'));
+    return fetch(list[i],{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('bad');return r.json()}).catch(function(){return first(list,i+1)});
+  }
+  PROSPERITY_P=first(csmapAssetUrls('csmap-prosperity.json')).then(function(pack){
+    PROSPERITY=(pack&&pack.items)||[];
+    try{onChrome()}catch(e){}
+    return PROSPERITY;
+  }).catch(function(e){PROSPERITY_P=null;throw e});
+  return PROSPERITY_P;
+}
+function eraProsperity(era){
+  if(!era||!PROSPERITY)return[];
+  return PROSPERITY.filter(function(x){return x.era===era.k});
+}
+function yearTxt(y){y=+y;return y<0?'前'+Math.abs(y):String(y)}
 function eraRangeTxt(e){if(!e)return'';function y(v){v=+v;return v<0?'前'+Math.abs(v):String(v)}return y(e.y0)+'–'+y(e.y1)}
 /* 朝代交界年份重叠（如 618 同时属于隋和唐前、266 属于三国和西晋），
    csmapEraOf 取第一个匹配；所以点朝代时要挑一个「能落回本朝代」的年份，
@@ -803,6 +825,28 @@ function enhanceChrome(){
       }).join('')+
       '<span class="cs-match" role="group" aria-label="按时间还是按朝代"><button type="button" data-cs-match="time" class="'+(em==='time'?'on':'')+'">按时间</button><button type="button" data-cs-match="era" class="'+(em==='era'?'on':'')+'">按朝代</button></span>';
   }
+  /* 盛世 / 中兴 徽章 */
+  if(!PROSPERITY)csmapWarmProsperity().catch(function(){});
+  if(!$('cs_prosperity')){
+    var pr=document.createElement('div');
+    pr.id='cs_prosperity';pr.className='cs-prosp';
+    eraBox.insertBefore(pr,$('cs_evstrip')||$('cs_year')||null);
+    pr.addEventListener('click',function(e){
+      var b=e.target&&e.target.closest?e.target.closest('[data-cs-prosp]'):null;
+      if(!b)return;
+      stopPlay();
+      var st=csmapGet();st.year=csmapClampY(+b.getAttribute('data-cs-prosp'));st.at=csmapNow();csmapSave(true);
+      csmapDrawChrome();csmapRefreshMap();
+    });
+  }
+  var prBox=$('cs_prosperity');
+  if(prBox){
+    var plist=eraProsperity(era);
+    prBox.innerHTML=plist.length?('<span class="cs-prosp-lab">盛世</span>'+plist.map(function(x){
+      return'<button type="button" class="cs-prosp-chip k-'+x.kind+'" data-cs-prosp="'+x.y0+'" title="'+esc(x.name)+' '+yearTxt(x.y0)+'–'+yearTxt(x.y1)+'">'+esc(x.name)+' '+yearTxt(x.y0)+'–'+yearTxt(x.y1)+'</button>';
+    }).join('')):'';
+    prBox.hidden=!plist.length;
+  }
   drawBaseTog();
   drawStrip();
   eraBox.classList.toggle('cs-strip-off',!!STRIP_OFF);
@@ -858,8 +902,12 @@ function drawStrip(){
       return'<button type="button" data-cs-evid="'+esc(x.id)+'" data-cs-evy="'+(x.y!=null?x.y:year)+'">'+esc(x.place||'未命名')+' <em style="font-style:normal;color:#6b7078">'+((x.y<0?'前':'')+Math.abs(x.y))+'起</em></button>';
     }).join('')+'</div></div>':
     '<button type="button" class="cs-evit" data-cs-evexp="carry" style="left:1%"><b>延续至今 +'+carry.length+'</b><span>本朝仍在</span></button>'):'';
+  var bandsHtml=(PROSPERITY||[]).filter(function(x){return x.y1>=y0&&x.y0<=y1}).map(function(x){
+    var a=Math.max(x.y0,y0),b=Math.min(x.y1,y1);
+    return'<div class="cs-evband k-'+x.kind+'" style="left:'+(((a-y0)/span)*100).toFixed(2)+'%;width:'+Math.max(0.8,((b-a)/span)*100).toFixed(2)+'%"></div>';
+  }).join('');
   var width=Math.max(100, (groups.length+(carry.length?1:0))*88);
-  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+carryHtml+groups.map(function(g){
+  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+carryHtml+bandsHtml+groups.map(function(g){
     var pct=((g.y-y0)/span*100);pct=Math.max(carry.length?7:2,Math.min(98,pct));
     var on=g.pts.some(function(x){var s2=yearSpan(x);return s2.y0<=year&&year<=s2.y1});
     var sub=(g.y<0?'前':'')+Math.abs(g.y)+(g.y1!==g.y?('–'+(g.y1<0?'前':'')+Math.abs(g.y1)):'');
@@ -3401,6 +3449,8 @@ boot.addSeqLink=addSeqLink;
 boot.lookupWiki=lookupWiki;
 boot.fillFormFromLookup=fillFormFromLookup;
 boot.setYearMode=setYearMode;
+boot.csmapWarmProsperity=csmapWarmProsperity;
+boot.eraProsperity=eraProsperity;
 boot.setBaseMode=setBaseMode;
 boot.parseDirectedLines=parseDirectedLines;
 boot.runDirectedContacts=runDirectedContacts;

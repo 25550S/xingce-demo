@@ -357,3 +357,19 @@ html[data-theme="dark"] #cs_list .cs-geo-search,html[data-theme="dark"] #cs_list
 @media(max-width:720px){
   .cs-geo-card{width:calc(100% - 20px)}
 }
+/* 盛世 / 中兴 */
+.cs-prosp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.cs-prosp[hidden]{display:none}
+.cs-prosp-lab{font-size:12px;color:var(--mut);margin-right:2px}
+.cs-prosp-chip{background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-height:28px;white-space:nowrap}
+.cs-prosp-chip:hover{filter:brightness(.97)}
+.cs-prosp-chip.k-盛世{border-color:#e3c98e;background:#fdf6e7;color:#8a5a12}
+.cs-prosp-chip.k-中兴{border-color:#b9cdf0;background:#eef3fd;color:#2b4f9c}
+.cs-prosp-chip.k-治世{border-color:#bcd8c3;background:#eef6f0;color:#2f6b46}
+.cs-evband{position:absolute;top:0;bottom:0;pointer-events:none;opacity:.16;border-radius:2px}
+.cs-evband.k-盛世{background:#d9a521}
+.cs-evband.k-中兴{background:#3b6fd4}
+.cs-evband.k-治世{background:#2f9e5f}
+html[data-theme="dark"] .cs-prosp-chip.k-盛世{background:#3a2f14;border-color:#7a6327;color:#f0d69a}
+html[data-theme="dark"] .cs-prosp-chip.k-中兴{background:#1d2942;border-color:#3f5a8f;color:#bcd0f5}
+html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:#356b4d;color:#b3ddc4}

@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "note": "行测常识常见的「盛世 / 治世 / 中兴」时间段。era 对应 CSMAP_ERAS 的 k；y0/y1 为起止年（含）。",
+  "items": [
+    { "era": "xihan",  "name": "文景之治", "y0": -180, "y1": -141, "kind": "盛世" },
+    { "era": "donghan", "name": "光武中兴", "y0": 25,   "y1": 57,   "kind": "中兴" },
+    { "era": "donghan", "name": "明章之治", "y0": 57,   "y1": 88,   "kind": "治世" },
+    { "era": "tang_qian",  "name": "贞观之治", "y0": 627, "y1": 649, "kind": "盛世" },
+    { "era": "tang_qian",  "name": "永徽之治", "y0": 650, "y1": 655, "kind": "治世" },
+    { "era": "tang_qian",  "name": "开元盛世", "y0": 713, "y1": 741, "kind": "盛世" },
+    { "era": "tang_zhong", "name": "元和中兴", "y0": 806, "y1": 820, "kind": "中兴" },
+    { "era": "tang_hou",   "name": "会昌中兴", "y0": 841, "y1": 846, "kind": "中兴" },
+    { "era": "tang_hou",   "name": "大中之治", "y0": 847, "y1": 860, "kind": "治世" },
+    { "era": "beisong", "name": "仁宗盛治", "y0": 1022, "y1": 1063, "kind": "盛世" },
+    { "era": "ming",    "name": "永乐盛世", "y0": 1403, "y1": 1424, "kind": "盛世" },
+    { "era": "qing",    "name": "康乾盛世", "y0": 1681, "y1": 1796, "kind": "盛世" }
+  ]
+}
