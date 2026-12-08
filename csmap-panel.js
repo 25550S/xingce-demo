@@ -813,14 +813,18 @@ function drawStrip(){
   else{y0=year-40;y1=year+40}
   if(y1<=y0)y1=y0+1;
   var span=y1-y0;
-  var bags={},order=[],i,p,ys,py,key,g;
+  var bags={},order=[],i,p,ys,py,key,g,carry=[];
+  var pinYear=(mode==='year'||mode==='around');  /* 只有窄窗口才把跨年的点钉到当前年 */
   for(i=0;i<pts.length;i++){
     p=pts[i];ys=yearSpan(p);py=ys.y0;
-    if(ys.y0<=year&&year<=ys.y1)py=year;
-    if(py<y0-1||py>y1+1)continue;
-    key=String(py);
-    if(!bags[key]){bags[key]={y:py,pts:[],open:STRIP_OPEN===key};order.push(key)}
-    bags[key].pts.push(p);
+    if(pinYear&&ys.y0<=year&&year<=ys.y1)py=year;
+    if(py>=y0-1&&py<=y1+1){
+      key=String(py);
+      if(!bags[key]){bags[key]={y:py,pts:[],open:STRIP_OPEN===key};order.push(key)}
+      bags[key].pts.push(p);
+    }else if(ys.y0<y0&&ys.y1>=y0){
+      carry.push(p);   /* 本朝之前就有、本朝还在的点（泰山、都江堰这类） */
+    }
   }
   order.sort(function(a,b){return bags[a].y-bags[b].y});
   /* 挨得太近的事件合并成一个「+N」徽章：留出约 5% 的时间宽度，
@@ -831,9 +835,15 @@ function drawStrip(){
     if(last&&b.y-last.y1<gapMin){last.pts=last.pts.concat(b.pts);last.y1=b.y;last.open=last.open||b.open}
     else groups.push({y:b.y,y1:b.y,pts:b.pts.slice(),open:b.open,key:k});
   });
-  var width=Math.max(100, groups.length*88);
-  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+groups.map(function(g){
-    var pct=((g.y-y0)/span*100);pct=Math.max(2,Math.min(98,pct));
+  var carryOpen=STRIP_OPEN==='carry';
+  var carryHtml=carry.length?(carryOpen?
+    '<div class="cs-evbag open" style="left:1%"><button type="button" class="cs-evit'+(carry.some(function(x){var s2=yearSpan(x);return s2.y0<=year&&year<=s2.y1})?' on':'')+'" data-cs-evexp="carry"><b>延续至今 +'+carry.length+'</b><span>本朝仍在</span></button><div class="cs-evexp">'+carry.map(function(x){
+      return'<button type="button" data-cs-evid="'+esc(x.id)+'" data-cs-evy="'+(x.y!=null?x.y:year)+'">'+esc(x.place||'未命名')+' <em style="font-style:normal;color:#6b7078">'+((x.y<0?'前':'')+Math.abs(x.y))+'起</em></button>';
+    }).join('')+'</div></div>':
+    '<button type="button" class="cs-evit" data-cs-evexp="carry" style="left:1%"><b>延续至今 +'+carry.length+'</b><span>本朝仍在</span></button>'):'';
+  var width=Math.max(100, (groups.length+(carry.length?1:0))*88);
+  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+carryHtml+groups.map(function(g){
+    var pct=((g.y-y0)/span*100);pct=Math.max(carry.length?7:2,Math.min(98,pct));
     var on=g.pts.some(function(x){var s2=yearSpan(x);return s2.y0<=year&&year<=s2.y1});
     var sub=(g.y<0?'前':'')+Math.abs(g.y)+(g.y1!==g.y?('–'+(g.y1<0?'前':'')+Math.abs(g.y1)):'');
     if(g.pts.length===1){
@@ -864,8 +874,8 @@ function drawStrip(){
         var k=exp.getAttribute('data-cs-evexp');
         STRIP_OPEN=(STRIP_OPEN===k)?null:k;
         var st=csmapGet();
-        st.year=csmapClampY(+exp.getAttribute('data-cs-evy'));
-        st.at=csmapNow();csmapSave(true);
+        var evy=exp.getAttribute('data-cs-evy');
+        if(evy!=null&&evy!==''&&isFinite(+evy)){st.year=csmapClampY(+evy);st.at=csmapNow();csmapSave(true)}
         csmapDrawChrome();
         csmapRefreshMap();
         return;
