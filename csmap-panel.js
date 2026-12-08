@@ -237,6 +237,15 @@ function eraShort(e){return (e&&(e.short||e.n))||''}
 var ERA_NOTE_ALIAS={tang_qian:'tang',tang_zhong:'tang',tang_hou:'tang'};
 function eraNoteKeys(k){return ERA_NOTE_ALIAS[k]?[k,ERA_NOTE_ALIAS[k]]:[k]}
 function eraRangeTxt(e){if(!e)return'';function y(v){v=+v;return v<0?'前'+Math.abs(v):String(v)}return y(e.y0)+'–'+y(e.y1)}
+/* 朝代交界年份重叠（如 618 同时属于隋和唐前、266 属于三国和西晋），
+   csmapEraOf 取第一个匹配；所以点朝代时要挑一个「能落回本朝代」的年份，
+   否则点了唐前会高亮成隋。 */
+function eraPickYear(e){
+  if(!e)return 0;
+  var i,r;
+  for(i=e.y0;i<=e.y1;i++){r=csmapEraOf(i);if(r&&r.k===e.k)return i}
+  return Math.round((e.y0+e.y1)/2);
+}
 /* 朝代栏默认收起，调朝代时再展开（偏好存在本机） */
 var ERA_BAR_KEY='xingce_rpg_cs_erabar';
 function eraBarOpen(){try{return localStorage.getItem(ERA_BAR_KEY)==='1'}catch(e){return false}}
@@ -738,7 +747,7 @@ function enhanceChrome(){
         if(!er)return;
         stopPlay();
         var s=csmapGet();
-        s.year=csmapClampY(er.y0);
+        s.year=csmapClampY(eraPickYear(er));
         s.at=csmapNow();
         csmapSave(true);
         FIT_ERA=null;
