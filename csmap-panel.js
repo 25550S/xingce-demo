@@ -558,10 +558,10 @@ function setYearMode(mode){
 }
 function setBaseMode(mode){
   var s=csmapGet();
-  s.baseMode=mode==='simple'?'simple':'detail';
+  s.baseMode=(mode==='simple'||mode==='topo'||mode==='sat')?mode:'detail';
   s.at=csmapNow();
   csmapSave(true);
-  if(CS_MAP&&typeof csmapBasemap==='function')csmapBasemap(CS_MAP);
+  if(CS_MAP)applyBasemap(CS_MAP);
   drawBaseTog();
 }
 
@@ -809,9 +809,11 @@ function enhanceChrome(){
 }
 function drawBaseTog(){
   var box=$('cs_baseTog');if(!box)return;
-  var mode=(csmapGet().baseMode==='simple')?'simple':'detail';
-  box.innerHTML='<button type="button" data-cs-base="simple" class="'+(mode==='simple'?'on':'')+'">简图</button>'+
-    '<button type="button" data-cs-base="detail" class="'+(mode==='detail'?'on':'')+'">详图</button>';
+  var mode=csmapGet().baseMode||'detail';
+  if(mode!=='simple'&&mode!=='topo'&&mode!=='sat')mode='detail';
+  box.innerHTML=[['detail','标准'],['topo','地形'],['sat','卫星'],['simple','简图']].map(function(x){
+    return'<button type="button" data-cs-base="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';
+  }).join('');
 }
 function drawStrip(){
   var box=$('cs_evstrip');if(!box)return;
