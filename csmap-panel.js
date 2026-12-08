@@ -107,6 +107,78 @@ function ensureMapChrome(){
   }
   ensureGeoSearch();
   applyCollapseChrome();
+  layoutDesk();
+}
+
+/* ---------- 工作台布局：左上两个下拉 + 右侧条目/事件记页签 ---------- */
+var BASE_LAB={detail:'标准',topo:'地形',sat:'卫星',sat1:'卫星1',simple:'简图'};
+function syncBaseLab(){
+  var el=$('cs_dropBaseLab');
+  if(!el)return;
+  var m=(typeof csmapGet==='function'?csmapGet().baseMode:'detail')||'detail';
+  el.textContent='底图 · '+(BASE_LAB[m]||'标准');
+}
+function syncLayerLab(){
+  var el=$('cs_dropLayerLab');
+  if(!el)return;
+  var total=(typeof CSMAP_LAYERS!=='undefined'?CSMAP_LAYERS.length:0),on=0;
+  try{
+    var lay=csmapGet().layers||{};
+    (typeof CSMAP_LAYERS!=='undefined'?CSMAP_LAYERS:[]).forEach(function(x){if(lay[x.k]!==false)on++});
+  }catch(e){}
+  el.textContent='图层 · '+(on>=total?'全部':(on+' 类'));
+}
+function layoutDesk(){
+  if(typeof document==='undefined')return;
+  var tab=$('t-csmap');
+  if(!tab)return;
+  var tabs=$('cs_sideTabs'),list=$('cs_list');
+  if(tabs&&list){
+    if(!list.contains(tabs))list.insertBefore(tabs,list.firstChild);
+    tabs.hidden=false;
+    if(!tabs._csB){
+      tabs._csB=1;
+      tabs.addEventListener('click',function(e){
+        var b=e.target&&e.target.closest?e.target.closest('[data-cs-side]'):null;
+        if(!b)return;
+        var m=b.getAttribute('data-cs-side');
+        tab.classList.toggle('cs-side-note',m==='note');
+        Array.prototype.forEach.call(tabs.querySelectorAll('[data-cs-side]'),function(x){x.classList.toggle('on',x===b)});
+        try{invalidate()}catch(err){}
+      });
+    }
+  }
+  var base=$('cs_baseTog'),bmenu=$('cs_dropBaseMenu');
+  var layers=$('cs_layers'),lmenu=$('cs_dropLayerMenu');
+  if(base&&bmenu&&!bmenu.contains(base))bmenu.appendChild(base);
+  if(layers&&lmenu&&!lmenu.contains(layers))lmenu.appendChild(layers);
+  var bb=$('cs_dropBaseBtn'),lb=$('cs_dropLayerBtn');
+  function toggle(id,btn,other){
+    var d=$(id);
+    if(!d)return;
+    d.classList.toggle('on');
+    var o=$(other);
+    if(o)o.classList.remove('on');
+    if(btn)btn.setAttribute('aria-expanded',d.classList.contains('on')?'true':'false');
+  }
+  if(bb&&!bb._csB){bb._csB=1;bb.onclick=function(e){e.stopPropagation();toggle('cs_dropBase',bb,'cs_dropLayer')}}
+  if(lb&&!lb._csB){lb._csB=1;lb.onclick=function(e){e.stopPropagation();toggle('cs_dropLayer',lb,'cs_dropBase')}}
+  if(!document._csDropOff){
+    document._csDropOff=1;
+    document.addEventListener('click',function(e){
+      if(e.target&&e.target.closest&&e.target.closest('.cs-drop'))return;
+      var a=$('cs_dropBase'),b=$('cs_dropLayer');
+      if(a)a.classList.remove('on');
+      if(b)b.classList.remove('on');
+    });
+  }
+  if(typeof csmapDrawLayers==='function'&&!csmapDrawLayers._lab){
+    var dl=csmapDrawLayers;
+    csmapDrawLayers=function(){var r=dl.apply(this,arguments);syncLayerLab();return r};
+    csmapDrawLayers._lab=1;
+  }
+  syncBaseLab();
+  syncLayerLab();
 }
 
 
@@ -585,6 +657,7 @@ function setBaseMode(mode){
   csmapSave(true);
   if(CS_MAP)applyBasemap(CS_MAP);
   drawBaseTog();
+  syncBaseLab();
 }
 
 var SIMPLE_PACK=null,SIMPLE_P=null,CS_SIMPLE_LY=null,CS_CITY_LY=null,STRIP_OFF=false,STRIP_OPEN=null,PLAY_T=null,HOLD={},LIST_COLLAPSED=null,NOTE_COLLAPSED=null;
