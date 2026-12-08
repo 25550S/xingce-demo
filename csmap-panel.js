@@ -172,8 +172,18 @@ function layoutDesk(){
       if(b)b.classList.remove('on');
     });
   }
-  if(typeof csmapDrawLayers==='function'&&!csmapDrawLayers._lab){
-    var dl=csmapDrawLayers;
+  var bt=$('cs_baseTog');
+  if(bt&&!bt._csBaseBind){
+    bt._csBaseBind=1;
+    bt.addEventListener('click',function(e){
+      var b=e.target&&e.target.closest?e.target.closest('[data-cs-base]'):null;
+      if(!b)return;
+      e.stopPropagation();
+      setBaseMode(b.getAttribute('data-cs-base'));
+      var d=$('cs_dropBase');
+      if(d)d.classList.remove('on');
+    });
+  }  if(typeof csmapDrawLayers==='function'&&!csmapDrawLayers._lab){    var dl=csmapDrawLayers;
     csmapDrawLayers=function(){var r=dl.apply(this,arguments);syncLayerLab();return r};
     csmapDrawLayers._lab=1;
   }
@@ -923,6 +933,7 @@ function enhanceChrome(){
   drawBaseTog();
   drawStrip();
   eraBox.classList.toggle('cs-strip-off',!!STRIP_OFF);
+  layoutDesk();
 }
 function drawBaseTog(){
   var box=$('cs_baseTog');if(!box)return;

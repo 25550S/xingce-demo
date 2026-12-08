@@ -421,3 +421,15 @@ html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:
 #t-csmap .cs-year-modes{margin:0 0 2px;gap:4px}
 #t-csmap .cs-year-modes button{padding:3px 9px;font-size:12px}
 #t-csmap .cs-era .cs-yearbig,#t-csmap .cs-era #cs_yearLab{font-size:22px}
+
+/* 0825 修复：事件记收起时改为右上角小胶囊，不再挤占地图 */
+#t-csmap.cs-note-collapsed #cs_eraNote{
+  position:absolute!important;right:12px!important;top:12px!important;left:auto!important;bottom:auto!important;
+  width:auto;max-width:330px;max-height:44px;padding:8px 12px;margin:0;z-index:13;border-radius:12px;
+  box-shadow:0 6px 18px rgba(20,30,50,.16)
+}
+#t-csmap.cs-note-collapsed .cs-stage,
+#t-csmap.cs-note-collapsed .cs-body,
+#t-csmap.cs-note-collapsed .cs-body #cs_stage{height:auto!important;max-height:none!important;min-height:460px}
+#t-csmap .cs-era-note{pointer-events:auto}
+#t-csmap .cs-drop-menu{z-index:20}
