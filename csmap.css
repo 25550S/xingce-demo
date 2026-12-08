@@ -490,3 +490,9 @@ body.cs-wide #cs_list{flex:0 0 320px;width:320px;max-width:30%}
 #t-csmap.cs-deck-off .cs-era> :not(.cs-deck-tog){display:none!important}
 #t-csmap.cs-deck-off .cs-era{padding:0;background:transparent;border-top:0;min-height:0;height:0}
 #t-csmap.cs-deck-off .cs-era .cs-deck-tog{position:absolute;right:12px;bottom:12px;top:auto}
+
+/* 0833 条目 / 事件记各自内部滚动 */
+#t-csmap .cs-list{max-height:100%;overflow:hidden;flex-direction:column}
+#t-csmap .cs-list-bd{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#t-csmap #cs_list #cs_eraNote.cs-note-inlist{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#t-csmap .cs-list-kinds,#t-csmap #cs_sideTabs,#t-csmap .cs-list-hd{flex:0 0 auto}

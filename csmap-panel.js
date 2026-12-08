@@ -134,7 +134,10 @@ function fitStage(){
   var r=stage.getBoundingClientRect();
   var top=r.top+(window.pageYOffset||0);
   var avail=(window.innerHeight||800)-top-12;
-  stage.style.height=Math.max(460,avail)+'px';
+  var hpx=Math.max(460,avail);
+  stage.style.height=hpx+'px';
+  var listEl=$('cs_list');
+  if(listEl)listEl.style.maxHeight=hpx+'px';
   try{invalidate()}catch(e){}
 }
 function layoutDesk(){
