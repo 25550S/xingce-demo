@@ -440,3 +440,29 @@ html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:
 #t-csmap #cs_list #cs_eraNote.cs-note-inlist{position:static!important;width:auto!important;max-width:none!important;height:auto;max-height:none;
   margin:0!important;padding:12px 14px 18px;box-shadow:none!important;border:0!important;border-radius:0;overflow:auto;flex:1 1 auto}
 #t-csmap.cs-side-note #cs_list #cs_eraNote.cs-note-inlist{display:block!important}
+
+/* 0829 控制台再压缩 + 填满高度 */
+#t-csmap .cs-body{height:calc(100vh - 200px);min-height:560px}
+#t-csmap .cs-stage{height:100%;min-height:0}
+#t-csmap .cs-era{padding:8px 14px 10px;gap:2px}
+#t-csmap .cs-yearrow{display:flex;align-items:center;gap:8px;margin:2px 0 0}
+#t-csmap .cs-yearbig{margin:0 auto;text-align:center;font-size:22px;font-weight:700;letter-spacing:.4px}
+#t-csmap .cs-yearrow .btn{padding:3px 10px;font-size:12px}
+#t-csmap .cs-era #cs_year{margin:2px 2px 0}
+#t-csmap .cs-era-ticks{font-size:10.5px;margin-bottom:2px}
+#t-csmap .cs-year-modes{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 0}
+#t-csmap .cs-year-modes button{padding:2px 9px;font-size:11.5px;height:26px;line-height:1}
+#t-csmap .cs-year-count{font-size:11.5px}
+#t-csmap .cs-match{margin-left:6px;padding-left:6px}
+#t-csmap .cs-prosp{margin:2px 0 0;gap:4px}
+#t-csmap .cs-prosp-chip{padding:2px 8px;font-size:11px;min-height:24px}
+#t-csmap .cs-evstrip{height:54px}
+#t-csmap .cs-evstrip .cs-evline{height:46px}
+#t-csmap .cs-era.cs-strip-off .cs-evstrip{display:none}
+#t-csmap .cs-map-actions{top:12px;right:12px}
+#t-csmap .cs-map-actions .btn{box-shadow:0 2px 8px rgba(20,30,50,.08)}
+
+/* 盛世徽章并入模式行 */
+#t-csmap .cs-match{margin-left:auto!important;padding-left:8px}
+#t-csmap .cs-prosp.cs-prosp-inline{margin:0;order:99}
+#t-csmap .cs-prosp.cs-prosp-inline .cs-prosp-lab{font-size:11px}

@@ -181,6 +181,27 @@ function layoutDesk(){
       if(b)b.classList.remove('on');
     });
   }
+  /* 控制台排序：朝代 → 年份 → 滑条 → 刻度 → 模式 → 盛世 → 事件带 */
+  var eraBox2=$('t-csmap')&&$('t-csmap').querySelector('.cs-era');
+  if(eraBox2){
+    var order=['cs_eraBar','cs_eras','cs_yearrow','cs_year','cs_eraTicks','cs_yearModes','cs_prosperity','cs_evstrip'];
+    var last=null;
+    for(var oi=0;oi<order.length;oi++){
+      var el=$(order[oi]);
+      if(!el||el.parentNode!==eraBox2)continue;
+      if(last)eraBox2.insertBefore(el,last.nextSibling);
+      else eraBox2.insertBefore(el,eraBox2.firstChild);
+      last=el;
+    }
+  }
+  var expBtn=$('cs_listExpand'),acts=$('cs_mapActions');
+  if(expBtn&&acts&&!acts.contains(expBtn))acts.insertBefore(expBtn,acts.firstChild);
+  var modesEl=$('cs_yearModes'),prosEl=$('cs_prosperity');
+  if(modesEl&&prosEl&&prosEl.parentNode!==modesEl){
+    var mseg=modesEl.querySelector('.cs-match');
+    modesEl.insertBefore(prosEl,mseg||null);
+    prosEl.classList.add('cs-prosp-inline');
+  }
   var bt=$('cs_baseTog');
   if(bt&&!bt._csBaseBind){
     bt._csBaseBind=1;
