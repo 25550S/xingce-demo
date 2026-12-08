@@ -128,11 +128,29 @@ function syncLayerLab(){
   }catch(e){}
   el.textContent='图层 · '+(on>=total?'全部':(on+' 类'));
 }
+function fitStage(){
+  var stage=$('cs_stage');
+  if(!stage||typeof window==='undefined')return;
+  var r=stage.getBoundingClientRect();
+  var top=r.top+(window.pageYOffset||0);
+  var avail=(window.innerHeight||800)-top-12;
+  stage.style.height=Math.max(460,avail)+'px';
+  try{invalidate()}catch(e){}
+}
 function layoutDesk(){
   if(typeof document==='undefined')return;
   var tab=$('t-csmap');
   if(!tab)return;
   var tabs=$('cs_sideTabs'),list=$('cs_list');
+  /* 铺满：常识页宽屏 + 地图高度按视口自适应 */
+  try{
+    if(tab.classList.contains('on'))document.body.classList.add('cs-wide');else document.body.classList.remove('cs-wide');
+  }catch(e){}
+  fitStage();
+  if(!window._csFit){
+    window._csFit=1;
+    window.addEventListener('resize',function(){try{fitStage()}catch(e){}});
+  }
   if(tabs&&list){
     if(!list.contains(tabs))list.insertBefore(tabs,list.firstChild);
     tabs.hidden=false;

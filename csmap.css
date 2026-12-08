@@ -474,3 +474,10 @@ html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:
   #t-csmap .cs-body{min-height:520px}
   #t-csmap .cs-stage{height:520px;min-height:520px}
 }
+
+/* 0831 铺满视口：常识页全宽 + 地图高度自适应（JS 设 px） */
+body.cs-wide main{max-width:none!important;padding:10px 12px 12px!important}
+body.cs-wide #t-csmap{padding:0}
+#t-csmap .cs-body{min-height:0!important;height:auto!important}
+#t-csmap .cs-stage{min-height:0!important}
+body.cs-wide #cs_list{flex:0 0 320px;width:320px;max-width:30%}
