@@ -207,8 +207,14 @@ function periodEraOf(period){
   var list=periodErasOf(period);
   return list&&list.length===1?list[0]:null;
 }
+function eraMatchMode(){try{return (typeof csmapGet==='function'&&csmapGet().eraMatch==='era')?'era':'time'}catch(e){return 'time'}}
 function inEra(p,era){
   if(!era)return true;
+  /* 按朝代：只认点自己填的朝代（没填朝代的点退回按时间，免得直接消失） */
+  if(eraMatchMode()==='era'){
+    var l0=periodErasOf(p&&p.period,p&&p.y);
+    if(l0&&l0.length)return l0.some(function(x){return x.k===era.k});
+  }
   var s=yearSpan(p),list=periodErasOf(p&&p.period,p&&p.y),pe,y0,minY0,i;
   if(s.open||s.y0!==s.y1){
     y0=s.y0;
@@ -709,6 +715,13 @@ function enhanceChrome(){
     if(only){only.style.display='none';only.parentNode.insertBefore(modes,only)}
     else eraBox.insertBefore(modes,$('cs_year')||null);
     modes.addEventListener('click',function(e){
+      var mb=e.target.closest('[data-cs-match]');
+      if(mb){
+        stopPlay();
+        var stm=csmapGet();stm.eraMatch=mb.getAttribute('data-cs-match');stm.at=csmapNow();csmapSave(true);
+        csmapDrawChrome();csmapRefreshMap();
+        return;
+      }
       var b=e.target.closest('[data-cs-ym]');if(!b)return;
       stopPlay();
       setYearMode(b.getAttribute('data-cs-ym'));
@@ -783,10 +796,12 @@ function enhanceChrome(){
   }
   var modes=$('cs_yearModes');
   if(modes){
+    var em=eraMatchMode();
     modes.innerHTML='<span class="cs-year-count">'+(mode==='all'?'全部时期':(mode==='junction'?junctionLab(nearestJunction(s.year),false):'这一时期'))+' <b>'+visN+'</b>件</span>'+
       [['year','仅当年'],['around','前后5年'],['era','整个时期'],['junction','交接'],['all','所有时期']].map(function(x){
         return'<button type="button" data-cs-ym="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';
-      }).join('');
+      }).join('')+
+      '<span class="cs-match" role="group" aria-label="按时间还是按朝代"><button type="button" data-cs-match="time" class="'+(em==='time'?'on':'')+'">按时间</button><button type="button" data-cs-match="era" class="'+(em==='era'?'on':'')+'">按朝代</button></span>';
   }
   drawBaseTog();
   drawStrip();
@@ -1883,7 +1898,7 @@ function wrapFns(){
   csmapDrawChrome._panel=1;
   if(typeof normCsmap==='function'&&!normCsmap._t60){
     var n0=normCsmap;
-    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);r.annos=normAnnos(o&&o.annos,true);if(o&&(o.yearMode==='junction'||o.yearMode==='handover'))r.yearMode='junction';return r};
+    normCsmap=function(o){var r=n0.apply(this,arguments);r.piles=normPiles(o&&o.piles);r.annos=normAnnos(o&&o.annos,true);r.eraMatch=(o&&o.eraMatch==='era')?'era':'time';if(o&&(o.yearMode==='junction'||o.yearMode==='handover'))r.yearMode='junction';return r};
     normCsmap._t60=1;
     try{boot.normCsmap=normCsmap}catch(e){}
   }
@@ -1893,6 +1908,7 @@ function wrapFns(){
       var r=m0.apply(this,arguments);
       r.annos=mergeAnnos(a&&a.annos,b&&b.annos);
       r.piles=mergePilePrefs(a&&a.piles,b&&b.piles,a,b);
+      r.eraMatch=((parseWhen(a&&a.at)>=parseWhen(b&&b.at))?(a&&a.eraMatch):(b&&b.eraMatch))==='era'?'era':'time';
       return r;
     };
     mergeCsmap._t61=1;

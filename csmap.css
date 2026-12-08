@@ -145,6 +145,7 @@ html[data-theme="dark"] #cs_map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .cs-base-tog button,.cs-year-modes button{background:#f3f4ef;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}
 .cs-base-tog button.on,.cs-year-modes button.on{background:#e7efe6;border-color:#c5d6c3;color:#2f6b46;font-weight:600}
 .cs-year-modes{margin:2px 0 6px}
+.cs-match{display:inline-flex;align-items:center;margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
 .cs-year-count{font-size:13px;color:var(--txt);margin:0 4px 0 0}
 .cs-year-count b{font-weight:600}
 .cs-eras{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;overflow-x:visible;padding:2px 2px 4px;margin:0 0 6px}
