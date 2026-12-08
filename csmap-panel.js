@@ -225,7 +225,7 @@ function inEra(p,era){
         if(pe&&pe.y0<y0)y0=pe.y0;
       }
     }
-    return y0<=era.y1&&s.y1>=era.y0;
+    return y0<=era.y1&&s.y1>era.y0;   /* 结束年 = 朝代起始年时不算这个朝代（半开） */
   }
   if(list&&list.length){
     for(i=0;i<list.length;i++)if(list[i].k===era.k)return true;
