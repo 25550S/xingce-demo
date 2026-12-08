@@ -433,3 +433,10 @@ html[data-theme="dark"] .cs-prosp-chip.k-治世{background:#173025;border-color:
 #t-csmap.cs-note-collapsed .cs-body #cs_stage{height:auto!important;max-height:none!important;min-height:460px}
 #t-csmap .cs-era-note{pointer-events:auto}
 #t-csmap .cs-drop-menu{z-index:20}
+
+/* 事件记放进右侧栏：与条目二选一显示 */
+#t-csmap.cs-side-note #cs_list > *:not(#cs_sideTabs){display:none!important}
+#t-csmap.cs-side-note #cs_list{display:flex!important}
+#t-csmap #cs_list #cs_eraNote.cs-note-inlist{position:static!important;width:auto!important;max-width:none!important;height:auto;max-height:none;
+  margin:0!important;padding:12px 14px 18px;box-shadow:none!important;border:0!important;border-radius:0;overflow:auto;flex:1 1 auto}
+#t-csmap.cs-side-note #cs_list #cs_eraNote.cs-note-inlist{display:block!important}

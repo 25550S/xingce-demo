@@ -136,6 +136,8 @@ function layoutDesk(){
   if(tabs&&list){
     if(!list.contains(tabs))list.insertBefore(tabs,list.firstChild);
     tabs.hidden=false;
+    var noteEl=$('cs_eraNote');
+    if(noteEl&&!list.contains(noteEl)){list.appendChild(noteEl);noteEl.classList.add('cs-note-inlist')}
     if(!tabs._csB){
       tabs._csB=1;
       tabs.addEventListener('click',function(e){
@@ -149,6 +151,13 @@ function layoutDesk(){
     }
   }
   var base=$('cs_baseTog'),bmenu=$('cs_dropBaseMenu');
+  /* 页签模式：废弃「收起事件记」那套（会改地图高度、位置乱跳），只用页签切换 */
+  if(tabs){
+    try{tab.classList.remove('cs-note-collapsed')}catch(e){}
+    var nc=$('cs_noteCollapse'),nE=$('cs_noteExpand');
+    if(nc)nc.style.display='none';
+    if(nE)nE.setAttribute('hidden','');
+  }
   var layers=$('cs_layers'),lmenu=$('cs_dropLayerMenu');
   if(base&&bmenu&&!bmenu.contains(base))bmenu.appendChild(base);
   if(layers&&lmenu&&!lmenu.contains(layers))lmenu.appendChild(layers);
@@ -200,7 +209,7 @@ function applyCollapseChrome(){
   var tab=$('t-csmap');if(!tab)return;
   collapseDefaults();
   tab.classList.toggle('cs-list-collapsed',!!LIST_COLLAPSED && !isMobile());
-  tab.classList.toggle('cs-note-collapsed',!!NOTE_COLLAPSED);
+  tab.classList.toggle('cs-note-collapsed',!!NOTE_COLLAPSED && !cs_sideTabs);
   var listBtn=$('cs_listCollapse');
   if(listBtn)listBtn.textContent='收起';
   var noteBtn=$('cs_noteCollapse');
