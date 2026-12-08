@@ -1458,12 +1458,12 @@ function claimCoord(ent){
 function lookupWiki(q){
   q=String(q||'').trim();
   if(!q)return Promise.reject(new Error('请输入名称'));
-  var search='https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&srlimit=5&utf8=1&format=json&origin=*';
+  var search='https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&srlimit=5&utf8=1&variant=zh-cn&converttitles=1&format=json&origin=*';
   return fetch(search).then(function(r){if(!r.ok)throw new Error('百科查询失败');return r.json()}).then(function(d){
     var hits=(d.query&&d.query.search)||[];
     if(!hits.length)throw new Error('没有找到「'+q+'」');
     var title=hits[0].title;
-    var info='https://zh.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|coordinates|pageprops&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=400&titles='+encodeURIComponent(title)+'&format=json&origin=*';
+    var info='https://zh.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|coordinates|pageprops&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=400&variant=zh-cn&converttitles=1&titles='+encodeURIComponent(title)+'&format=json&origin=*';
     return fetch(info).then(function(r){if(!r.ok)throw new Error('条目读取失败');return r.json()}).then(function(info){
       var pages=info.query&&info.query.pages||{},k,page=null;
       for(k in pages)if(pages[k]&&pages[k].pageid)page=pages[k];
@@ -1472,7 +1472,7 @@ function lookupWiki(q){
       if(page.thumbnail&&page.thumbnail.source)data.img=page.thumbnail.source;
       if(page.coordinates&&page.coordinates[0]){data.lat=+page.coordinates[0].lat;data.lng=+page.coordinates[0].lon}
       if(!data.qid)return data;
-      return fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+encodeURIComponent(data.qid)+'&props=claims|labels&languages=zh&format=json&origin=*').then(function(r){return r.ok?r.json():null}).then(function(wd){
+      return fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+encodeURIComponent(data.qid)+'&props=claims|labels&languages=zh-cn|zh-hans|zh&format=json&origin=*').then(function(r){return r.ok?r.json():null}).then(function(wd){
         var ent=wd&&wd.entities&&wd.entities[data.qid];
         if(!ent)return data;
         var birth=claimYear(ent,'P569'),death=claimYear(ent,'P570'),inc=claimYear(ent,'P571'),end=claimYear(ent,'P576')||claimYear(ent,'P582'),start=claimYear(ent,'P580');
@@ -1525,19 +1525,19 @@ function hitOk(h){return h&&isFinite(+h.lat)&&isFinite(+h.lng)}
 function wikidataSearch(q){
   q=String(q||'').trim();
   if(!q)return Promise.resolve([]);
-  var url='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(q)+'&language=zh&uselang=zh&limit=5&format=json&origin=*';
+  var url='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(q)+'&language=zh-cn&uselang=zh-cn&limit=5&format=json&origin=*';
   return geoFetch(url).then(function(r){if(!r||!r.ok)throw new Error('维基数据查询失败');return r.json()}).then(function(d){
     var ids=((d&&d.search)||[]).map(function(x){return x&&x.id}).filter(Boolean);
     if(!ids.length)return [];
-    var info='https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+encodeURIComponent(ids.join('|'))+'&props=claims|labels|descriptions&languages=zh&format=json&origin=*';
+    var info='https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+encodeURIComponent(ids.join('|'))+'&props=claims|labels|descriptions&languages=zh-cn|zh-hans|zh&format=json&origin=*';
     return geoFetch(info).then(function(r){return r&&r.ok?r.json():null}).then(function(wd){
       return ids.map(function(id){
         var ent=wd&&wd.entities&&wd.entities[id],c,lab,desc;
         if(!ent)return null;
         c=typeof claimCoord==='function'?claimCoord(ent):null;
         if(!c)return null;
-        lab=(ent.labels&&ent.labels.zh&&ent.labels.zh.value)||q;
-        desc=(ent.descriptions&&ent.descriptions.zh&&ent.descriptions.zh.value)||'';
+        lab=(ent.labels&&((ent.labels['zh-cn']||ent.labels['zh-hans']||ent.labels.zh)||{}).value)||q;
+        desc=(ent.descriptions&&((ent.descriptions['zh-cn']||ent.descriptions['zh-hans']||ent.descriptions.zh)||{}).value)||'';
         return {lat:c.lat,lng:c.lng,label:lab,display:desc?lab+'（'+desc+'）':lab,source:'wikidata',qid:id};
       }).filter(hitOk);
     });
