@@ -212,13 +212,18 @@ function inEra(p,era){
   var s=yearSpan(p),list=periodErasOf(p&&p.period,p&&p.y),pe,y0,minY0,i;
   if(s.open||s.y0!==s.y1){
     y0=s.y0;
-    if(list&&list.length){
-      minY0=list[0].y0;
-      for(i=1;i<list.length;i++)if(list[i].y0<minY0)minY0=list[i].y0;
-      if(minY0<y0)y0=minY0;
-    }else{
-      pe=periodEraOf(p&&p.period);
-      if(pe&&pe.y0<y0)y0=pe.y0;
+    /* 只有「至今」这种开放区间才把起年拉到朝代起点；
+       有明确起止年的点按自己的年份算，否则 719–756 的唐人会因为「唐起于 618」
+       被算进隋（隋也在 618 结束）。 */
+    if(s.open){
+      if(list&&list.length){
+        minY0=list[0].y0;
+        for(i=1;i<list.length;i++)if(list[i].y0<minY0)minY0=list[i].y0;
+        if(minY0<y0)y0=minY0;
+      }else{
+        pe=periodEraOf(p&&p.period);
+        if(pe&&pe.y0<y0)y0=pe.y0;
+      }
     }
     return y0<=era.y1&&s.y1>=era.y0;
   }
