@@ -823,21 +823,28 @@ function drawStrip(){
     bags[key].pts.push(p);
   }
   order.sort(function(a,b){return bags[a].y-bags[b].y});
-  var width=Math.max(100, order.length?Math.max(100, order.length*88):100);
-  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+order.map(function(k){
-    g=bags[k];
+  /* 挨得太近的事件合并成一个「+N」徽章：留出约 5% 的时间宽度，
+     否则不同年份的标签会横着叠在一起（618/619/620 那种）。 */
+  var gapMin=Math.max(1,Math.round(span*0.05)),groups=[];
+  order.forEach(function(k){
+    var b=bags[k],last=groups[groups.length-1];
+    if(last&&b.y-last.y1<gapMin){last.pts=last.pts.concat(b.pts);last.y1=b.y;last.open=last.open||b.open}
+    else groups.push({y:b.y,y1:b.y,pts:b.pts.slice(),open:b.open,key:k});
+  });
+  var width=Math.max(100, groups.length*88);
+  box.innerHTML='<div class="cs-evline" style="width:'+width+'%">'+groups.map(function(g){
     var pct=((g.y-y0)/span*100);pct=Math.max(2,Math.min(98,pct));
     var on=g.pts.some(function(x){var s2=yearSpan(x);return s2.y0<=year&&year<=s2.y1});
-    var sub=(g.y<0?'前':'')+Math.abs(g.y);
+    var sub=(g.y<0?'前':'')+Math.abs(g.y)+(g.y1!==g.y?('–'+(g.y1<0?'前':'')+Math.abs(g.y1)):'');
     if(g.pts.length===1){
       return'<button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evid="'+esc(g.pts[0].id)+'" data-cs-evy="'+g.y+'" style="left:'+pct.toFixed(2)+'%"><b>'+esc(g.pts[0].place||'未命名')+'</b><span>'+esc(sub)+'</span></button>';
     }
     if(g.open){
-      return'<div class="cs-evbag open" style="left:'+pct.toFixed(2)+'%"><button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evexp="'+esc(k)+'" data-cs-evy="'+g.y+'"><b>'+esc(g.pts[0].place||'未命名')+' +'+g.pts.length+'</b><span>'+esc(sub+' · '+g.pts.length+'件')+'</span></button><div class="cs-evexp">'+g.pts.map(function(x){
+      return'<div class="cs-evbag open" style="left:'+pct.toFixed(2)+'%"><button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evexp="'+esc(g.key)+'" data-cs-evy="'+g.y+'"><b>'+esc(g.pts[0].place||'未命名')+' +'+g.pts.length+'</b><span>'+esc(sub+' · '+g.pts.length+'件')+'</span></button><div class="cs-evexp">'+g.pts.map(function(x){
         return'<button type="button" data-cs-evid="'+esc(x.id)+'" data-cs-evy="'+(x.y!=null?x.y:g.y)+'">'+esc(x.place||'未命名')+'</button>';
       }).join('')+'</div></div>';
     }
-    return'<button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evexp="'+esc(k)+'" data-cs-evy="'+g.y+'" style="left:'+pct.toFixed(2)+'%"><b>'+esc(g.pts[0].place||'未命名')+' +'+g.pts.length+'</b><span>'+esc(sub+' · '+g.pts.length+'件')+'</span></button>';
+    return'<button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evexp="'+esc(g.key)+'" data-cs-evy="'+g.y+'" style="left:'+pct.toFixed(2)+'%"><b>'+esc(g.pts[0].place||'未命名')+' +'+g.pts.length+'</b><span>'+esc(sub+' · '+g.pts.length+'件')+'</span></button>';
   }).join('')+'</div>';
   if(!box._csS){
     box._csS=1;
