@@ -543,3 +543,18 @@ html[data-theme="dark"] #t-csmap.cs-deck-off .cs-era>#cs_deckTog{background:rgba
 #t-csmap .cs-era #cs_eraTicks,
 #t-csmap .cs-era #cs_yearBig{display:none!important}
 #t-csmap .cs-yearrow{justify-content:flex-end;margin:0}
+
+/* 0905 手机右上角小「条目」按钮（在「回到中国 / 添加」下面、右边缘对齐）；手机条目抽屉左右铺满 */
+@media(max-width:720px){
+  #t-csmap #cs_mapActions #cs_listExpand.cs-list-expand,
+  #t-csmap #cs_mapActions #cs_listExpand.cs-list-expand[hidden]{
+    display:inline-flex!important;align-items:center;justify-content:center;
+    position:absolute;top:calc(100% + 6px);right:0;left:auto;margin:0;
+    min-height:30px;height:30px;padding:0 12px;font-size:12px;line-height:1;border-radius:999px;
+    white-space:nowrap;pointer-events:auto
+  }
+  body.cs-wide #t-csmap #cs_list,
+  #t-csmap #cs_list{
+    left:0;right:0;width:auto;max-width:none
+  }
+}
