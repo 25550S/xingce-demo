@@ -243,7 +243,15 @@ function layoutDesk(){
   if(!document._csDropOff){
     document._csDropOff=1;
     document.addEventListener('click',function(e){
-      if(e.target&&e.target.closest&&e.target.closest('.cs-drop'))return;
+      var inDrop=false,path=null,i,n;
+      try{path=e.composedPath?e.composedPath():null}catch(err){path=null}
+      if(path&&path.length){
+        for(i=0;i<path.length;i++){
+          n=path[i];
+          if(n&&n.classList&&n.classList.contains('cs-drop')){inDrop=true;break}
+        }
+      }else if(e.target&&e.target.closest&&e.target.closest('.cs-drop'))inDrop=true;
+      if(inDrop)return;
       var a=$('cs_dropBase'),b=$('cs_dropLayer');
       if(a)a.classList.remove('on');
       if(b)b.classList.remove('on');
@@ -283,7 +291,15 @@ function layoutDesk(){
   function syncDeckTog(){
     var b=$('cs_deckTog');if(!b)return;
     var off=tab.classList.contains('cs-deck-off');
-    b.textContent=off?'展开控制台':'收起控制台';
+    if(off){
+      b.textContent='▲';
+      b.setAttribute('aria-label','展开控制台');
+      b.setAttribute('title','展开控制台');
+    }else{
+      b.textContent='收起控制台';
+      b.setAttribute('aria-label','收起控制台');
+      b.removeAttribute('title');
+    }
     b.setAttribute('aria-expanded',off?'false':'true');
   }
   if(deckTog){
@@ -305,8 +321,6 @@ function layoutDesk(){
       if(!b)return;
       e.stopPropagation();
       setBaseMode(b.getAttribute('data-cs-base'));
-      var d=$('cs_dropBase');
-      if(d)d.classList.remove('on');
     });
   }  if(typeof csmapDrawLayers==='function'&&!csmapDrawLayers._lab){    var dl=csmapDrawLayers;
     csmapDrawLayers=function(){var r=dl.apply(this,arguments);syncLayerLab();return r};
@@ -459,6 +473,12 @@ var PROSPERITY=null,PROSPERITY_P=null;
 function csmapWarmProsperity(){
   if(PROSPERITY)return Promise.resolve(PROSPERITY);
   if(PROSPERITY_P)return PROSPERITY_P;
+  if(typeof CS_INLINE_PROSPERITY!=='undefined'&&CS_INLINE_PROSPERITY){
+    PROSPERITY=(CS_INLINE_PROSPERITY&&CS_INLINE_PROSPERITY.items)||[];
+    PROSPERITY_P=Promise.resolve(PROSPERITY);
+    try{onChrome()}catch(e){}
+    return PROSPERITY_P;
+  }
   function first(list,i){
     i=i||0;
     if(i>=list.length)return Promise.reject(new Error('盛世数据暂时无法加载'));
@@ -795,11 +815,16 @@ function setBaseMode(mode){
   syncBaseLab();
 }
 
-var SIMPLE_PACK=null,SIMPLE_P=null,CS_SIMPLE_LY=null,CS_CITY_LY=null,STRIP_OFF=false,STRIP_OPEN=null,PLAY_T=null,HOLD={},LIST_COLLAPSED=null,NOTE_COLLAPSED=null;
+var SIMPLE_PACK=null,SIMPLE_P=null,CS_SIMPLE_LY=null,CS_CITY_LY=null,STRIP_OFF=false,STRIP_OPEN=null,STRIP_SCROLL=0,PLAY_T=null,HOLD={},LIST_COLLAPSED=null,NOTE_COLLAPSED=null;
 
 function loadSimple(){
   if(SIMPLE_PACK)return Promise.resolve(SIMPLE_PACK);
   if(SIMPLE_P)return SIMPLE_P;
+  if(typeof CS_INLINE_SIMPLE!=='undefined'&&CS_INLINE_SIMPLE){
+    SIMPLE_PACK=CS_INLINE_SIMPLE;
+    SIMPLE_P=Promise.resolve(SIMPLE_PACK);
+    return SIMPLE_P;
+  }
   function first(list,i){
     i=i||0;
     if(i>=list.length)return Promise.reject(new Error('简图数据暂时无法加载'));
@@ -935,7 +960,11 @@ function enhanceChrome(){
     var hook=(lab&&lab.parentNode&&lab.parentNode.parentNode===eraBox)?lab.parentNode:(eraBox.querySelector('.row')||$('cs_year'));
     eraBox.insertBefore(row,hook||null);
     if(lab)lab.style.display='none';
-    if($('cs_stripTog'))$('cs_stripTog').onclick=function(){STRIP_OFF=!STRIP_OFF;enhanceChrome()};
+    if($('cs_stripTog'))$('cs_stripTog').onclick=function(){
+      var box=$('cs_evstrip');
+      if(box&&!STRIP_OFF){STRIP_SCROLL=box.scrollLeft||STRIP_SCROLL||0;box._csScrollLock=1}
+      STRIP_OFF=!STRIP_OFF;enhanceChrome()
+    };
     if($('cs_play'))$('cs_play').onclick=function(){togglePlay()};
   }
   if(!$('cs_yearModes')){
@@ -1070,12 +1099,23 @@ function drawBaseTog(){
 }
 function drawStrip(){
   var box=$('cs_evstrip');if(!box)return;
-  if(STRIP_OFF){box.setAttribute('hidden','');box.innerHTML='';return}
+  if(!box._csScrollSave){
+    box._csScrollSave=1;
+    box.addEventListener('scroll',function(){if(!box._csScrollLock)STRIP_SCROLL=box.scrollLeft||0},{passive:true});
+  }
+  if(STRIP_OFF){
+    if(!box._csScrollLock)STRIP_SCROLL=box.scrollLeft||STRIP_SCROLL||0;
+    box._csScrollLock=1;
+    box.setAttribute('hidden','');box.innerHTML='';
+    return
+  }
   box.removeAttribute('hidden');
+  var keepScroll=STRIP_SCROLL||0;
+  if(!box._csScrollLock && (box.scrollLeft||0)>0)keepScroll=box.scrollLeft;
   var s=csmapGet(),mode=yearModeOf(s),era=csmapEraOf(s.year),year=+s.year;
   var pts=visibleByYear(s).slice();
   pts.sort(function(a,b){return yearSpan(a).y0-yearSpan(b).y0||String(a.id).localeCompare(String(b.id))});
-  if(!pts.length){box.innerHTML='<p class="mut" style="margin:10px 8px;font-size:12px">这一筛选下没有条目。</p>';return}
+  if(!pts.length){box.innerHTML='<p class="mut" style="margin:10px 8px;font-size:12px">这一筛选下没有条目。</p>';box.scrollLeft=0;STRIP_SCROLL=0;return}
   var y0,y1;
   if(mode==='era'&&era){y0=era.y0;y1=Math.min(era.y1,CSMAP_Y1)}
   else if(mode==='all'){y0=CSMAP_Y0;y1=CSMAP_Y1}
@@ -1130,18 +1170,28 @@ function drawStrip(){
     }
     return'<button type="button" class="cs-evit'+(on?' on':'')+'" data-cs-evexp="'+esc(g.key)+'" data-cs-evy="'+g.y+'" style="left:'+pct.toFixed(2)+'%"><b>'+esc(g.pts[0].place||'未命名')+' +'+g.pts.length+'</b><span>'+esc(sub+' · '+g.pts.length+'件')+'</span></button>';
   }).join('')+'</div>';
+  function restoreStripScroll(){box.scrollLeft=keepScroll;STRIP_SCROLL=keepScroll;box._csScrollLock=0}
+  restoreStripScroll();
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(restoreStripScroll);
+  setTimeout(restoreStripScroll,0);
+  setTimeout(restoreStripScroll,50);
   if(!box._csS){
     box._csS=1;
     box.addEventListener('click',function(e){
       var idBtn=e.target.closest('[data-cs-evid]');
       var exp=e.target.closest('[data-cs-evexp]');
       stopPlay();
+      if(idBtn||exp){
+        STRIP_SCROLL=box.scrollLeft||STRIP_SCROLL||0;
+        box._csScrollLock=1;
+      }
       if(idBtn){
         var id=idBtn.getAttribute('data-cs-evid');
         var yy=+idBtn.getAttribute('data-cs-evy');
         var st=csmapGet();
         if(isFinite(yy)){st.year=csmapClampY(yy);st.at=csmapNow();csmapSave(true)}
         goToPoint(id);
+        box._csScrollLock=0;
         return;
       }
       if(exp){
@@ -1152,6 +1202,7 @@ function drawStrip(){
         if(evy!=null&&evy!==''&&isFinite(+evy)){st.year=csmapClampY(+evy);st.at=csmapNow();csmapSave(true)}
         csmapDrawChrome();
         csmapRefreshMap();
+        box._csScrollLock=0;
         return;
       }
     });
