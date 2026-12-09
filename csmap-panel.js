@@ -128,17 +128,45 @@ function syncLayerLab(){
   }catch(e){}
   el.textContent='图层 · '+(on>=total?'全部':(on+' 类'));
 }
+/* 0901：高度重算防自激。地图内部（瓦片、标记、底部控制台）的 DOM 变化不触发重算；
+   只在 stage 上方的布局（如「本版更新」提示消失）或窗口尺寸变化时重算，且合并到下一帧执行一次。 */
+var FIT_BUSY=false,FIT_QUEUED=false,FIT_SIG='';
 function fitStage(){
   var stage=$('cs_stage');
   if(!stage||typeof window==='undefined')return;
-  var r=stage.getBoundingClientRect();
-  var top=r.top+(window.pageYOffset||0);
-  var avail=(window.innerHeight||800)-top-12;
-  var hpx=Math.max(460,avail);
-  stage.style.height=hpx+'px';
-  var listEl=$('cs_list');
-  if(listEl)listEl.style.maxHeight=hpx+'px';
-  try{invalidate()}catch(e){}
+  if(FIT_BUSY)return;
+  FIT_BUSY=true;
+  try{
+    var r=stage.getBoundingClientRect();
+    var top=r.top+(window.pageYOffset||0);
+    var avail=(window.innerHeight||800)-top-12;
+    var hpx=Math.round(Math.max(460,avail));
+    var sig=hpx+'|'+(window.innerWidth||0);
+    if(sig===FIT_SIG&&stage.style.height===hpx+'px')return;
+    FIT_SIG=sig;
+    if(stage.style.height!==hpx+'px')stage.style.height=hpx+'px';
+    var listEl=$('cs_list');
+    if(listEl&&listEl.style.maxHeight!==hpx+'px')listEl.style.maxHeight=hpx+'px';
+    try{invalidate()}catch(e){}
+  }finally{FIT_BUSY=false}
+}
+function fitStageSoon(){
+  if(FIT_QUEUED)return;
+  FIT_QUEUED=true;
+  var run=function(){FIT_QUEUED=false;try{fitStage()}catch(e){}};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else setTimeout(run,16);
+}
+function fitMutationOutside(records){
+  var stage=$('cs_stage'),list=$('cs_list');
+  for(var i=0;i<records.length;i++){
+    var t=records[i].target;
+    if(t&&t.nodeType===3)t=t.parentNode;
+    if(!t)continue;
+    if(stage&&(t===stage||stage.contains(t)))continue;
+    if(list&&(t===list||list.contains(t)))continue;
+    return true;
+  }
+  return false;
 }
 function layoutDesk(){
   if(typeof document==='undefined')return;
@@ -152,21 +180,24 @@ function layoutDesk(){
   fitStage();
   if(!window._csFit){
     window._csFit=1;
-    window.addEventListener('resize',function(){try{fitStage()}catch(e){}});
+    window.addEventListener('resize',function(){fitStageSoon()});
   }
-  setTimeout(function(){try{fitStage()}catch(e){}},500);
-  setTimeout(function(){try{fitStage()}catch(e){}},1600);
-  setTimeout(function(){try{fitStage()}catch(e){}},3200);
-  if(!window._csFitIv){
-    window._csFitIv=setInterval(function(){try{fitStage()}catch(e){}},600);
-    setTimeout(function(){clearInterval(window._csFitIv);window._csFitIv=0},8000);
+  if(!window._csFitLate){
+    window._csFitLate=1;
+    /* 只安排一次的几次补算（原先每次 layoutDesk 都会再排 4 个定时器 + 重启 8 秒轮询） */
+    [500,1600,3200,5000].forEach(function(ms){setTimeout(function(){fitStageSoon()},ms)});
+    var iv=setInterval(function(){fitStageSoon()},600);
+    setTimeout(function(){clearInterval(iv)},8000);
   }
-  setTimeout(function(){try{fitStage()}catch(e){}},5000);
   if(!window._csFitObs&&typeof MutationObserver!=='undefined'){
     window._csFitObs=1;
     try{
       var fitHost=document.querySelector('main')||document.body;
-      var fitMo=new MutationObserver(function(){try{fitStage()}catch(e){}});
+      var fitMo=new MutationObserver(function(records){
+        if(FIT_BUSY)return;
+        if(!fitMutationOutside(records))return;
+        fitStageSoon();
+      });
       fitMo.observe(fitHost,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
     }catch(e){}
   }
