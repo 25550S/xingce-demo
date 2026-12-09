@@ -349,7 +349,7 @@ function applyCollapseChrome(){
     noteBtn.style.display=NOTE_COLLAPSED?'none':'';
   }
   var exp=$('cs_listExpand');
-  if(exp){if(LIST_COLLAPSED&&!isMobile())exp.removeAttribute('hidden');else exp.setAttribute('hidden','')}
+  if(exp){if(isMobile()||LIST_COLLAPSED)exp.removeAttribute('hidden');else exp.setAttribute('hidden','')} /* 0905 手机常显小「条目」按钮 */
   var noteExp=$('cs_noteExpand');
   if(noteExp){
     var era2=typeof csmapEraOf==='function'?csmapEraOf(csmapGet().year):null;
