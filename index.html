@@ -914,20 +914,8 @@ html[data-theme="dark"] #t-csmap.cs-deck-off .cs-era>#cs_deckTog{background:rgba
 <div class="row" style="margin-top:16px"><button class="btn" id="s_save">保存设置</button><button class="btn sec" id="s_reset">恢复默认规则</button></div>
 </div>
 <h2 class="set-h" id="set_sync">同步</h2>
-<div class="card" id="syncCard"><h2>云端自动同步（电脑 ⇄ 手机）</h2>
-<p>用你自己的 GitHub 私有空间（Private Gist）在电脑和手机之间自动同步进度。公开网页和仓库里不会出现你的错题本。任意一边刷题、改数据后，另一边打开页面就会自动对齐。</p>
-<p><a class="btn sec" id="s_syncTokLink" href="https://github.com/settings/tokens/new?scopes=gist&description=xingce-sync" >打开 GitHub 生成同步钥匙</a></p>
-<p class="mut">页面会自动勾选 gist 权限，Expiration 建议选 No expiration，点底部 Generate token 后复制粘贴到下面。</p>
-<div class="form" style="max-width:480px">
-<label>同步钥匙（GitHub Token）<input id="s_syncTok" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 ghp_ 或 github_pat_ 开头的钥匙"></label>
-</div>
-<div class="row" style="margin-top:12px"><button class="btn" id="s_syncGo">连接并开启自动同步</button><button class="btn sec" id="s_syncNow">立即同步</button><button class="btn sec" id="s_syncOff">断开同步</button></div>
-<div class="row" style="margin-top:8px"><button class="btn sec sm" id="s_syncRestore">恢复同步前的数据</button></div>
-<div id="s_snapList" style="margin-top:8px"></div>
-<p id="s_syncSt" class="mut" style="margin-top:10px"></p>
-</div>
-<div class="card" id="sbCard" style="margin-top:16px"><h2>专用数据库同步（电脑 ⇄ 手机，推荐）</h2>
-<p>用专门的云数据库（Supabase）同步：错题本、重做记录、设置等按类分条同步，导入的私有套卷和图包也会存进你自己的私有空间，另一台设备登录同一个账号后会自动下载。只有登录你的账号才能读写，公开网页和仓库里看不到。</p>
+<div class="card" id="sbCard"><h2>专用数据库同步（电脑 ⇄ 手机）</h2>
+<p>用专门的云数据库（Supabase）同步学习数据：错题本、重做记录、设置等按类分条同步，导入的私有套卷和图包也会存进你自己的私有空间，另一台设备登录同一个账号后会自动下载。只有登录你的账号才能读写，公开网页和仓库里看不到。GitHub 只用来发布网页和检查版本，不再存放学习数据。</p>
 <div id="sbOut">
 <div class="form" style="max-width:480px">
 <label>邮箱<input id="s_sbEmail" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="你的邮箱"></label>
@@ -941,7 +929,6 @@ html[data-theme="dark"] #t-csmap.cs-deck-off .cs-era>#cs_deckTog{background:rgba
 <div class="row" style="margin-top:8px"><button class="btn" id="s_sbNow">立即同步</button><button class="btn sec" id="s_sbOff">退出登录</button></div>
 </div>
 <p id="s_sbSt" class="mut" style="margin-top:10px"></p>
-<p class="mut">上面的 GitHub 同步可以继续保留作备份，两者互不影响。</p>
 </div>
 <h2 class="set-h" id="set_backup">备份</h2>
 <div class="card"><h2>导出备份</h2>
@@ -1065,13 +1052,12 @@ html[data-theme="dark"] #t-csmap.cs-deck-off .cs-era>#cs_deckTog{background:rgba
 <h3>8. 分数怎么算</h3><ul id="formulaHelp"></ul>
 <h3>9. 备份</h3><ul><li>超过 7 天没备份，总览顶部会出现提醒。点「立即导出备份」会下载带日期、时间和版本号的备份文件（如「行测成长记备份_2026-12-01_2135_v2026120121.json」），把这个文件从「下载」文件夹拖进 OneDrive 的「行测成长记」文件夹即可。</li><li>换电脑或换手机时，在「设置 → 导入导出」点「导入备份」选这个文件。导入前会先预览备份里有多少套卷和错题，确认后才会覆盖。备份不含题库题目：用网页打开会自动再加载 1 期 12 套；用文件打开时请再导入一次「1/题库」文件夹。</li></ul>
 <h3>10. 夜间护眼与申论素材</h3><ul><li>右上角「夜间 / 日间」可随时切换。设置里可选按时间自动（默认晚上 19:00 到早上 07:00）、跟随系统，或固定浅色 / 夜间。这个选择会随云端同步。</li><li>总览在六维图下方新增「错因统计」，按每本错题本里的「错因归类」汇总数量，可按错题本和套卷 / 专项筛选。各模块自己的错因条形图仍在「错题统计」里。</li><li>「申论素材」页可以按主题收藏好词、好句和案例，支持搜索和筛选。素材会写入备份，并随云端同步。</li></ul>
-<h3>11. 云端自动同步（电脑 ⇄ 手机）</h3><ul>
-<li>在「设置 → 云端自动同步」点「打开 GitHub 生成同步钥匙」。页面会自动勾选 gist 权限，Expiration 建议选 No expiration，点底部 Generate token，复制生成的钥匙。</li>
-<li>把钥匙粘贴到「同步钥匙」框，点「连接并开启自动同步」。电脑和手机都要做一次（用同一把钥匙）。连上以后，一边刷题或改数据，另一边打开页面（或点「立即同步」）就会自动对齐。</li>
-<li>数据保存在你自己 GitHub 账号下的私有空间（Private Gist）里，公开网页和仓库不会出现你的错题本。同步钥匙只存在这台设备的这个浏览器里，不会写进普通备份，也不会写进「发给助手」的文件。</li>
-<li>「断开同步」只是忘掉这台设备上保存的钥匙，不会删除本机数据，也不会删除云端备份。重新粘贴同一把钥匙即可继续同步。</li>
-<li>请同时保留「导出备份」。同步需要联网；用文件打开（file://）也可以，只要设备能访问 GitHub。</li>
-<li>如果同步后发现本机刚做的记录不见了，到「设置 → 云端自动同步」点「恢复同步前的数据」。这里会列出同步覆盖本机前自动保存的副本（最多 3 份），恢复后再和云端合并，两边的重做记录都会保留。</li><li>如果页面提示「当前页面不是最新版」，请先刷新再保存，以免旧页面里的数据覆盖新数据。</li></ul>
+<h3>11. 专用数据库同步（电脑 ⇄ 手机）</h3><ul>
+<li>在「设置 → 同步 → 专用数据库同步」用邮箱注册或登录。电脑和手机都登录同一个账号后，一边刷题或改数据，另一边打开页面（或点「立即同步」）就会自动对齐。</li>
+<li>学习数据保存在你自己的专用数据库里（按类分条），公开网页和 GitHub 仓库不会出现你的错题本。GitHub 只负责发布网页和检查是不是最新版。</li>
+<li>「退出登录」只是忘掉这台设备上的登录状态，不会删除本机数据，也不会删除云端数据。重新登录同一账号即可继续同步。</li>
+<li>请同时保留「导出备份」。同步需要联网。</li>
+<li>如果页面提示「当前页面不是最新版」，请先刷新再保存，以免旧页面里的数据覆盖新数据。</li></ul>
 <h3>11. 导出错题讲义</h3><ul><li>打开「错题统计」最下方的「导出错题讲义」，选模块或考点，点「预览并打印」。讲义包含题目、原题图、正确选项和复盘笔记，可用浏览器的打印功能存成 PDF 或直接打印。</li></ul><h3>12. 薄弱考点</h3><ul><li>总览的「薄弱考点」按错题次数加权，越近的错题权重越高（大约 21 天减半），已掌握的题不计入。点「开始练习」立即组卷，点「加入今日任务」会放到当日任务的待放置区。错题组卷任务会优先抽这些考点。</li></ul><h3>13. 做题用时</h3><ul><li>重做时每题和整场用时会自动记下，可在「错题重做」的记录和「重做表现」里查看。登记套卷时可填整套或各模块用时（分钟），记在套卷详情里。总览的「用时走势」只看重做平均每题用时，可按错题本筛选，并显示最近一次、近7次平均、最快和变快或变慢的趋势。</li></ul><h3>14. 离线使用</h3><ul><li>用网页版（https）打开过一次后，题库和图包会留在这台设备上，没网时也可以重做和看图。同步会在联网后自动补上。从文件打开（file://）不使用离线缓存。</li></ul><h3>15. 总览一屏</h3><ul><li>打开总览先看到距考试、当前水平、今日待办和到期重做四个数字，以及今日回顾、今天该做什么、到期重做和薄弱考点。下方「错题本对照」并排列出各本已导入错题本的正确率和待重做数量，点书名打开这本的错题统计，点练习开始做题。当日任务时间轴、六维图、走势和考前倒计时在更下方，可以点「收起下方图表」先藏起来。</li></ul><h3>16. 言语积累本</h3><ul><li>打开「积累」。导入选词填空错题本时，填写了「词语」「成语」「释义」「易混词」的会自动收入；同一道题里的几个词会合成一组，复盘笔记作为辨析重点。也可以点「新增词语」或「新增辨析组」。错题重做里选词填空再错或做了标记时，会提高该组推送权重。「错题词语辨析」按 1/3/7 天间隔推送到期组。释义、例句、易混词和掌握状态都可以直接改，改完就保存在 app 里并同步。你改过的字段，再次导入同一份错题本不会覆盖。</li></ul><h3>17. 常识速记卡</h3><ul><li>打开「速记」。政治理论和常识判断错题里的考点会自动做成卡片，正面是问题，背面是复盘笔记或正确选项。点卡片翻转，再选不熟（明天再看）、有印象（3 天后再看）或已掌握。也可以自己新增或编辑卡片，编辑过的正面和背面不会被再次导入覆盖。</li></ul>
 <h3>18. 蒙对</h3><ul><li>重做时选对了，或在交卷结果、查看记录里，可以点「蒙对」。蒙对的题不算已掌握，也不算完成第 3、第 7 天的重做提醒，会继续留在待重做里，直到再做对一次（不看答案、不蒙对）。这个标记会写入重做记录，并随备份和云端同步。以前没有标过蒙对的记录保持原样。</li></ul>
 <h3>19. 考点正确率走势</h3><ul><li>总览在「薄弱考点」下方显示各考点最近几次重做的正确率曲线，可按模块筛选。默认看最近 8 次，每一点是近 3 次的正确率，用来判断这个考点是不是真的在变好。</li></ul>
@@ -1218,7 +1204,7 @@ document.addEventListener('click',function(e){var im=e.target&&e.target.closest&
 </script>
 <script>(function(){
 'use strict';
-var APP_VER=2026120906;
+var APP_VER=2026121001;
 var CS_INLINE_PRESETS={
   "seedVer": 5,
   "points": [
@@ -4492,7 +4478,7 @@ function fsPx(n,s){return Math.round((+n||0)*a11yScale(s)*10)/10}
 function applyA11y(s){s=s||((S&&S.settings)||{});var fs=normFontSize(s.fontSize),on=normContrast(s.contrast);try{var el=document.documentElement;if(fs==='std')el.removeAttribute('data-font');else el.setAttribute('data-font',fs);if(on)el.setAttribute('data-contrast','on');else el.removeAttribute('data-contrast')}catch(e){}if($('s_fontSize')){[].forEach.call(document.querySelectorAll('#s_fontSize [data-fs]'),function(x){x.classList.toggle('on',x.dataset.fs===fs)})}if($('s_contrast'))$('s_contrast').checked=on}
 function setFontSize(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.fontSize=normFontSize(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
 function setContrast(v,opts){opts=opts||{};S.settings=S.settings||{};S.settings.contrast=normContrast(v);if(opts.skipSave){applyA11y();return}save('settings');if(typeof applyTheme==='function')applyTheme();else applyA11y()}
-var CHANGELOG=[{ver:2026120906,items:['积累页增加错题词语辨析推送']},{ver:2026120905,items:['手机常识地图右上角加小「条目」按钮，条目抽屉左右铺满']},{ver:2026120904,items:['常识控制台：去年代轴与大号年份、事件带滚动保持、收起小圆钮、图层底图菜单不自动收']},{ver:2026120903,items:['常识页布局：控制台不透明、朝代按钮单行横滑、去掉重复朝代提示']},{ver:2026120902,items:['常识旁路内联进单文件']},{ver:2026120901,items:['修复常识地图高度重算导致的卡死']},{ver:2026120834,items:['地图铺满重算']},{ver:2026120833,items:['侧栏内部滚动']},{ver:2026120832,items:['控制台总收起']},{ver:2026120831,items:['铺满视口']},{ver:2026120830,items:['地图高度固定']},{ver:2026120829,items:['控制台压缩']},{ver:2026120828,items:['修事件记收起变量']},{ver:2026120827,items:['事件记进侧栏']},{ver:2026120826,items:['底图点击修复']},{ver:2026120825,items:['事件记收起修复']},{ver:2026120824,items:['地图工作台布局']},{ver:2026120823,items:['清掉多余点']},{ver:2026120822,items:['回退后段加厚']},{ver:2026120821,items:['后段点位加厚']},{ver:2026120820,items:['新点补种']},{ver:2026120819,items:['事件记补全','地图点+33']},{ver:2026120818,items:['加卫星1(Esri)']},{ver:2026120817,items:['卫星用天地图']},{ver:2026120816,items:['卫星不空白']},{ver:2026120815,items:['盛世·中兴标示']},{ver:2026120814,items:['地形/卫星底图']},{ver:2026120813,items:['按朝代/按时间']},{ver:2026120812,items:['结束年不跨朝']},{ver:2026120811,items:['旁挂改回 eval']},{ver:2026120810,items:['旁挂本地不带版本']},{ver:2026120809,items:['百科转简体']},{ver:2026120808,items:['上限 10MB']},{ver:2026120807,items:['旁挂读本地']},{ver:2026120806,items:['旁挂带版本']},{ver:2026120805,items:['事件带按起始年']},{ver:2026120804,items:['事件带不叠']},{ver:2026120803,items:['跨朝不串朝']},{ver:2026120802,items:['点朝代不跳']},{ver:2026120801,items:['朝代折叠','唐分前中后']},{ver:2026120701,items:['朝代细分']},{ver:2026120413,items:['侧栏搜地点']},{ver:2026120412,items:['可搜地点','联系可清空','相关可编辑']},{ver:2026120411,items:['跨朝至今可见']},{ver:2026120410,items:['无同名仍可添加']},{ver:2026120409,items:['交接可看两朝边界']},{ver:2026120408,items:['叠点保持']},{ver:2026120407,items:['事件记和介绍可加注解']},{ver:2026120406,items:['叠点默认散开，点中心可收起']},{ver:2026120405,items:['双击拖点']},{ver:2026120404,items:['地图视口']},{ver:2026120118,items:['选项短笔记']},{ver:2026120304,items:['同步误报断网']},{ver:2026120306,items:['当日任务置顶']},{ver:2026120307,items:['布局可调']},{ver:2026120308,items:['资料展开']},{ver:2026120309,items:['新增「常识」地图']},{ver:2026120310,items:['可加点','中文底图']},{ver:2026120401,items:['地图']},{ver:2026120315,items:['类型筛选、叠点散开、事件记可改']},{ver:2026120314,items:['图层按类型筛选']},{ver:2026120313,items:['图层侧栏']},{ver:2026120312,items:['详情可关','事件记']},{ver:2026120311,items:['常识地图初版']}];
+var CHANGELOG=[{ver:2026121001,items:['学习数据只同步到专用数据库，GitHub 仅发布与版本检查']},{ver:2026120906,items:['积累页增加错题词语辨析推送']},{ver:2026120905,items:['手机常识地图右上角加小「条目」按钮，条目抽屉左右铺满']},{ver:2026120904,items:['常识控制台：去年代轴与大号年份、事件带滚动保持、收起小圆钮、图层底图菜单不自动收']},{ver:2026120903,items:['常识页布局：控制台不透明、朝代按钮单行横滑、去掉重复朝代提示']},{ver:2026120902,items:['常识旁路内联进单文件']},{ver:2026120901,items:['修复常识地图高度重算导致的卡死']},{ver:2026120834,items:['地图铺满重算']},{ver:2026120833,items:['侧栏内部滚动']},{ver:2026120832,items:['控制台总收起']},{ver:2026120831,items:['铺满视口']},{ver:2026120830,items:['地图高度固定']},{ver:2026120829,items:['控制台压缩']},{ver:2026120828,items:['修事件记收起变量']},{ver:2026120827,items:['事件记进侧栏']},{ver:2026120826,items:['底图点击修复']},{ver:2026120825,items:['事件记收起修复']},{ver:2026120824,items:['地图工作台布局']},{ver:2026120823,items:['清掉多余点']},{ver:2026120822,items:['回退后段加厚']},{ver:2026120821,items:['后段点位加厚']},{ver:2026120820,items:['新点补种']},{ver:2026120819,items:['事件记补全','地图点+33']},{ver:2026120818,items:['加卫星1(Esri)']},{ver:2026120817,items:['卫星用天地图']},{ver:2026120816,items:['卫星不空白']},{ver:2026120815,items:['盛世·中兴标示']},{ver:2026120814,items:['地形/卫星底图']},{ver:2026120813,items:['按朝代/按时间']},{ver:2026120812,items:['结束年不跨朝']},{ver:2026120811,items:['旁挂改回 eval']},{ver:2026120810,items:['旁挂本地不带版本']},{ver:2026120809,items:['百科转简体']},{ver:2026120808,items:['上限 10MB']},{ver:2026120807,items:['旁挂读本地']},{ver:2026120806,items:['旁挂带版本']},{ver:2026120805,items:['事件带按起始年']},{ver:2026120804,items:['事件带不叠']},{ver:2026120803,items:['跨朝不串朝']},{ver:2026120802,items:['点朝代不跳']},{ver:2026120801,items:['朝代折叠','唐分前中后']},{ver:2026120701,items:['朝代细分']},{ver:2026120413,items:['侧栏搜地点']},{ver:2026120412,items:['可搜地点','联系可清空','相关可编辑']},{ver:2026120411,items:['跨朝至今可见']},{ver:2026120410,items:['无同名仍可添加']},{ver:2026120409,items:['交接可看两朝边界']},{ver:2026120408,items:['叠点保持']},{ver:2026120407,items:['事件记和介绍可加注解']},{ver:2026120406,items:['叠点默认散开，点中心可收起']},{ver:2026120405,items:['双击拖点']},{ver:2026120404,items:['地图视口']},{ver:2026120118,items:['选项短笔记']},{ver:2026120304,items:['同步误报断网']},{ver:2026120306,items:['当日任务置顶']},{ver:2026120307,items:['布局可调']},{ver:2026120308,items:['资料展开']},{ver:2026120309,items:['新增「常识」地图']},{ver:2026120310,items:['可加点','中文底图']},{ver:2026120401,items:['地图']},{ver:2026120315,items:['类型筛选、叠点散开、事件记可改']},{ver:2026120314,items:['图层按类型筛选']},{ver:2026120313,items:['图层侧栏']},{ver:2026120312,items:['详情可关','事件记']},{ver:2026120311,items:['常识地图初版']}];
 function whatsNewEntries(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return CHANGELOG.filter(function(e){return e.ver>seen&&e.ver<=cur})}function whatsNewNotes(cur,seen,maxVer,maxItems){var list=whatsNewEntries(cur,seen);maxVer=maxVer==null?4:maxVer;maxItems=maxItems==null?8:maxItems;if(!(seen>0)&&list.length>maxVer)list=list.slice(-maxVer);var items=[];list.forEach(function(e){(e.items||[]).forEach(function(t){items.push({ver:e.ver,text:t})})});if(items.length>maxItems)items=items.slice(-maxItems);if(!items.length&&cur>seen)items=[{ver:cur,text:'应用已更新'}];return items}
 function shouldShowWhatsNew(cur,seen){cur=+(cur!=null?cur:APP_VER)||0;seen=+seen||0;return cur>seen}
 function whatsNewSeen(st){try{st=st||localStorage;return parseInt(st.getItem(P+'whatsNew')||'0',10)||0}catch(e){return 0}}
@@ -5116,9 +5102,10 @@ Object.keys(byKey).forEach(function(k){if(byKey[k].length<2)return;var sigs=byKe
 dups.push({key:k,n:byKey[k].length,exact:allSame,locs:byKey[k].map(function(x){return{mod:x.mod,file:x.file,i:x.i}})});if(allSame)exact++;else conflict++});
 if(dups.length)findings.push({id:'dupQuestions',kind:'dupQuestions',severity:conflict?'warn':'info',title:'重复题',detail:dups.length+' 组重复（完全相同 '+exact+' 组，内容不一致 '+conflict+' 组）',count:dups.length,exact:exact,conflict:conflict,items:dups,fix:exact?'dedupeConfirm':null});
 if(emptySrc.length)findings.push({id:'emptySource',kind:'emptySource',severity:'warn',title:'空来源',detail:emptySrc.length+' 道错题没有填写「来源」，无法关联套卷。可到「错题统计」核对后重新导入。',count:emptySrc.length,items:emptySrc,fix:null});
-var dirty=opts.dirty;if(dirty==null&&typeof isDirty==='function')dirty=isDirty();
-var queued=opts.queued;if(queued==null&&typeof SYNC_QUEUED!=='undefined')queued=!!SYNC_QUEUED;
-if(dirty||queued)findings.push({id:'pendingSync',kind:'pendingSync',severity:'info',title:'同步未完成',detail:queued?'正在等待下一次同步。':'本机有改动还没有同步到云端。',count:1,fix:'syncNow'});
+var dirty=opts.dirty;if(dirty==null)dirty=false;
+var queued=opts.queued;if(queued==null&&typeof SB_QUEUED!=='undefined')queued=!!SB_QUEUED;
+var sbOn=typeof sbSess==='function'&&!!sbSess();
+if(sbOn&&queued)findings.push({id:'pendingSync',kind:'pendingSync',severity:'info',title:'同步未完成',detail:'正在等待下一次专用数据库同步。',count:1,fix:'sbSyncNow'});
 var stale=opts.stale;if(stale==null&&typeof APP_STALE!=='undefined')stale=!!APP_STALE;
 var localVer=opts.localVer!=null?opts.localVer:(typeof APP_VER!=='undefined'?APP_VER:0);
 var remoteVer=opts.remoteVer!=null?opts.remoteVer:(typeof APP_REMOTE_VER!=='undefined'?APP_REMOTE_VER:0);
@@ -5130,15 +5117,15 @@ var locs=g.locs.slice().sort(function(a,b){if(a.mod!==b.mod)return String(a.mod)
 for(var i=locs.length-1;i>=1;i--){var loc=locs[i],rows=S.errbooks[loc.mod]&&S.errbooks[loc.mod][loc.file]&&S.errbooks[loc.mod][loc.file].rows;if(!rows||loc.i<0||loc.i>=rows.length)continue;rows.splice(loc.i,1);removed++}});
 if(removed&&typeof save==='function')save('errbooks',true);return{ok:true,action:'dedupe',removed:removed}}
 function applyHealthFix(id,findings,confirmFn){findings=findings||healthFindings();var f=findings.filter(function(x){return x.id===id})[0];if(!f||!f.fix)return{ok:false,reason:'no-fix'};
-if(f.fix==='syncNow'){if(typeof syncNow==='function')syncNow({manual:true});return{ok:true,action:'syncNow'}}
+if(f.fix==='sbSyncNow'||f.fix==='syncNow'){if(typeof sbSyncNow==='function')sbSyncNow({trigger:'manual'});return{ok:true,action:'sbSyncNow'}}
 if(f.fix==='reload'){try{location.reload()}catch(e){}return{ok:true,action:'reload'}}
 if(f.fix==='dedupeConfirm'){var ok=(confirmFn||(typeof confirm==='function'?confirm:function(){return false}))('将删除完全相同的重复题，每组只保留一条。内容不一致的重复题不会删除。确定吗？');if(!ok)return{ok:false,reason:'cancelled'};return healthDedupeExact(f)}
 return{ok:false,reason:'unknown'}}
 function renderHealth(){var el=$('s_healthList');if(!el)return;var list=healthFindings();
 if(!list.length){el.innerHTML='<p class="mut">没有发现需要处理的问题。</p>';return}
-el.innerHTML=list.map(function(f){var btn=f.fix==='syncNow'?'立即同步':f.fix==='reload'?'刷新页面':f.fix==='dedupeConfirm'?'清除完全相同的重复题':'';
+el.innerHTML=list.map(function(f){var btn=(f.fix==='syncNow'||f.fix==='sbSyncNow')?'立即同步':f.fix==='reload'?'刷新页面':f.fix==='dedupeConfirm'?'清除完全相同的重复题':'';
 return'<div class="health-item" data-hk="'+esc(f.id)+'"><div class="hi-hd"><div><b>'+esc(f.title)+'</b>'+(f.count?' <span class="mut">'+f.count+'</span>':'')+'<div class="mut" style="margin-top:4px">'+esc(f.detail)+'</div></div>'+(btn?'<button type="button" class="btn sm" data-hfix="'+esc(f.id)+'">'+btn+'</button>':'')+'</div></div>'}).join('');
-[].forEach.call(el.querySelectorAll('[data-hfix]'),function(b){b.onclick=function(){var r=applyHealthFix(b.dataset.hfix,list);if(r&&r.ok&&r.action==='dedupe'){toast('已删除 '+r.removed+' 道完全相同的重复题');if(typeof renderAll==='function')renderAll();else renderHealth()}else if(r&&r.reason==='cancelled'){}else if(r&&r.ok&&r.action==='syncNow'){toast('已开始同步');renderHealth()}}})}
+[].forEach.call(el.querySelectorAll('[data-hfix]'),function(b){b.onclick=function(){var r=applyHealthFix(b.dataset.hfix,list);if(r&&r.ok&&r.action==='dedupe'){toast('已删除 '+r.removed+' 道完全相同的重复题');if(typeof renderAll==='function')renderAll();else renderHealth()}else if(r&&r.reason==='cancelled'){}else if(r&&r.ok&&(r.action==='syncNow'||r.action==='sbSyncNow')){toast('已开始同步');renderHealth()}}})}
 function ovStudyDate(){try{if(typeof dtDates==='function')return dtDates().t}catch(e){}return today()}
 function ovTasks(){var date=ovStudyDate(),tasks=typeof dtList==='function'?dtList(date):[],due=dueSplit(),out=tasks.slice();
 if(due.n){var has=tasks.some(function(t){return /重做|到期/.test(t.n||'')});if(!has){var by={};due.list.forEach(function(x){var m=x.r&&x.r.mod;if(m)by[m]=(by[m]||0)+1});var sub=Object.keys(by).map(function(m){return(typeof modName==='function'?modName(m):m)+' '+by[m]+' 题'}).join('，');out.push({id:'__due',n:'重做到期错题',virtual:'due',done:false,sub:sub||(due.n+' 题'),_due:due})}}
@@ -5726,7 +5713,7 @@ $('s_import').onclick=function(){$('s_importFile').click()};
 $('s_importFile').onchange=function(){var f=$('s_importFile').files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(d.app!=='行测成长记')throw new Error('不是行测成长记的备份文件');openBackupPreview(d,function(pack){importBackupData(pack,false)})}).catch(function(e){alert('导入失败：'+(e&&e.message||e))});$('s_importFile').value=''};
 
 if($('s_health'))$('s_health').onclick=function(){renderHealth();toast('已检查')};
-$('s_clear').onclick=function(){if(!confirm('确定清空全部数据？建议先导出备份。'))return;if(prompt('请输入「清空」两个字确认')!=='清空')return;var tok=null,gid=null;try{tok=localStorage.getItem(P+'gh_token');gid=localStorage.getItem(P+'gh_gist_id')}catch(e){}Object.keys(localStorage).forEach(function(k){if(k.indexOf(P)===0)localStorage.removeItem(k)});try{if(tok)localStorage.setItem(P+'gh_token',tok);if(gid)localStorage.setItem(P+'gh_gist_id',gid)}catch(e){}SYNC_ST={msg:'',ok:null,at:''};qbClear();init();detailId=null;editing=null;renderPaperForm(null);renderAll();toast(tok?'已清空本机数据。云端备份还在，点「立即同步」可以拉回来。':'已清空')}
+$('s_clear').onclick=function(){if(!confirm('确定清空全部数据？建议先导出备份。'))return;if(prompt('请输入「清空」两个字确认')!=='清空')return;var tok=null,gid=null;try{tok=localStorage.getItem(P+'gh_token');gid=localStorage.getItem(P+'gh_gist_id')}catch(e){}Object.keys(localStorage).forEach(function(k){if(k.indexOf(P)===0)localStorage.removeItem(k)});try{if(tok)localStorage.setItem(P+'gh_token',tok);if(gid)localStorage.setItem(P+'gh_gist_id',gid)}catch(e){}SYNC_ST={msg:'',ok:null,at:''};qbClear();init();detailId=null;editing=null;renderPaperForm(null);renderAll();toast(typeof sbSess==='function'&&sbSess()?'已清空本机数据。专用数据库里的数据还在，登录后点「立即同步」可以拉回来。':'已清空')}
 if($('s_pracFocusDefault')&&!$('s_pracFocusDefault')._tb){$('s_pracFocusDefault')._tb=1;$('s_pracFocusDefault').onchange=function(){S.ui=typeof normUi==='function'?normUi(S.ui):(S.ui||{});S.ui.pracFocusDefault=!!$('s_pracFocusDefault').checked;S.ui.at=new Date().toISOString();save('ui');if(typeof bumpSync==='function')bumpSync(true);toast(S.ui.pracFocusDefault?'已设为做题时默认进入专注模式':'已关闭默认专注模式')}}
 if(typeof bindReportExports==='function')bindReportExports(document)}
 // ---------- 题库（IndexedDB）与答案 ----------
@@ -6311,7 +6298,7 @@ box.addEventListener('click',function(e){if(e.target===box)closeWeekRecap()})}
 function netOnline(){try{return typeof navigator==='undefined'||navigator.onLine!==false}catch(e){return true}}
 function swShouldRegister(loc){loc=loc||(typeof location!=='undefined'?location:{});return loc.protocol==='https:'&&typeof navigator!=='undefined'&&'serviceWorker' in navigator}
 function bootSw(){if(!swShouldRegister())return Promise.resolve(null);try{return navigator.serviceWorker.register('sw.js?v='+APP_VER).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
-function renderOfflineHint(){var el=$('offlineBar');if(!el)return;var on=!netOnline();el.className=on?'on':'';var bits=[];if(on){bits.push('现在没网，题库和图包用这台设备上的缓存，没网也可以重做。');if(typeof getToken==='function'&&getToken()&&typeof isDirty==='function'&&isDirty())bits.push('改动已记下，联网后会自动同步。')}el.innerHTML=bits.join('')}
+function renderOfflineHint(){var el=$('offlineBar');if(!el)return;var on=!netOnline();el.className=on?'on':'';var bits=[];if(on){bits.push('现在没网，题库和图包用这台设备上的缓存，没网也可以重做。');if(typeof sbSess==='function'&&sbSess())bits.push('改动已记下，联网后会自动同步到专用数据库。')}el.innerHTML=bits.join('')}
 
 function studyDayMap(opts){opts=opts||{};var tz=opts.tz||STUDY_TZ,papers=opts.papers||((typeof S!=='undefined'&&S.papers)||[]),redo=opts.redo||((typeof S!=='undefined'&&S.redo)||[]),map={};
 function add(d,n,kind){if(!d)return;var o=map[d]||(map[d]={d:d,q:0,papers:0,redo:0});o.q+=Math.max(0,+n||0);if(kind)o[kind]=(o[kind]||0)+1}
@@ -6580,7 +6567,7 @@ if(!missingBuiltin().length&&!stale)return Promise.resolve({ok:true,cached:true}
 var el=$('q_msg');if(el&&!el.textContent)el.textContent='正在加载内置题库…';
 return fetchFirst(tikuCandidates('tiku/qb.json?v='+QB_VER)).then(function(data){var dv=+(data&&data.v||1),fresh=dv>haveV;var u=unpackQb(data);applyBuiltinAns(u.ans,fresh);var jobs=[],n=0;u.papers.forEach(function(pp){if(QB[pp.name]&&!QB[pp.name].builtin)return;if(!fresh&&QB[pp.name]&&QB[pp.name].builtin&&QB[pp.name].count>=pp.count)return;n++;jobs.push(qbPut(pp.name,pp))});if(dv>=QB_VER||fresh){try{localStorage.setItem(P+'qb_builtin_v',String(Math.max(dv,haveV)))}catch(e){}}
 return Promise.all(jobs).then(function(){if(el)el.innerHTML='✓ 已自动加载内置题库：1 期 '+Object.keys(QB).length+' 套。以后的套卷仍可用下方按钮导入。';return{ok:true,n:n}})}).catch(function(e){if(el)el.textContent='内置题库暂时没加载成功，请用下方按钮导入题库 txt。';return{ok:false,err:String(e&&e.message||e)}})}
-// ---------- 云端自动同步（GitHub Private Gist；钥匙只存在本机浏览器） ----------
+// ---------- 版本检查（GitHub Pages app-ver）；学习数据同步已改走专用数据库，Gist 上传入口已关闭 ----------
 var SYNC_TIMER=null,SYNC_ST={msg:'',ok:null,at:''},SYNC_INFLIGHT=null,SYNC_QUEUED=false,SYNC_LAST_AUTO=0,SYNC_FAST=false,SYNC_GEN=0,APP_STALE=false,APP_VER_OK=false,APP_REMOTE_VER=0,APP_VER_P=null,SYNC_TEST=null;
 var GH_FILE='xingce-growth-sync.json';
 var GH_DESC='行测成长记云端同步（私有数据，请勿公开）';
@@ -6653,7 +6640,7 @@ if(!dirty){if(localHasExtra(local,pack))return'merge';if(last&&stamp&&stamp!==la
 var canPush=(last&&stamp===last)||(!last&&(!pack||(local.updatedAt||'')>=(pack.updatedAt||'')));
 return canPush?'up':'merge'}
 function bumpSync(fast){if(QUIET)return;S.meta=S.meta||{};S.meta.updatedAt=new Date().toISOString();S.meta.localAt=S.meta.updatedAt;try{localStorage.setItem(P+'meta',JSON.stringify(S.meta))}catch(e){}setDirty(true);SYNC_GEN++;scheduleSync(fast);try{sbSchedule(fast)}catch(e){}}
-function scheduleSync(fast){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()){try{renderOfflineHint()}catch(e){}return}if(fast)SYNC_FAST=true;var ms=SYNC_FAST?300:1500;if(SYNC_TIMER)clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(function(){SYNC_TIMER=null;SYNC_FAST=false;syncNow({trigger:'edit'})},ms)}
+function scheduleSync(fast){/* 学习数据不再写入 GitHub Gist */return}
 function syncPack(){return{app:'行测成长记',version:3,appVer:APP_VER,updatedAt:localUpdatedAt()||new Date().toISOString(),settings:S.settings,papers:S.papers,errbooks:S.errbooks,ans:S.ans,redo:S.redo,marks:S.marks,mast:S.mast,qedit:S.qedit,day:S.day,ui:S.ui,pet:S.pet,mood:S.mood,sucai:S.sucai,vocab:S.vocab,cards:S.cards,zzrecite:S.zzrecite,csmap:S.csmap,meta:{lastBackup:(S.meta&&S.meta.lastBackup)||''}}}
 function dataScore(o){if(arguments.length===0)o=S;if(!o)return 0;if(o.data&&(o.papers==null))o=o.data;var n=(o.papers||[]).length+(Array.isArray(o.redo)?o.redo.length:0),eb=o.errbooks||o.errBooks||{};Object.keys(eb).forEach(function(m){var files=eb[m]||{};Object.keys(files).forEach(function(fn){n+=((files[fn]||{}).rows||[]).length})});if(typeof sucaiLiveCount==='function')n+=sucaiLiveCount(o.sucai);else{var si=((o.sucai||{}).items)||[];n+=si.filter(function(x){return x&&!x.del}).length}if(typeof vocabLiveCount==='function')n+=vocabLiveCount(o.vocab);else{var vi=((o.vocab||{}).items)||[];n+=vi.filter(function(x){return x&&!x.del}).length}if(typeof cardsLiveCount==='function')n+=cardsLiveCount(o.cards);else{var ci=((o.cards||{}).items)||[];n+=ci.filter(function(x){return x&&!x.del}).length}if(typeof zzLiveCount==='function')n+=zzLiveCount(o.zzrecite);else{var zi=((o.zzrecite||{}).items)||[];n+=zi.filter(function(x){return x&&!x.del}).length+Object.keys((o.zzrecite&&o.zzrecite.edits)||{}).length}if(typeof csmapLiveCount==='function')n+=csmapLiveCount(o.csmap);else{var cm=o.csmap||{},cpi=(cm.points||[]).filter(function(x){return x&&!x.del}).length,cli=(cm.links||[]).filter(function(x){return x&&!x.del}).length;n+=cpi+cli}return n}
 function hasUserData(p){if(!p)return false;if(dataScore(p)>0)return true;if((p.papers||[]).length||(Array.isArray(p.redo)&&p.redo.length))return true;if(p.marks&&p.marks.m&&typeof p.marks.m==='object'&&Object.keys(p.marks.m).length)return true;if(p.mast&&typeof p.mast==='object'&&Object.keys(p.mast).length)return true;if(p.qedit&&typeof p.qedit==='object'&&Object.keys(p.qedit).length)return true;if(dayHas(p.day))return true;if(p.mood&&typeof p.mood==='object'&&Object.keys(p.mood).length)return true;if(p.sucai&&((p.sucai.items||[]).some(function(x){return x&&!x.del})))return true;if(p.vocab&&((p.vocab.items||[]).some(function(x){return x&&!x.del})))return true;if(p.cards&&((p.cards.items||[]).some(function(x){return x&&!x.del})))return true;if(p.zzrecite&&((((p.zzrecite.items||[]).some(function(x){return x&&!x.del})))||(p.zzrecite.edits&&Object.keys(p.zzrecite.edits).length)))return true;if(p.csmap&&((((p.csmap.points||[]).some(function(x){return x&&!x.del}))||((p.csmap.links||[]).some(function(x){return x&&!x.del})))))return true;return false}
@@ -6666,7 +6653,7 @@ function sessionBlocksPull(){return !!(SES&&!SES.done)}
 function loadSnaps(){try{var v=JSON.parse(lsGet(LS_SNAP)||'[]');return Array.isArray(v)?v.filter(function(x){return x&&x.pack&&typeof x.pack==='object'}):[]}catch(e){return []}}
 function savePresyncSnap(reason){if(!hasUserData(syncPack()))return;var item={at:new Date().toISOString(),reason:String(reason||'sync'),papers:(S.papers||[]).length,redo:(S.redo||[]).length,pack:syncPack()};var list=loadSnaps();list.unshift(item);if(list.length>3)list=list.slice(0,3);while(list.length){try{localStorage.setItem(LS_SNAP,JSON.stringify(list));return}catch(e){list.pop()}}}
 function safeApplyPack(d,reason){if(sessionBlocksPull())return{deferred:true};savePresyncSnap(reason);applyPack(d);return{deferred:false}}
-function flushDeferredSync(){try{sbFlushDeferred()}catch(e){}if(!SYNC_DEFER||!getToken())return;SYNC_DEFER=false;syncNow({trigger:'practice-end'})}
+function flushDeferredSync(){try{sbFlushDeferred()}catch(e){}SYNC_DEFER=false}
 function snapSummary(x){var pack=x&&x.pack||{},pn=(x&&x.papers!=null)?x.papers:(pack.papers||[]).length,rn=(x&&x.redo!=null)?x.redo:(pack.redo||[]).length,t=x&&x.at?new Date(x.at).toLocaleString('zh-CN'):'';return(t||'未知时间')+' · 套卷 '+pn+' · 重做 '+rn+' 条'}
 function renderSnapList(open){var el=$('s_snapList');if(!el)return;if(!open){if(!el.dataset.keep)el.innerHTML='';return}var list=loadSnaps();if(!list.length){el.innerHTML='<p class="mut">没有可恢复的同步前数据。只有在同步即将覆盖本机数据时才会自动保存（最多 3 份）。</p>';return}
 el.innerHTML='<p class="mut">同步覆盖前自动保存的本机副本（最多 3 份）：</p>'+list.map(function(x,i){return'<div class="row" style="margin-top:6px;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(snapSummary(x))+'</span><button class="btn sec sm" data-snap="'+i+'">用这份恢复</button></div>'}).join('');
@@ -6705,14 +6692,9 @@ return same?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):d.to
 function setSyncSt(ok,msg){SYNC_ST={ok:ok,msg:msg,at:new Date().toISOString()};var a=$('syncBar'),b=$('s_syncSt');if(a)a.innerHTML=syncBarHtml();if(b)b.innerHTML=syncStHtml();bindSyncBar()}
 function syncFailNext(msg){msg=String(msg||'');if(/网络暂不可用/.test(msg))return'请检查网络，连上后再点「立即同步」。数据还在这台设备上，不会丢。';if(/不是最新版|请刷新/.test(msg))return'请刷新页面后再保存或同步，以免旧数据覆盖新数据。';if(/钥匙无效|已过期|复制完整/.test(msg))return'请到「设置 → 同步」重新粘贴完整的同步钥匙，或重新生成一把。';if(/请先粘贴/.test(msg))return'打开「设置 → 同步」，粘贴钥匙后点「连接并开启自动同步」。';if(/权限不足|gist 权限/.test(msg))return'请重新生成同步钥匙，并确认勾选了 gist 权限。';if(/太频繁/.test(msg))return'请过几分钟再点「立即同步」。';if(/体积过大/.test(msg))return'数据仍在这台设备上。请稍后重试；若仍失败，可先导出一份备份。';if(/程序出错|跨域|读 raw 文件|读主文件/.test(msg))return'请稍后点「立即同步」重试。数据已保存在本机。';return'请稍后点「立即同步」重试。数据已保存在本机。'}
 function syncFailHtml(msg){return'<div class="sync-fail"><b>同步没有成功</b><div>原因：'+esc(msg)+'</div><div>下一步：'+esc(syncFailNext(msg))+'</div></div>'}
-function syncStHtml(){if(SYNC_ST.msg)return SYNC_ST.ok===false?syncFailHtml(SYNC_ST.msg):'<span class="'+(SYNC_ST.ok?'okc':'mut')+'">'+esc(SYNC_ST.msg)+'</span>';
-if(getToken())return'<span class="mut">同步钥匙已保存在本机浏览器。打开页面或回到前台时会自动同步。</span>';
-return'<span class="mut">用你自己的 GitHub 私有空间同步电脑和手机。公开网页里不会出现你的错题本。</span>'}
-function syncBarHtml(){var sbOn=typeof sbSess==='function'&&!!sbSess();if(!getToken()&&!SYNC_ST.msg&&sbOn)return sbBarHtml();if(!getToken()&&!SYNC_ST.msg)return'<span class="mut">电脑和手机要自动同步时，到「设置」里粘贴同步钥匙并开启云端自动同步。</span> <button class="btn sec sm" data-go="settings">去开启同步</button>';
-var extra=' <button class="btn sec sm" data-sync="1">立即同步</button> <button class="btn sec sm" data-go="settings">同步设置</button>';
-return syncStHtml()+extra+(sbOn?'<div style="margin-top:6px">'+sbBarHtml(true)+'</div>':'')}
-function bindSyncBar(){if(!$('syncBar'))return;[].forEach.call(document.querySelectorAll('#syncBar [data-go]'),function(b){b.onclick=function(){go(b.dataset.go)}});
-[].forEach.call(document.querySelectorAll('#syncBar [data-sync]'),function(b){b.onclick=function(){setSyncSt(null,'正在同步…');syncNow({trigger:'manual'})}})}
+function syncStHtml(){return''}
+function syncBarHtml(){var sbOn=typeof sbSess==='function'&&!!sbSess();if(sbOn)return sbBarHtml();return'<span class="mut">电脑和手机要自动同步时，到「设置」里登录专用数据库同步。</span> <button class="btn sec sm" data-go="settings">去开启同步</button>'}
+function bindSyncBar(){if(!$('syncBar'))return;[].forEach.call(document.querySelectorAll('#syncBar [data-go]'),function(b){b.onclick=function(){go(b.dataset.go)}})}
 function renderSync(){if($('syncBar'))$('syncBar').innerHTML=syncBarHtml();if($('s_syncSt'))$('s_syncSt').innerHTML=syncStHtml();bindSyncBar();try{renderOfflineHint()}catch(e){}}
 function ghHeaders(json){var h={Authorization:'Bearer '+getToken(),Accept:'application/vnd.github+json'};if(json)h['Content-Type']='application/json';return h}
 function attachSyncErr(e,step,file){if(e&&typeof e==='object'){if(!e.step)e.step=step;if(!e.file)e.file=file;return e}return{message:String(e==null?'':e),step:step,file:file}}
@@ -6775,21 +6757,10 @@ setSyncSt(true,okMsg('same',stamp||(local&&local.updatedAt)||localUpdatedAt()||l
 }).catch(function(e){var net=!(e&&e.status);var msg=classifyGhErr(e,net);setSyncSt(false,msg);return{ok:false,err:msg,status:e&&e.status}})};
 SYNC_INFLIGHT=Promise.resolve().then(run).then(function(r){SYNC_INFLIGHT=null;if(SYNC_QUEUED){SYNC_QUEUED=false;return syncNow({trigger:'queued'}).then(function(){return r})}return r},function(e){SYNC_INFLIGHT=null;throw e});
 return SYNC_INFLIGHT}
-function maybeAuto(trigger){if(!getToken())return;if(typeof netOnline==='function'&&!netOnline()&&trigger!=='online'){try{renderOfflineHint()}catch(e){}return}var now=Date.now();
-if(trigger==='resume'&&now-SYNC_LAST_AUTO<15000)return;
-if(trigger==='online'&&!isDirty()&&now-SYNC_LAST_AUTO<15000)return;
-SYNC_LAST_AUTO=now;syncNow({trigger:trigger})}
-function bootSync(){renderSync();ensureAppVer();if(!getToken())return Promise.resolve();setSyncSt(null,'正在同步…');SYNC_LAST_AUTO=Date.now();return syncNow({trigger:'boot'}).then(function(){renderAll()})}
-function bindSync(){if(!$('s_syncGo'))return;
-$('s_syncGo').onclick=function(){var inp=$('s_syncTok'),tok=((inp&&inp.value)||'').trim();
-if(tok){if(!looksLikeToken(tok)){setSyncSt(false,'请粘贴完整的同步钥匙（通常以 ghp_ 或 github_pat_ 开头）。');return}lsSet(LS_TOK,tok);if(inp)inp.value=''}
-if(!getToken()){setSyncSt(false,'请先粘贴同步钥匙。');return}
-setSyncSt(null,'正在同步…');syncNow({trigger:'connect'}).then(function(){renderAll()})};
-$('s_syncNow').onclick=function(){var inp=$('s_syncTok'),tok=((inp&&inp.value)||'').trim();if(tok){if(looksLikeToken(tok)){lsSet(LS_TOK,tok);if(inp)inp.value=''}}if(!getToken()){setSyncSt(false,'请先粘贴同步钥匙并点「连接并开启自动同步」。');return}setSyncSt(null,'正在同步…');syncNow({trigger:'manual'})};
-$('s_syncOff').onclick=function(){lsSet(LS_TOK,'');lsSet(LS_GIST,'');lsSet(LS_CLOUD,'');lsSet(LS_DIRTY,'');if($('s_syncTok'))$('s_syncTok').value='';setSyncSt(true,'已在本机断开同步。云端私有空间还在，本机数据也还在。重新粘贴同一把钥匙即可继续同步。');renderSync()};
-if($('s_syncRestore'))$('s_syncRestore').onclick=function(){renderSnapList(true)};
-if(!bindSync._ev){bindSync._ev=1;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')maybeAuto('resume')});window.addEventListener('focus',function(){maybeAuto('resume')});window.addEventListener('online',function(){try{renderOfflineHint()}catch(e){}maybeAuto('online')});window.addEventListener('offline',function(){try{renderOfflineHint()}catch(e){}})}}
-// ---------- 专用数据库同步（Supabase；邮箱登录，只有本人能读写；GitHub 同步保留作备份） ----------
+function maybeAuto(trigger){/* 学习数据不再写入 GitHub Gist */return}
+function bootSync(){SYNC_ST={msg:'',ok:null,at:''};renderSync();ensureAppVer();return Promise.resolve()}
+function bindSync(){if(!bindSync._ev){bindSync._ev=1;window.addEventListener('online',function(){try{renderOfflineHint()}catch(e){}});window.addEventListener('offline',function(){try{renderOfflineHint()}catch(e){}})}}
+// ---------- 专用数据库同步（Supabase；邮箱登录，只有本人能读写；学习数据只走这里） ----------
 var SB_URL='https://inugbcnjcrsbmuzvojbn.supabase.co',SB_KEY='sb_publishable_W2Exz_mSCnHbvqnY6XaUkQ_-o7eiL6d',SB_BUCKET='suites';
 var SB_SECS=['settings','papers','errbooks','ans','redo','marks','mast','qedit','day','ui','pet','mood','sucai','vocab','cards','zzrecite','csmap','meta'];
 var SB_SEC_CN={settings:'设置',papers:'套卷成绩',errbooks:'错题本',ans:'答案',redo:'重做记录',marks:'标记',mast:'已掌握',qedit:'题目修改',day:'当日任务',ui:'界面',pet:'宠物',mood:'心情',sucai:'素材',vocab:'词汇',cards:'卡片',zzrecite:'政治背诵',csmap:'常识地图',meta:'备份记录'};
