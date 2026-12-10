@@ -18,11 +18,11 @@ function extractFn(name) {
   throw new Error('unterminated ' + name);
 }
 
-test('APP_VER is 2026120906 and matches app-ver.json', function () {
+test('APP_VER is 2026121002 and matches app-ver.json', function () {
   const m = html.match(/var APP_VER=(\d+);/);
-  assert.equal(+m[1], 2026120906);
-  assert.equal(verFile.appVer, 2026120906);
-  assert.match(html, /积累页增加错题词语辨析推送/);
+  assert.equal(+m[1], 2026121002);
+  assert.equal(verFile.appVer, 2026121002);
+  assert.match(html, /政治理论改为 2026年11月时政学习页/);
 });
 
 test('UI has 错题词语辨析 and 新增辨析组', function () {

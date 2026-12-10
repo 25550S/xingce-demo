@@ -36,7 +36,7 @@ test('UI has 政治理论 tab, panes, import, and help', function () {
   assert.ok(html.indexOf('data-zzp="errs"') > 0);
   assert.match(html, /今日待背/);
   assert.match(html, /转速记卡/);
-  assert.match(html, /\d+\. 政治理论与整段背诵/);
+  assert.match(html, /\d+\. 政治理论</);
   assert.match(html, /tiku\/zhengzhi\.json/);
   assert.match(html, /html\[data-theme="dark"\] \.zz-easy/);
 });
@@ -95,6 +95,18 @@ test('handbook extraction shape, wording, and skipped ads', function () {
 
 function stub() {
   return new Function(
+    extractFn('zzNormPt') +
+    extractFn('zzNormStroke') +
+    extractFn('zzNormReciteItem') +
+    extractFn('zzNormQuizItem') +
+    extractFn('zzNormTopicProg') +
+    extractFn('zzNormNov') +
+    extractFn('zzPickNewer') +
+    extractFn('zzMergeKeyed') +
+    extractFn('zzMergeInk') +
+    extractFn('zzMergeNov') +
+    extractFn('zzNovLive') +
+    extractFn('zzNovAhead') +
     extractFn('zzNormItem') +
     extractFn('zzNormEdits') +
     extractFn('normZz') +
